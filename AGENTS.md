@@ -1,15 +1,15 @@
 # SYSTEM 85 contributor guide
 
-Work from the nova Git root. This fork targets the GX85 camera UI and macOS tooling. Use terminal commands, APIs and connected services. Control the desktop or browser only on explicit request.
+Work from the SYSTEM 85 Git root. This project targets the GX85 camera UI and macOS tooling. Use terminal commands, APIs and connected services. Control the desktop or browser only on explicit request.
 
-Follow [GitHub Flow](CONTRIBUTING.md#github-flow). Create a short-lived branch from current `origin/main` for each ticket and target the fork's `main` with a pull request. Keep direct pushes off `main`.
+Follow [GitHub Flow](CONTRIBUTING.md#github-flow). Create a short-lived branch from current `origin/main` for each ticket and target the project's `main` with a pull request. Keep direct pushes off `main`.
 
 Read the [camera identity guidelines](CONTRIBUTING.md#camera-identity) before changing the UI. Keep SYSTEM 85 branding confined to GitHub and About. Preserve upstream attribution and compatibility identifiers.
 
 ## Start a session
 
 - Read the ticket, parent spec and blocking issues. Check git status and preserve unrelated work.
-- origin is xyztomi/nova. upstream is frxncyyy/nova. Qualify GitHub operations explicitly. Review the exact upstream commit before taking a change. See docs/agents/adoption-review.md for the initial comparison.
+- origin is xyztomi/system-85. upstream is frxncyyy/nova. Qualify GitHub operations explicitly. Review the exact upstream commit before taking a change. See docs/agents/adoption-review.md for the initial comparison.
 - Keep host simulations separate from camera testing. Do not install firmware, modify a camera or SD card, or change Mac security settings without an explicit request.
 
 ## Where to work
@@ -27,7 +27,7 @@ Read the [camera identity guidelines](CONTRIBUTING.md#camera-identity) before ch
 ## Agent skills
 
 ### Issue tracker
-Use GitHub Issues on xyztomi/nova. See docs/agents/issue-tracker.md.
+Use GitHub Issues on xyztomi/system-85. See docs/agents/issue-tracker.md.
 
 ### Triage labels
 Use the five default triage labels. See docs/agents/triage-labels.md.
