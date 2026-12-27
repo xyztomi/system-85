@@ -100,6 +100,11 @@ class Favourites(unittest.TestCase):
         for name in ("edge", "empty"):
             self.assertTrue(self.crop(name, 190, 420, 340, 40) == self.crop("active", 190, 420, 340, 40))
 
+    def test_second_hint_tap_cannot_change_the_next_row(self):
+        labels = self.play("R K100 D K100 B S D S Q t610,460 ? t610,460 ?")
+        self.assertEqual(labels, ["V-Log L lift", "V-Log L lift"])
+        self.assertEqual(self.play("R K100 B S D Q t260,460 t260,460 B S ?"), ["Off"])
+
     def test_second_tap_cannot_fall_through_filter(self):
         for x in (448, 200):
             labels = self.play(f"R K100 B S Q t{x},210 t{x},210 ? B S ?")

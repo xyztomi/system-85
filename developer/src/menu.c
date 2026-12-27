@@ -690,7 +690,7 @@ static void lut_preview_tick(void)
  * (momentum, rubber band), horizontal on a number row scrubs the value, from the left edge goes back, elsewhere on a section
  * page switches section; a release off the target cancels. Steppers repeat while held (380 ms, then faster). */
 #define HT(t, i) ((t) << 12 | ((i) & 0xfff))
-enum { T_ROW = 1, T_TILE, T_CARD, T_FT, T_OPT, T_OK, T_CANCEL, T_DONE, T_SCRIM, T_MINUS, T_PLUS, T_SLIDE, T_SHTAB, T_CAN, T_INFO, T_DTBTN, T_DTNAV, T_PEEK, T_STAR };
+enum { T_ROW = 1, T_TILE, T_CARD, T_FT, T_OPT, T_OK, T_CANCEL, T_DONE, T_SCRIM, T_MINUS, T_PLUS, T_SLIDE, T_SHTAB, T_CAN, T_INFO, T_DTBTN, T_DTNAV, T_PEEK, T_STAR, T_HINT };
 static int section_page(void) { const frame *f = &stk[sp]; return f->scr == SC_PAGE && !f->pg && f->sect >= 0 && f->sect < nsects && !s9_ret; }
 static int section_next(int d) { for (int i = stk[sp].sect + d; i >= 0 && i < nsects; i += d) if (sects[i].kind == SK_PAGES) return i; return -1; }
 static void section_step(int d)
@@ -724,6 +724,7 @@ static void fire(int id, int x, int y)
     else if (id == UI_PEEK) compact = 1;
     else if (id == UI_CLOSE) { menu_close(); return; }
     else switch (t) {
+    case T_HINT: menu_key(tc.hint_key, tc.hint_key); break;
     case T_STAR:
         if (s == SC_LUT && i < nlr && lr_kind[i] == LR_LUT) {
             L.sel = i; help_t0 = now;
@@ -802,7 +803,7 @@ void menu_touch(int x, int y, int state)
     if (tc.hint_key) {
         u32 key;
         if (!ui_hint_hit(x, y, &key) || key != tc.hint_key) tc.down = 0;
-        else if (state == 2) { tc.down = 0; menu_key(key, key); }
+        else if (state == 2) { tc.down = 0; fire(HT(T_HINT, 0), x, y); }
         return;
     }
     if (state == 3) {
