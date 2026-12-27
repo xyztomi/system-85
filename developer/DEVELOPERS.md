@@ -507,17 +507,11 @@ Details and the checklist after a source change: [tools/port13/README.md](tools/
 The site in [`site/`](../site/) is plain HTML/CSS with a few lines of JavaScript – no build step, no trackers.
 From the repository root, preview it locally with `python3 -m http.server -d site 8000`.
 
-To publish it on GitHub Pages:
-
-- **Option A – GitHub Actions:** The [Pages workflow](../.github/workflows/pages.yml) runs only on manual dispatch.
-  Once GitHub Actions is configured as the Pages source, select **Actions → Deploy website → Run workflow**
-  and choose the branch to publish. Pushing changes to `main` leaves the published site unchanged.
-- **Option B – deploy from a branch:** GitHub's branch deploy only serves the repository root or `/docs`, so either
-  move the site into `docs/` or push `site/` to a `gh-pages` branch (`git subtree push --prefix site origin gh-pages`)
-  and choose **Settings → Pages → Deploy from a branch → gh-pages / (root)**.
-
-Notes: GitHub Pages on a **private** repository needs a paid GitHub plan, and the published site is **public even
-when the repository is private**.
+[SYSTEM 85 documentation](https://xyztomi.github.io/system-85/) uses GitHub Actions as the Pages source.
+After merging site changes, run `make check-docs` on synchronized main, then
+`gh workflow run pages.yml -R xyztomi/system-85 --ref main`. The [Pages workflow](../.github/workflows/pages.yml)
+runs manually. Check the deployment in Actions and verify the live pages and assets under `/system-85/`.
+Guides in `docs/` are linked on GitHub. Only `site/` is deployed.
 
 ## 12. Licences of bundled data
 

@@ -1,4 +1,4 @@
-/* NOVA website: plain CSS, light and dark via prefers-color-scheme */
+/* SYSTEM 85 website: plain CSS, light and dark via prefers-color-scheme */
 :root {
   --bg: #fbfaf7;
   --bg-2: #f1efe9;
@@ -45,7 +45,13 @@ a:hover { text-decoration-thickness: 2px; }
 .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 20px; min-height: 64px; flex-wrap: wrap; }
-.brand img { height: 30px; width: auto; }
+.brand { color: var(--text); text-decoration: none; font-size: 1.3rem; white-space: nowrap; }
+.brand, .hero h1 { font-weight: 900; letter-spacing: -.045em; }
+.brand span, .hero h1 span { background: var(--accent); color: var(--on-accent); padding: 0 .14em; border-radius: .09em; }
+@media (max-width: 760px) {
+  .top .wrap { gap: 4px; padding-block: 10px; }
+  .nav { width: 100%; font-size: .9rem; }
+}
 .nav { display: flex; gap: 4px 18px; flex-wrap: wrap; margin-left: auto; }
 .nav a { color: var(--text); text-decoration: none; font-weight: 500; padding: 6px 2px; border-bottom: 2px solid transparent; }
 .nav a:hover, .nav a[aria-current="page"] { border-bottom-color: var(--accent); }
@@ -53,8 +59,7 @@ a:hover { text-decoration-thickness: 2px; }
 /* hero */
 .hero { padding: 72px 0 40px; text-align: center;
   background: radial-gradient(60% 60% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%); }
-.hero .logo { width: min(440px, 80%); margin: 0 auto 28px; }
-.hero h1 { font-size: clamp(1.7rem, 4.5vw, 2.8rem); line-height: 1.15; margin: 0 auto 14px; max-width: 18em; letter-spacing: -.01em; }
+.hero h1 { font-size: clamp(2.35rem, 13vw, 6rem); line-height: 1.2; margin: 0 auto 24px; }
 .hero p.lead { color: var(--muted); font-size: 1.15rem; max-width: 36em; margin: 0 auto 28px; }
 .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600;

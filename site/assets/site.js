@@ -1,4 +1,4 @@
-// NOVA website: platform tabs (the page works without this script: all panels are shown)
+// SYSTEM 85 website: platform tabs (the page works without this script: all panels are shown)
 document.documentElement.classList.remove('js-off');
 document.querySelectorAll('.tabs').forEach(function (box) {
   var tabs = box.querySelectorAll('[role="tab"]');
