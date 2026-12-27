@@ -136,9 +136,28 @@ Run `make check-ui` from the Git root before review. Add a `host/test_*.py` file
 
 The runner saves named frames and each launch’s last frame for failed cases under `out/interaction-failures/`. Normal and sanitized runs replace only their own evidence. A crash can leave only the frames captured before it. Failed macOS jobs upload the available PPMs as `failed-interactions`. Temporary card files stay local.
 
+### Film favourites
+
+From `developer/`, try `host/sim out "S !plain K80000 U !starred t654,336 !empty"`. Fn1 is `K80000`.
+The simulator prints the selected film or empty message with `?`. The [shelf tests](host/test_film_favourites.py)
+exercise button and touch input, settings restarts, a full shelf and temporary LOOK01.GXL through LOOK12.GXL files.
+Run `make docs-shots SHOTS=shelf` from the Git root to refresh the English and German examples.
+
+Film stars use up to 48 optional `filmstar=x` lines (1,296 bytes) in v2 settings. Together with LUT stars
+they reserve 2,544 bytes of the 6,144-byte scratch buffer. Built-in films use the unique look name.
+A card film uses the entire 64-byte GXL record, so identical copies share a star. Missing records stay
+saved. Keep Camera style (index zero) out of look record lookups. FAV follows the normal shelf sort order.
+
+For shelf labels run `python3 gen/mkfilms.py --cached-ratings` twice from `developer/`. Compare
+`shasum src/filmdb.c src/filmdb.h` after each run and review the diff. This rebuilds the catalogue,
+tabs and shading from `src/looks.c`, the shelf definitions and `gen/film_ratings.csv`. The initial
+punch, colour and warmth values come from the checked-in film database. After changes to tone curves,
+pack data or looks, run the full `python3 gen/mkfilms.py` with the v1.2 firmware input for mklooks
+and matching `out/NOVALUTS.BIN` to recompute the ratings and commit the updated CSV and generated sources.
+
 ### Live LUT favourites
 
-From the repository root, `make visual` runs `developer/host/interactions.py` and compares ten rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
+From the repository root, `make visual` runs `developer/host/interactions.py` and compares twelve rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
 
 The tests use `SIM_CARD=1` in a temporary working directory. This enables GX3 reads and real autosaves to `out/NOVA.NEW` and `out/NOVA.CFG` on menu close. Leave it unset for ordinary screenshots. The host directory stub lists uppercase short `.CUB` names in `out/LUTS/`.
 

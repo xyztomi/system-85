@@ -31,7 +31,7 @@ def looks_like_text(s):
     if re.fullmatch(r'[A-Z0-9_./:\\-]+', s) and len(s) <= 4: return False          # tokens: "MP4", "OFF"... kept below
     if re.fullmatch(r'[a-z0-9_]+', s): return False                                # identifiers, cfg keys
     if ' ' not in s and re.search(r'\.(BIN|CFG|CUB|GX3|GXL|JPG|MP4|BMP|RUN|NEW)\b', s): return False   # file names
-    if s.startswith(('s9.', 'lutbase', '%', '  ')): return False
+    if s.startswith(('s9.', 'lutbase', 'lutstar=', 'filmstar=', '%', '  ')): return False
     if re.search(r'\.word|\b(ldr|movs|bx|dsb)\b|b\.w|^\w+:\n|^\d+: ', s): return False   # inline assembly
     if s in ('starting\n', 'ready\n', 'skipped\n', '0123456789ABCDEF'): return False      # NOVA.RUN markers, hex digits
     return True

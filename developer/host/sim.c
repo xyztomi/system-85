@@ -46,6 +46,11 @@ static const char *settings_path(const char *p)
 int p_file_read(const char *p, void *d, u32 m)
 {
     const char *path = settings_path(p);
+    char look[20];
+    if (sim_card && !strncmp(p, "a:\\LOOK", 7) && strlen(p) == 13 && !strcmp(p + 9, ".GXL")) {
+        snprintf(look, sizeof look, "out/LOOK%c%c.GXL", p[7], p[8]);
+        path = look;
+    }
     FILE *f = path ? fopen(path, "rb") : NULL;
     if (!f) return -1;
     int n = (int)fread(d, 1, m, f);
