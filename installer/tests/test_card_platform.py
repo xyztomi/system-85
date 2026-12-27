@@ -229,6 +229,7 @@ class TestNovaReleaseVersion(unittest.TestCase):
         cardmod.nova_release_matches(P12, z)
         cardmod.nova_release_matches(P13, z)
 
+    @unittest.skipIf(os.getenv("SYSTEM85_HOST_ONLY") == "1", "run make test-release with a packaged release")
     def test_shipped_release_is_a_dispatcher_release(self):
         import json
         from gx80inst import paths
