@@ -57,6 +57,16 @@ documentation is [DEVELOPERS.md](DEVELOPERS.md).
 Why an engine in Python and not a rewrite in C#: the flow, the update-file builder and the USB protocol were verified
 bit for bit against the files flashed on a real camera; keeping that code unchanged keeps that verification.
 
+### USB library selection
+
+Installer preflight and the transport both use the lookup installed by `gx80inst.usbshim`. Each lookup
+tries the system result, an existing `GX80_LIBUSB` path, files in `engine/libusb/`, then the optional
+`libusb_package` wheel. A candidate must load and return a non-null pointer from `libusb_get_version()`.
+This check neither initializes USB nor lists devices. If all candidates fail, the transport stops without
+guessing a shared library name. A successful check still leaves device permissions and connectivity untested.
+
+From `installer/tests/`, run `python3 -m unittest test_card_platform.TestLibusbLookup` without a camera.
+
 ## 2. Repository map
 
 ```
