@@ -9,7 +9,16 @@
 enum { SURFACE = 0x03dc2fa8, EGL = 42, PRESENT = 0x972532,
        FRONT = 0x0564cd00, BACK = 0x059d0d00, STRIDE = 5120 };
 static u32 now, index_lcd = 1, next_index = 2, visible;
-static int interrupt_begin, start_swap, finish_after, waits, clears, cleans, losses, copies;
+static int before_timeout, interrupt_begin, start_swap, finish_after, waits, clears, cleans, losses, copies;
+
+void host_before_timeout(void)
+{
+    if (before_timeout) {
+        assert(disp_swap_pre(EGL, &next_index, PRESENT));
+        disp_swap_post(EGL, &next_index, PRESENT);
+        assert(disp_state() == DISP_STOCK && visible == 3);
+    }
+}
 
 u32 p_ticks(void)
 {
@@ -78,13 +87,14 @@ int main(int argc, char **argv)
     int suppressed = !strcmp(argv[1], "suppressed");
     int timeout = suppressed || !strcmp(argv[1], "timeout");
     int busy = !strcmp(argv[1], "busy");
-    assert(timeout || busy || !strcmp(argv[1], "gui-first"));
+    before_timeout = !strcmp(argv[1], "before-timeout");
+    assert(before_timeout || timeout || busy || !strcmp(argv[1], "gui-first"));
     assert(disp_install());
     disp_sync_on = disp_release_wait_ms = 0;
     assert(disp_own() && disp_front() == FRONT && !visible);
     disp_release(DISP_REL_CLOSE, 0);
     now += 1500;
-    start_swap = !timeout;
+    start_swap = !timeout && !before_timeout;
     finish_after = busy || suppressed ? 0 : 1;
     if (suppressed) {
         interrupt_begin = 1;
@@ -99,7 +109,10 @@ int main(int argc, char **argv)
     }
     if (timeout) {
         assert(waits == (suppressed ? 300 : 0) && !copies && clears == 480 && cleans == 480 && losses == 2);
-    } else assert(waits == (busy ? 300 : 1) && copies == 1 && !clears && !cleans && losses == 1);
+    } else {
+        assert(waits == (busy ? 300 : before_timeout ? 0 : 1));
+        assert(copies == 1 && !clears && !cleans && losses == 1);
+    }
     assert(disp_state() == DISP_STOCK && visible == 3);
     const disp_stats *stats = disp_get_stats();
     assert(!stats->rel_req && stats->releases == 1 && stats->release_timeouts == timeout);

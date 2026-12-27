@@ -290,8 +290,9 @@ are git-ignored there. `emu.py` and the tests look in `GX80_ROOT` first, then wa
 ### 6.2 Test list
 
 Run `make test-display` from the Git root to check menu close and reopen without firmware.
-The host drives the LCD swap hooks and timeout poll in four orders. A present can finish during the
-wait or after its 300 one-tick sleeps. If no present arrives, the task clears its frame after 1.5 s.
+The host drives the LCD swap hooks and timeout poll in five orders. A present can finish between
+the timeout decision and the state write, during the wait or after its 300 one-tick sleeps.
+The first case leaves the task with an empty buffer and checks that it skips clearing and counting it. If no present arrives, the task clears its frame after 1.5 s.
 A suppressed swap has no completion callback, so a later poll finishes the timeout once the GUI exits.
 This assumes the GUI eventually exits and polling continues. The host substitutes the clock, memory,
 cache and display hardware. Actual tick duration, GPU completion, memory ordering and visibility at
@@ -299,6 +300,8 @@ vsync still need hardware verification.
 
 | Command (from `developer/`) | What | Needs | Time |
 |---|---|---|---|
+| `make -C .. check-arm` | compile v1.2 camera objects in `out/arm` without linking or generating v1.3 sources | Clang with ARM support | seconds |
+| `make -C .. test-sanitize` | run display cases and compare simulator frames under ASan and UBSan, writing to `out/screens-sanitized` | host sanitizer runtimes | seconds |
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |
 | `python3 test/lut/vlog_check.py` | V-Log base composition of `cube.c` | numpy | seconds |
 | `cd ../tools/release && python3 -m unittest` | release archive and card helper | – | seconds |

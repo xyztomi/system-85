@@ -4,6 +4,7 @@
 #include "hud.h"
 #ifdef DISP_HOST
 #define DMB() ((void)0)
+void host_before_timeout(void);
 int dly_tsk(u32 ticks);
 void dcache_clean(void *addr, u32 len);
 void vis_reapply(int out);
@@ -306,6 +307,9 @@ void disp_poll(u32 now)
         u32 sh = p_peek32(SHADOW_D) & ~0x10000000u; DS.shadow_checks++; DS.shadow_last = sh;
         if (sh != F) viol(&DS.v_shadow);
         if (!rel_req || now - rel_t0 < DISP_REL_TIMEOUT_MS) return;
+#ifdef DISP_HOST
+        host_before_timeout();  /* simulate preemption between timeout decision and state write */
+#endif
         state = DISP_RELEASING; DMB(); wait_gui();
     } else {
         if (state != DISP_RELEASING) return;
