@@ -593,12 +593,12 @@ class TestLoaderRepair(FlowBase):
 
 
 class TestUninstall(FlowBase):
-    """Remove NOVA / back to Panasonic firmware. One flash of the project-signed 'identical' package (the project
+    """Remove SYSTEM 85 / back to Panasonic firmware. One flash of the project-signed 'identical' package (the project
     key is already in flash, so no RAM key), then the camera reads as stock."""
 
     def answers(self, cam, order):
         def a(prompt):
-            if "Remove NOVA and go back" in prompt or "ask whether to update" in prompt or "Try again" in prompt:
+            if "Remove SYSTEM 85 and go back" in prompt or "ask whether to update" in prompt or "Try again" in prompt:
                 return "y"
             if "what you see" in prompt.lower():         # after the bar: report the camera restarted
                 cam.simulate_flash("stock"); order.append("flash"); return "ok"
@@ -635,7 +635,7 @@ class TestUninstall(FlowBase):
         flow, ui = self.flow_for(cam)
         code = flow.uninstall()
         self.assertNotEqual(code, EXIT_OK)
-        self.assertEqual(self.prep, [], "nothing is written to a camera that is not a known NOVA state")
+        self.assertEqual(self.prep, [], "nothing is written to a camera that is not a known SYSTEM 85 state")
 
     def test_run_wizard_dispatches_on_mode(self):
         cam = FakeCamera(T, "stock")

@@ -142,7 +142,7 @@ class TestEngineEncoding(unittest.TestCase):
 
 
 class TestEngineUninstall(unittest.TestCase):
-    """Remove NOVA through the engine protocol (demo camera starting as installed)."""
+    """Remove SYSTEM 85 through the engine protocol (demo camera starting as installed)."""
 
     def test_uninstall_runs_to_stock(self):
         msgs, bad, code, _ = run_engine(user, extra_args=("--mode", "uninstall", "--simulate", "installed"))
@@ -172,8 +172,8 @@ class TestEngineUninstall(unittest.TestCase):
         self.assertEqual(msgs[-1]["code"], 0)
         self.assertIn("back to Panasonic", msgs[-1]["result"])
         mode = next(m for m in msgs if m["t"] == "prompt" and m.get("key") == "mode")
-        self.assertEqual(mode["button"], "Install NOVA")
-        self.assertIn("Remove NOVA", mode["secondary"])
+        self.assertEqual(mode["button"], "Install SYSTEM 85")
+        self.assertIn("Remove SYSTEM 85", mode["secondary"])
 
 
 class TestEngineStops(unittest.TestCase):

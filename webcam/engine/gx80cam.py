@@ -672,7 +672,7 @@ F_FW_ASPECT, F_KEEP_MON, F_FORCE_TV = 0x10, 0x20, 0x80      # usbcam.h UCAM_F_*
 UCAM_ERRORS = {-1: 'busy state (already running or stopping)', -2: 'Wi-Fi live view is running on the camera',
                -3: 'firmware callbacks differ (other firmware / other mod)', -4: 'no live-view capture: put the camera in '
                'recording mode', -5: 'only in plain live view (not recording, no menu/playback)', -6: 'configuration '
-               'refused (size not supported by this NOVA build?)', -7: 'no frames from the camera (stalled)', -8: 'the TV output did not switch to HD', -9: 'the HDMI output '
+               'refused (size not supported by this camera build?)', -7: 'no frames from the camera (stalled)', -8: 'the TV output did not switch to HD', -9: 'the HDMI output '
                'changed or was unplugged during the stream', -10: 'the camera left the HD mode (menu, playback or mode '
                'dial); start again', -11: 'the PC stopped answering (keep-alive)', -12: 'encodes too slow: stopped before the '
                'camera could hang (use 1920x1080)'}
@@ -784,7 +784,7 @@ class Ring:
                 r = h.cmd_ret - (1 << 32) if h.cmd_ret >= 1 << 31 else h.cmd_ret
                 return r
             time.sleep(0.05)
-        raise UsbError('camera did not acknowledge command %d (is NOVA running ucam_poll?)' % cmd)
+        raise UsbError('camera did not acknowledge command %d (is the webcam module running?)' % cmd)
 
     def frames(self, poll_s=0.002, stats=None, timeout=None, tick=None):
         """Yield frames. Torn-read check: the header read after a slot read must still show the same seq for it.
@@ -880,7 +880,7 @@ class UsbSource(Source):
         self.tr = E2Transport(self.u, chunk=args.chunk, prefix=args.e2_prefix)
         a = args.hdr if args.hdr is not None else Ring.locate(self.tr)
         if a is None:
-            raise SystemExit('usbcam header not found in 0x800000..0x910000 (is NOVA with usbcam loaded?)')
+            raise SystemExit('usbcam header not found in 0x800000..0x910000 (is the webcam module loaded?)')
         self.ring = Ring(self.tr, a)
         h = self.ring.hdr()
         log('usbcam header at %#x: state %s format %d %dx%d produced %d' % (a, ST_NAMES.get(h.state, h.state), h.format,
@@ -1193,16 +1193,16 @@ class UsbSource(Source):
             return plan
         elif code in USB_HD_CODES:                          # explicit experiments (--tv-hd, --monitor, ...)
             if not (h.caps & (CAP_V3 if code in (4, 5) else CAP_HD)):
-                raise SystemExit('this NOVA build cannot do %s' % name.get(code, code))
+                raise SystemExit('this camera build cannot do %s' % name.get(code, code))
             fl = usb_flags(code, getattr(args, 'monitor', 'auto'), getattr(args, 'fw_aspect', False),
                            getattr(args, 'force_tv', False))
             if getattr(args, 'layer_jpeg', False):
                 args.tv_hd = True
                 if not (h.caps & CAP_V6):
-                    raise SystemExit('--layer-jpeg needs NOVA with usbcam v6')
+                    raise SystemExit('--layer-jpeg needs a build with usbcam v6')
             if getattr(args, 'tv_hd', False):
                 if not (h.caps & CAP_V4) or code not in (2, 3, 5):
-                    raise SystemExit('--tv-hd needs NOVA with usbcam v4 and --res 1920x1080')
+                    raise SystemExit('--tv-hd needs a build with usbcam v4 and --res 1920x1080')
                 fl = (fl & ~F_KEEP_MON) | F2_VFMT
                 if getattr(args, 'layer_jpeg', False):
                     fl = (fl & ~F_FORCE_TV) | F2_LAYERJPEG | (0 if getattr(args, 'no_tv_cond', False) else F2_TVCOND) \
@@ -1952,7 +1952,7 @@ def build_parser():
                     'in the HD modes, the rear-screen HUD otherwise')
     ap.add_argument('--hud', choices=('camera', 'on', 'off'), default='camera', help='EXPERIMENTAL camera HUD in the picture '
                     '(may stop the camera\'s stream after ~20 s; off = the stable mode): camera = '
-                    'follow the NOVA option "Webcam: camera HUD (experimental)", Off by default (default), on / off = override')
+                    'follow the menu option "Webcam: camera HUD (experimental)", Off by default (default), on / off = override')
     ap.add_argument('--rec-exp', default='', help='recording experiments: "allow" encode during recording, a number = '
                     'min ms between frames while recording, "small" = buffers outside the R1 work area (lower quality)')
     ap.add_argument('--no-keepalive', action='store_true', help='experiment: never write the keep-alive (the camera then keeps '

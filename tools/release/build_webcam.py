@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the NOVA Webcam packages (native app + its Python engine) for Windows, macOS and Linux, from Linux.
+"""Build the SYSTEM 85 Webcam packages (native app + its Python engine) for Windows, macOS and Linux, from Linux.
 
     python3 build_webcam.py                      # all four
     python3 build_webcam.py --only linux-x64     # or win-x64, osx-arm64, osx-x64
@@ -7,7 +7,7 @@
 Needs: Python 3.12+ with pip, the .NET 8 SDK, internet (NuGet, python-build-standalone, libusb and Python wheels; cached
 in .cache). Reuses build_installers.py for the Python runtime, libusb and archive writing. The Python wheels (NumPy,
 Pillow, simplejpeg, and pyvirtualcam on Windows/macOS) are installed from engine/requirements-lock.txt with hash
-checking. NOVA Webcam is GPL-2.0 because of pyvirtualcam (licenses/LICENSE.txt).
+checking. SYSTEM 85 Webcam is GPL-2.0 because of pyvirtualcam (licenses/LICENSE.txt).
 
 Output (OUT of build_installers.py):  NOVA-Webcam-<ver>-{linux-x64.tar.gz,windows-x64.zip,macos-arm64.zip,macos-x64.zip}
 and SHA256SUMS-webcam.
@@ -128,14 +128,14 @@ def dotnet_publish(rid: str, out: Path) -> None:
                     "true", "-p:PublishTrimmed=false", "-p:DebugType=none", "-o", str(out)], check=True, env=env)
 
 
-README_COMMON = """NOVA Webcam {ver}
+README_COMMON = """SYSTEM 85 Webcam {ver}
 
 Unofficial community project. No warranty. Not made, endorsed or supported by Panasonic.
-Licence: GNU General Public License v2 (LICENSE.txt). NOVA itself and the NOVA Installer keep their own licence.
+Licence: GNU General Public License v2 (LICENSE.txt). SYSTEM 85 and the SYSTEM 85 Installer keep their own licence.
 Third-party components: see THIRD-PARTY-NOTICES.txt.
 
-Turns a Lumix DMC-GX80 / GX85 / GX7 Mark II that runs NOVA into a webcam (1080p over the USB cable).
-Every time: NOVA running on the camera, recording mode, USB cable connected, then press Start in the app.
+Turns a Lumix DMC-GX80 / GX85 / GX7 Mark II running the webcam module into a webcam (1080p over the USB cable).
+Every time: webcam module running on the camera, recording mode, USB cable connected, then press Start in the app.
 Full guide: {docs}/WEBCAM.md
 """
 README_PLATFORM = {
@@ -145,7 +145,7 @@ README_PLATFORM = {
                "to turn the picture into a webcam; the Set up button explains both.\n"
                "If Windows SmartScreen warns about an unknown publisher: More info > Run anyway.\n",
 }
-INFO_PLIST = bi.INFO_PLIST.replace("NOVA Installer", "NOVA Webcam").replace("org.nova-project.installer", "org.nova-project.webcam") \
+INFO_PLIST = bi.INFO_PLIST.replace("SYSTEM 85 Installer", "SYSTEM 85 Webcam").replace("org.nova-project.installer", "org.nova-project.webcam") \
     .replace("NOVA-Installer", "NOVA-Webcam")
 
 

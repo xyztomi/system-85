@@ -176,13 +176,13 @@ def check_build_date(s: str) -> str:
 
 def readme_text(version: str, build_date: str, api_level: int) -> str:
     lines = [
-        f"NOVA {version} for the Panasonic Lumix DMC-GX80",
+        f"SYSTEM 85 {version} for the Panasonic Lumix DMC-GX80",
         f"Build date: {build_date}    Required loader API level: {api_level}",
         "",
         "Unofficial community modification. No warranty. Not affiliated with Panasonic.",
         "",
         "INSTALL / UPDATE",
-        "  Your camera must already be prepared for NOVA (see INSTALL-FIRST-TIME.md).",
+        "  Your camera must already be prepared for the SD loader (see INSTALL-FIRST-TIME.md).",
         "  Firmware 1.2 and 1.3: GX80LDR.BIN starts NOVA12.BIN or NOVA13.BIN to match.",
         "  1. Copy everything in this archive to the ROOT of the SD card",
         "     (GX80LDR.BIN must end up next to the DCIM folder, not inside a subfolder).",
@@ -193,11 +193,11 @@ def readme_text(version: str, build_date: str, api_level: int) -> str:
         "",
         "DISABLE",
         "  Once: hold DISP while switching on.",
-        "  Completely: remove the card or delete GX80LDR.BIN - the camera starts stock.",
-        "  NOVA never writes to the camera's internal memory.",
+        "  Disable the menu: remove the card or delete GX80LDR.BIN. This leaves the loader installed.",
+        "  The menu runs from the card. Initial preparation changes the camera firmware.",
         "",
         "Every file's SHA-256 is listed in " + MANIFEST_NAME + ".",
-        "Full guide: README.md in the NOVA project.",
+        "Full guide: https://xyztomi.github.io/system-85/",
         "",
     ]
     return "\r\n".join(lines)
@@ -205,7 +205,8 @@ def readme_text(version: str, build_date: str, api_level: int) -> str:
 
 def build_manifest(files: dict[str, bytes], version: str, build_date: str, api_level: int) -> dict:
     m = {
-        "name": "NOVA",
+        "name": "NOVA",  # Compatibility with earlier card readers.
+        "project": "SYSTEM 85",
         "format": MANIFEST_FORMAT,
         "version": version,
         "build_date": build_date,
@@ -259,7 +260,7 @@ def make_release(build_dirs: list[Path], version: str, out_dir: Path, api_level:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Package a NOVA build as a deterministic release zip.")
+    ap = argparse.ArgumentParser(description="Package a SYSTEM 85 build as a deterministic release zip.")
     ap.add_argument("build_dirs", nargs="+", type=Path, help="build output directories, searched in order")
     ap.add_argument("--version", required=True, help="semantic version, e.g. 0.9.0 or 0.9.0-dev")
     ap.add_argument("--out", type=Path, default=Path("out"), help="output directory (default: ./out)")
@@ -277,7 +278,7 @@ def main(argv=None) -> int:
     except ReleaseError as e:
         print(f"make_release: ERROR: {e}", file=sys.stderr)
         return 1
-    print(f"NOVA {manifest['version']}  build {manifest['build_date']}  loader API level "
+    print(f"SYSTEM 85 {manifest['version']}  build {manifest['build_date']}  loader API level "
           f"{manifest['loader_api_level']}")
     for f in manifest["files"]:
         print(f"  {f['path']:<16} {f['size']:>9}  {f['sha256']}")

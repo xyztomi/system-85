@@ -3,7 +3,7 @@
         xmlns:vm="using:Gx80Installer.ViewModels"
         x:Class="Gx80Installer.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="NOVA Installer"
+        Title="SYSTEM 85 Installer"
         Width="1020" Height="760" MinWidth="680" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Icon="/assets/icon.png"
@@ -16,7 +16,7 @@
         <StackPanel Orientation="Horizontal" Spacing="10">
           <Path Fill="{StaticResource StarBrush}" Width="26" Height="26" Stretch="Uniform"
                 Data="M 0,-12 C 1.2,-4 4,-1.2 12,0 C 4,1.2 1.2,4 0,12 C -1.2,4 -4,1.2 -12,0 C -4,-1.2 -1.2,-4 0,-12 Z" />
-          <TextBlock Text="NOVA" FontSize="20" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
+          <TextBlock Text="SYSTEM 85" FontSize="20" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
           <TextBlock Text="Installer" Classes="muted" FontSize="15" VerticalAlignment="Center" />
         </StackPanel>
         <Button Grid.Column="1" Classes="link" Content="Details" Command="{Binding ToggleDetailsCommand}" />
@@ -54,11 +54,11 @@
         <!-- welcome -->
         <ScrollViewer IsVisible="{Binding IsWelcome}" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Center" MaxWidth="720">
           <StackPanel Spacing="22" Margin="0,6">
-            <TextBlock Text="Get your Lumix ready for NOVA" FontSize="34" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Text="Get your Lumix ready for SYSTEM 85" FontSize="34" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock Classes="muted" FontSize="16.5" TextWrapping="Wrap"
-                       Text="The installer puts NOVA's firmware on your camera, once. It takes about half an hour and tells you exactly what to do at every step." />
+                       Text="The installer puts the modified firmware on your camera, once. It takes about half an hour and tells you exactly what to do at every step." />
             <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap"
-                       Text="Already have NOVA and want Panasonic's firmware back? Choose Remove NOVA." />
+                       Text="Already have SYSTEM 85 or NOVA and want Panasonic's firmware back? Choose Remove SYSTEM 85." />
             <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="20" Padding="28,24">
               <StackPanel Spacing="16">
                 <TextBlock Text="Have these ready" FontSize="17" FontWeight="SemiBold" />
@@ -75,8 +75,8 @@
               </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" Spacing="14">
-              <Button Classes="primary big" Content="Install NOVA" Command="{Binding StartCommand}" />
-              <Button Classes="secondary" Content="Remove NOVA" Command="{Binding RemoveCommand}" />
+              <Button Classes="primary big" Content="Install SYSTEM 85" Command="{Binding StartCommand}" />
+              <Button Classes="secondary" Content="Remove SYSTEM 85" Command="{Binding RemoveCommand}" />
               <Button Classes="secondary" Content="Try it with a simulated camera" Command="{Binding DemoCommand}" IsVisible="{Binding DevMode}" />
             </StackPanel>
           </StackPanel>

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""The engine the NOVA Webcam app talks to: JSON lines on stdin/stdout, one object per line, UTF-8.
+"""The engine the SYSTEM 85 Webcam app talks to: JSON lines on stdin/stdout, one object per line, UTF-8.
 
 App -> engine   {"t":"start","res":"1920x1080","test":false,"hud":false}   {"t":"stop"}   {"t":"help"}
                 {"t":"env"}   {"t":"quit"}
@@ -196,7 +196,7 @@ def run(argv_in=None, out=None) -> int:
 def self_check() -> int:
     """Text diagnosis for support questions. Never opens the camera (test picture only)."""
     from . import __version__, checks, core, helptext, paths
-    print("NOVA Webcam engine", __version__, "on", sys.platform, "Python", sys.version.split()[0])
+    print("SYSTEM 85 Webcam engine", __version__, "on", sys.platform, "Python", sys.version.split()[0])
     print("engine:", core.gx80cam.__file__)
     print("resolutions:", ", ".join(core.resolutions()), "(default %s)" % core.default_resolution())
     print("libusb:", paths.install_usbshim() or "NOT FOUND")

@@ -1,4 +1,4 @@
-NOVA Webcam: third-party components
+SYSTEM 85 Webcam (based on NOVA Webcam)
 ===================================
 
 NOVA Webcam's own code is under the GNU General Public License, version 2 (LICENSE.txt). This package also carries the components

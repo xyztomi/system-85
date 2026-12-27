@@ -52,7 +52,7 @@ public sealed class MainViewModel : Observable
         {
             Status = "Not running";
             ProblemTitle = "The webcam engine was not found";
-            ProblemText = e.Message + " Download NOVA Webcam again; the engine comes inside the same folder.";
+            ProblemText = e.Message + " Reinstall SYSTEM 85 Webcam; the engine comes inside the same folder.";
         }
         UseTest = Environment.GetEnvironmentVariable("GX80_TESTPICTURE") == "1";
     }

@@ -1,4 +1,4 @@
-# Hash-pinned Python wheels for the NOVA Webcam engine (Python 3.12), one set of hashes per platform wheel
+# Hash-pinned Python wheels for the SYSTEM 85 Webcam engine (Python 3.12), one set of hashes per platform wheel
 # (linux-x64, win-x64, macos-arm64, macos-x64). pyvirtualcam has no Linux wheel: only Windows/macOS install it.
 numpy==2.5.5 \
     --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507 \

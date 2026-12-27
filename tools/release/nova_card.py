@@ -148,6 +148,11 @@ def validate_manifest(m) -> dict:
     return m
 
 
+def project_name(manifest):
+    """Older archives carry only the NOVA format identifier."""
+    return "SYSTEM 85" if manifest.get("project") == "SYSTEM 85" else "NOVA"
+
+
 class Release:
     """A verified NOVA release archive, held in memory (releases are a few MB)."""
 
@@ -293,7 +298,7 @@ def write_file(dst: Path, data: bytes) -> None:
 def cmd_verify(a) -> int:
     rel = Release(a.zip)
     m = rel.manifest
-    say(f"NOVA {m['version']}  (build {m.get('build_date', '?')}, needs loader API level {m['loader_api_level']})")
+    say(f"{project_name(m)} {m['version']}  (build {m.get('build_date', '?')}, needs loader API level {m['loader_api_level']})")
     for f in rel.files:
         say(f"  OK  {f['path']:<16} {f['size']:>9} bytes  {f['sha256'][:16]}...")
     say(f"archive SHA-256: {sha256_file(rel.path)}")
@@ -305,7 +310,7 @@ def cmd_install(a) -> int:
     rel = Release(a.zip)
     card = Path(a.card)
     check_card(card, a.force)
-    say(f"Release NOVA {rel.version} verified ({len(rel.files)} files).")
+    say(f"Release {project_name(rel.manifest)} {rel.version} verified ({len(rel.files)} files).")
 
     # Plan: which files to write. User LUTs that already exist are never overwritten.
     plan: list[tuple[str, Path, bytes]] = []
@@ -367,7 +372,7 @@ def cmd_install(a) -> int:
     cfg = card_path_of(card, SETTINGS)
     say(f"Read back and verified {len(written) + 1} files on the card.")
     say(f"Settings: {'your NOVA.CFG was kept' if cfg else 'NOVA.CFG will be created by the camera on first use'}.")
-    say(f"NOVA {rel.version} is installed. Eject the card safely before removing it.")
+    say(f"{project_name(rel.manifest)} {rel.version} is installed. Eject the card safely before removing it.")
     return EXIT_OK
 
 
@@ -395,10 +400,10 @@ def cmd_status(a) -> int:
             say(f"{PAYLOAD} is present, but there is no {MANIFEST_NAME}; version unknown "
                 f"(installed by hand or by an older release). Reinstall with this tool to enable checks.")
         else:
-            say("NOVA is not installed on this card (the camera will start stock).")
+            say("The add-on is not installed on this card (the camera will start stock).")
         rc = EXIT_MISMATCH
     else:
-        say(f"Installed: NOVA {m['version']}  (build {m.get('build_date', '?')}, "
+        say(f"Installed: {project_name(m)} {m['version']}  (build {m.get('build_date', '?')}, "
             f"loader API level {m['loader_api_level']})")
         for f in m["files"]:
             p = f["path"]
@@ -416,9 +421,9 @@ def cmd_status(a) -> int:
                 rc = EXIT_MISMATCH
             say(f"  {state:<8} {p}")
         if rc == EXIT_OK:
-            say("All NOVA files match the installed release.")
+            say("All card files match the installed release.")
         else:
-            say("Some NOVA files are missing or changed - run install again.")
+            say("Some card files are missing or changed - run install again.")
     cfg = card_path_of(card, SETTINGS)
     say(f"Settings file NOVA.CFG: {'present' if cfg else 'not yet created'}")
     luts = card_path_of(card, LUTS_DIR)
@@ -453,7 +458,7 @@ def cmd_remove(a) -> int:
         if e.is_file() and NOVA_CREATED_RE.match(e.name) and e.name.upper() != SETTINGS:
             found.append(card / e.name)
     if not found:
-        say("No NOVA files found on this card; nothing to do.")
+        say("No add-on files found on this card; nothing to do.")
         return EXIT_OK
     rdir = unique_dir(card / REMOVED_DIR, stamp())
     rdir.mkdir(parents=True)
@@ -465,12 +470,12 @@ def cmd_remove(a) -> int:
         raise NovaError(f"moving files failed: {e}", EXIT_WRITE) from None
     say(f"Moved {len(found)} file(s) to {rdir}.")
     say("Photos, videos and your LUTS folder were not touched. The camera will now start stock.")
-    say(f"To use NOVA again, run install (or move the files back from {REMOVED_DIR}/).")
+    say(f"To use the add-on again, run install (or move the files back from {REMOVED_DIR}/).")
     return EXIT_OK
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="nova_card.py", description="Install, check or remove NOVA on a GX80 SD card.")
+    ap = argparse.ArgumentParser(prog="nova_card.py", description="Install, check or remove SYSTEM 85 or NOVA on a GX80 SD card.")
     ap.add_argument("--version", action="version", version=f"nova_card.py {TOOL_VERSION}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("verify", help="check a release archive and every file's SHA-256")
@@ -482,10 +487,10 @@ def main(argv=None) -> int:
     s.add_argument("--force", action="store_true", help="write even if the folder has no DCIM folder")
     s.add_argument("--dry-run", action="store_true", help="only show what would be done")
     s.set_defaults(fn=cmd_install)
-    s = sub.add_parser("status", help="show the installed NOVA version and check its files")
+    s = sub.add_parser("status", help="show the installed version and check its files")
     s.add_argument("card", type=Path)
     s.set_defaults(fn=cmd_status)
-    s = sub.add_parser("remove", help="move NOVA's files to NOVA-removed/ on the card")
+    s = sub.add_parser("remove", help="move add-on files to NOVA-removed/ on the card")
     s.add_argument("card", type=Path)
     s.add_argument("--force", action="store_true", help="act even if the folder has no DCIM folder")
     s.add_argument("--keep-settings", action="store_true", help="leave NOVA.CFG on the card")

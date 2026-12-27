@@ -1,13 +1,19 @@
 # Changelog
 
-All notable changes to NOVA are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and NOVA uses
+This changelog covers SYSTEM 85 and the original NOVA release.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). Each release lists the archive's SHA-256 and the
 loader API level it requires.
 
+## Unreleased — SYSTEM 85
+
+- Show the project name, build and original NOVA credit in About. Keep startup and menu controls unbranded.
+- Label the desktop apps SYSTEM 85 Installer and SYSTEM 85 Webcam. Retain existing executable names, package paths, settings and saved shortcuts.
+- Identify new archives with the optional `project` manifest field while preserving the NOVA format identifier.
+
 ## [1.0.0] - 2026-12-02
 
-Initial public release.
+Initial upstream NOVA release.
 
 Archive: `NOVA-1.0.0.zip`, SHA-256 `844a89cff973cfb0728ef96784239b20aaf9ec9bffdf9740c5217d0f8461cc8c`, loader API level `1`
 

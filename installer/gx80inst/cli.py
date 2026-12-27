@@ -9,7 +9,7 @@
   python -m gx80inst install [--dry-run] [--route tested|direct|with-rehearsal] [--card CARD] [--nova ZIP]
   python -m gx80inst verify  [--simulate S]         read-only: confirm the project firmware is installed
 
-Without --nova, the final card step installs the NOVA release shipped in data/nova/ (firmware 1.2 and 1.3).
+Without --nova, the final card step installs the camera archive shipped in data/nova/ (firmware 1.2 and 1.3).
 
 Exit codes: 0 ok | 1 verification failed | 2 cannot start | 3 camera not supported | 4 write failed part-way |
 5 stopped by the user. Every run writes a log file (path printed at the end).
@@ -137,7 +137,7 @@ def nova_zip_arg(a, ui=None):
         return Path(a.nova)
     z = paths.bundled_nova()
     if z is not None and ui is not None:
-        ui.say(f"NOVA release shipped with the installer: {z.name}")
+        ui.say(f"Camera archive shipped with the installer: {z.name}")
     return z
 
 
@@ -213,9 +213,9 @@ def offer_udev_rule(ui) -> None:
 
 
 def cmd_wizard(t, ui, a) -> int:
-    """The text version of the guided installation: computer check, then install or remove NOVA."""
-    ui.box(["GX80 installer " + __version__,
-            "Prepares a Lumix GX80 / GX85 / GX7 Mark II for NOVA. You need: the camera with a FULLY",
+    """The text version of the guided installation: computer check, then install or remove SYSTEM 85."""
+    ui.box(["SYSTEM 85 Installer " + __version__,
+            "Prepares a Lumix GX80 / GX85 / GX7 Mark II for SYSTEM 85. You need: the camera with a FULLY",
             "CHARGED battery, its USB cable, its SD card and a card reader on this computer."])
     offer_udev_rule(ui)
     if selftest(t, ui, quiet=True) != EXIT_OK:
@@ -317,7 +317,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("engine", help="the installation for the native app (JSON lines on stdin/stdout)")
     s.add_argument("--route", help=argparse.SUPPRESS)
-    s.add_argument("--nova", help="NOVA release .zip for the final card step")
+    s.add_argument("--nova", help="Camera release .zip for the final card step")
     s.add_argument("--demo", action="store_true", help="simulated camera and card (for trying the app; writes nothing)")
     s.add_argument("--simulate", metavar="SCENARIO", help="with --demo: start state of the simulated camera")
     s.add_argument("--mode", choices=("install", "uninstall"), help="skip the first question and do this")
@@ -350,7 +350,7 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--for", dest="purpose", required=True,
                        help="flash:key | flash:loader6 | flash:identical | final | restore")
         if name == "prepare-card":
-            s.add_argument("--nova", help="NOVA release .zip to install (with --for final)")
+            s.add_argument("--nova", help="Camera release .zip to install (with --for final)")
             s.add_argument("--dry-run", action="store_true")
             s.add_argument("--force", action="store_true", help="write even if the folder has no DCIM folder")
         s.set_defaults(fn=fn)
@@ -360,7 +360,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--simulate", metavar="SCENARIO", help="with --dry-run: start state of the simulated camera")
     s.add_argument("--route")
     s.add_argument("--card", help="card folder (otherwise asked when needed)")
-    s.add_argument("--nova", help="NOVA release .zip for the final card step")
+    s.add_argument("--nova", help="Camera release .zip for the final card step")
     s.add_argument("--skip-backup", action="store_true", help=argparse.SUPPRESS)
     s.set_defaults(fn=cmd_install)
     return ap

@@ -394,7 +394,7 @@ public sealed class MainViewModel : Observable
         foreach (var p in Phases) p.State = ok ? 2 : p.State;
         Success = ok; LogPath = log;
         Log("RESULT: " + result);
-        Result = ok ? (_demo ? "Demo finished. Nothing was changed." : "All done. Your camera is ready for NOVA.") : result;
+        Result = ok && _demo ? "Demo finished. Nothing was changed." : result;
         NextSteps.Clear(); HelpLines.Clear();
         var i = 1;
         foreach (var x in next) if (x.Trim().Length > 0) NextSteps.Add(new ActionVM { Number = i++, Text = x });

@@ -272,7 +272,7 @@ class Flow:
         raise first
 
     def run_wizard(self) -> int:
-        """Ask what to do, then install NOVA or remove it (back to Panasonic firmware)."""
+        """Ask what to do, then install SYSTEM 85 or remove it (back to Panasonic firmware)."""
         if self.mode == "uninstall":
             return self.uninstall()
         if self.mode == "install":
@@ -280,17 +280,17 @@ class Flow:
         if self._modern():
             r = self.ui.screen(
                 key="mode", icon="info", headline="What would you like to do?",
-                text="Install NOVA on your camera, or remove it and put Panasonic's firmware back.",
-                button="Install NOVA", secondary="Remove NOVA (back to Panasonic firmware)")
+                text="Install SYSTEM 85 on your camera, or remove it and put Panasonic's firmware back.",
+                button="Install SYSTEM 85", secondary="Remove SYSTEM 85 (back to Panasonic firmware)")
             return self.uninstall() if r == "secondary" else self.install()
-        if not self.dry_run and self.ui.ask_yes("Remove NOVA and go back to Panasonic firmware? "
-                                                "(No = install NOVA)", False):
+        if not self.dry_run and self.ui.ask_yes("Remove SYSTEM 85 and go back to Panasonic firmware? "
+                                                "(No = install SYSTEM 85)", False):
             return self.uninstall()
         return self.install()
 
-    # --------------------------------------------------------------- remove NOVA / back to stock
+    # --------------------------------------------------------------- remove SYSTEM 85 / back to stock
     UNINSTALL_DISCLAIMER = [
-        "This removes NOVA and puts Panasonic's own firmware back. Unofficial community project, no warranty.",
+        "This removes SYSTEM 85 and puts Panasonic's own firmware back. Unofficial community project, no warranty.",
         "The camera rewrites its firmware once. If it loses power while it writes, it may never start again,",
         "and no repair method is known. Keep a fully charged battery in and do not touch anything until it",
         "has restarted by itself.",
@@ -299,7 +299,7 @@ class Flow:
     def uninstall(self) -> int:
         if self._modern():
             r = self.ui.screen(
-                key="uninstall-risk", icon="alert", style="warn", headline="Remove NOVA",
+                key="uninstall-risk", icon="alert", style="warn", headline="Remove SYSTEM 85",
                 text=" ".join(self.UNINSTALL_DISCLAIMER), button="I understand, continue", secondary="Cancel",
                 checkbox="My camera battery is fully charged, and I accept the risk.")
             if r != "primary":
@@ -307,7 +307,7 @@ class Flow:
         else:
             self.ui.box(self.UNINSTALL_DISCLAIMER)
             if not self.dry_run:
-                self.ui.require_yes("Remove NOVA and go back to Panasonic firmware?")
+                self.ui.require_yes("Remove SYSTEM 85 and go back to Panasonic firmware?")
         self.phase_names = ["Connect", "Prepare card", "Remove", "Finish"]
         self.steps_total = 4
         self._step("connect and check the camera", phase=0)
@@ -321,8 +321,8 @@ class Flow:
             return d.exit_code
         prof = d.profile
         if d.state == "stock":
-            self.ui.say("This camera already has Panasonic's firmware: NOVA is not installed. Nothing to remove.")
-            self.result_line = "DONE: the camera already has Panasonic's firmware (NOVA is not installed)."
+            self.ui.say("This camera already has Panasonic's firmware: SYSTEM 85 is not installed. Nothing to remove.")
+            self.result_line = "DONE: the camera already has Panasonic's firmware (SYSTEM 85 is not installed)."
             return EXIT_OK
         if d.state not in ("installed", "keyed"):
             self.ui.say(f"STOP: the camera is in a state the installer does not know ({STATE_TEXT.get(d.state, d.state)}). "
@@ -335,7 +335,7 @@ class Flow:
                 self.build_missing(prof, name)
             verify_package(self.t, prof, name)
 
-        self._step("prepare the card to remove NOVA", phase=1)
+        self._step("prepare the card to remove SYSTEM 85", phase=1)
         self.prepare_card(prof, "restore")
 
         self._step("put Panasonic's firmware back", phase=2)
@@ -401,9 +401,9 @@ class Flow:
                         f"({STATE_TEXT.get(d.state, d.state)}).")
             return self._stop(EXIT_VERIFY, "the camera is not stock after the update")
         self._save("nova removed", done=True)
-        self.next_steps = ["NOVA is gone. To use NOVA again, run this installer and choose Install.",
+        self.next_steps = ["SYSTEM 85 is gone. To use SYSTEM 85 again, run this installer and choose Install SYSTEM 85.",
                            "You can take the card out; the camera now starts with Panasonic's firmware."]
-        self.result_line = "DONE: NOVA was removed; the camera is back to Panasonic firmware " + prof["label"] + "."
+        self.result_line = "DONE: SYSTEM 85 was removed; the camera is back to Panasonic firmware " + prof["label"] + "."
         return EXIT_OK
 
     def install(self) -> int:
@@ -496,16 +496,16 @@ class Flow:
         self._save("installation complete", done=True)
         self.next_steps = ([("Put the SD card back in the camera" if self.card_ejected else
                              "Eject the SD card safely, put it back in the camera")
-                            + " and switch it on. NOVA starts by itself from the card."]
+                            + " and switch it on. The menu starts automatically from the card."]
                            if self.nova_zip else
-                           ["Put the NOVA files on the SD card (see the guide), then put it in the camera and switch on."])
+                           ["Put the SYSTEM 85 files on the SD card (see the guide), then put it in the camera and switch on."])
         if restricted:
             self.next_steps.append("Optional: your camera still has its regional video restrictions. REGION-UNLOCK.md "
                                    "explains how to remove them.")
         self.result_line = (f"DONE: the project firmware for {prof['label']} is installed. Next: "
                             + ("remove the region/video restrictions (REGION-UNLOCK.md), then " if restricted else "")
-                            + ("NOVA " + self.nova_zip.name + " is on the card. " if self.nova_zip else
-                               "put the NOVA files on the card (guide, 'After installing'). "))
+                            + ("Archive " + self.nova_zip.name + " is on the card. " if self.nova_zip else
+                               "put the supplied files on the card (guide, 'After installing'). "))
         return EXIT_OK
 
     def _repair_loader_card(self, prof: dict) -> None:
@@ -527,7 +527,7 @@ class Flow:
         if restricted:
             self.ui.say("Your camera still applies its regional video restrictions (the developer's camera does "
                         "not). To remove them, follow the service-menu procedure in REGION-UNLOCK.md (written by "
-                        "the project owner). The camera and NOVA work without it, with the regional restrictions.")
+                        "the project owner). The camera and SYSTEM 85 work without it, with the regional restrictions.")
         else:
             self.ui.say("Your camera has no regional video restrictions (like the developer's camera). Nothing to do.")
 
@@ -700,12 +700,12 @@ class Flow:
             writes, _ = cardmod.plan_files(self.t, prof, purpose)
             if purpose == "final":
                 self.ui.say("  [dry-run] final card: GX80_V12.bin and the test GX80LDR.BIN moved to GX80HOLD/"
-                            + (f", then NOVA release {self.nova_zip.name} installed" if self.nova_zip else ""))
+                            + (f", then archive {self.nova_zip.name} installed" if self.nova_zip else ""))
             else:
                 self.ui.say(f"  [dry-run] card layout for {purpose}: " + ", ".join(w[0] for w in writes)
                             + " in the card root; every other file in the card root moved to GX80HOLD/")
             return
-        self._working("Putting NOVA on the card…" if purpose == "final" else "Preparing the SD card…",
+        self._working("Putting SYSTEM 85 on the card…" if purpose == "final" else "Preparing the SD card…",
                       "Copying and checking the files. Do not remove the card.")
         cardmod.prepare(self.t, prof, card, purpose, self.ui, dry_run=self.dry_run,
                         nova_zip=self.nova_zip if purpose == "final" else None, confirm=False)
