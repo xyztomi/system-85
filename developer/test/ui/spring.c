@@ -3,7 +3,7 @@
 #include "ui.h"
 
 /* List and sheet use 3 Hz, the row highlight uses 3.6 Hz. */
-static int check(int from, int to, int hz, int damping, int reverse)
+static int check(int from, int to, int hz100, int zeta100, int reverse)
 {
     spring s = { Q16(from), 0 };
     int low = from < to ? from : to, high = from > to ? from : to;
@@ -15,7 +15,7 @@ static int check(int from, int to, int hz, int damping, int reverse)
             target = Q16(from);
         }
         int previous = s.x;
-        int moving = spring_step(&s, target, ms + 16 > 3000 ? 3000 - ms : 16, hz, damping);
+        int moving = spring_step(&s, target, ms + 16 > 3000 ? 3000 - ms : 16, hz100, zeta100);
         if (s.x < Q16(low) - margin || s.x > Q16(high) + margin) break;
         /* One menu row or the normalized sheet should glide, never snap. */
         if (distance <= 86 && abs(s.x - previous) > Q16(distance) / 4) break;
@@ -25,7 +25,7 @@ static int check(int from, int to, int hz, int damping, int reverse)
         }
     }
     fprintf(stderr, "FAIL %d -> %d%s (%d/100 Hz), position %.3f\n",
-            from, to, reverse ? " and back" : "", hz, s.x / 65536.0);
+            from, to, reverse ? " and back" : "", hz100, s.x / 65536.0);
     return 1;
 }
 
