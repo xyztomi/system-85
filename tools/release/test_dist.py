@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Offline tests for make_release.py and nova_card.py.  Run from this folder:  python -m unittest -v"""
+"""Offline tests for release and packaging tools.  Run from this folder:  python -m unittest -v"""
 import contextlib
 import hashlib
 import io
+import itertools
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -354,16 +356,17 @@ class TestMacosFixScript(unittest.TestCase):
                     if name == "NOVA Webcam":
                         self.assertNotIn(b"NOVA Installer", script)
 
-    @unittest.skipUnless(os.path.isfile("/bin/sh"), "POSIX shell required")
+    @unittest.skipUnless(os.path.isfile("/bin/sh") and shutil.which("unzip"), "POSIX shell and unzip required")
     def test_signing_status_and_noninteractive_input(self):
-        for builder, name in self.builders:
-            with self.subTest(app=name), tempfile.TemporaryDirectory() as td:
+        for (builder, name), target in itertools.product(self.builders, ("osx-arm64", "osx-x64")):
+            with self.subTest(app=name, target=target), tempfile.TemporaryDirectory() as td:
                 root = Path(td) / "path with spaces"
                 app = name + ".app"
-                with zipfile.ZipFile(self.package(builder, "osx-arm64", Path(td))) as archive:
-                    archive.extractall(root)
+                archive = self.package(builder, target, Path(td))
+                # Python extractall discards the executable bit.
+                subprocess.run(["unzip", "-q", archive, "-d", root], check=True)
                 cmd = root / "Fix-macOS.command"
-                subprocess.run(["/bin/sh", "-n", str(cmd)], check=True)
+                self.assertTrue(os.access(cmd, os.X_OK))
                 (root / "xattr").write_bytes(b'#!/bin/sh\nexit "$ATTR_RC"\n')
                 (root / "codesign").write_bytes(
                     b'#!/bin/sh\nprintf "[%s]" "$@"\necho\n'
@@ -379,7 +382,7 @@ class TestMacosFixScript(unittest.TestCase):
                     # Keep the writer open so a stray read blocks until timeout.
                     reader, writer = os.pipe()
                     with os.fdopen(reader, "rb") as pipe, os.fdopen(writer, "wb"):
-                        result = subprocess.run(["/bin/sh", str(cmd)], stdin=pipe, env=env,
+                        result = subprocess.run([cmd], stdin=pipe, env=env,
                                                 capture_output=True, text=True, timeout=5)
                     self.assertEqual(result.returncode, sign or verify, result.stderr)
                     calls = [line for line in result.stdout.splitlines() if line.startswith("[")]
