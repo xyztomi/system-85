@@ -525,9 +525,18 @@ static void shelf_load(void)
     if (!f || f == cfg.look) { load_film(0); menu_toast("Film unloaded: camera style", 1500); return; }
     load_film(f); sh_loading = 1; sh_load_t0 = now; sh_pos.x = sh_target << 16; sh_pos.v = 0;
 }
+/* During a fling the name belongs to the nearest canister, which may differ from the target. */
+static int visible_slot(void) { return clampi((sh_pos.x + 32768) >> 16, 0, sh_n - 1); }
+static void stop_on_visible_film(void)
+{
+    sh_target = visible_slot();
+    sh_pos.x = sh_target << 16;
+    sh_pos.v = sh_nudge = 0;
+}
 static void toggle_film_star(void)
 {
-    if (!sh_n || sh_loading || !sh_list[sh_target]) return;
+    if (!sh_n || sh_loading || !sh_list[visible_slot()]) return;
+    stop_on_visible_film();
     star_result result = feat_film_toggle_star(sh_list[sh_target]);
     if (result == STAR_FULL) { menu_toast("Favourites full", 1500); return; }
     if (sh_group == SH_FAV) {
@@ -558,7 +567,7 @@ static void key_detail(u32 k)
     if (k & K_LEFT) detail_step(-1);
     if (k & (K_RIGHT | K_DIAL)) detail_step(1);
     if (k & (K_UP | K_DOWN)) dt_focus = !dt_focus;
-    if (k & K_MENU) { if (dt_focus) push(SC_PAGE, SECT_FINETUNE, 0); else if (dt_film == cfg.look && dt_film) { load_film(0); menu_toast("Film unloaded: camera style", 1500); } else { load_film(dt_film); menu_toast("Loaded", 1200); } }
+    if (k & K_MENU) { if (dt_focus) push(SC_PAGE, SECT_FINETUNE, 0); else if (!dt_film || dt_film == cfg.look) { load_film(0); menu_toast("Film unloaded: camera style", 1500); } else { load_film(dt_film); menu_toast("Loaded", 1200); } }
 }
 /* home (touch pass): the film card (with its Fine-tune button) and a grid of tiles: 3 across, then rows of 2 */
 static void tile_rect(int i, int *x, int *y, int *w, int *h)          /* i: section 1..nsects-1 */
@@ -808,8 +817,13 @@ void menu_touch(int x, int y, int state)
         if (tap_x >= 0 && now - tap_t < 300 && ABS(x - tap_x) < 50 && ABS(y - tap_y) < 50) { tc.down = 0; return; }   /* the second of two quick taps after a screen change */
         tc.down = 1; tc.drag = 0; tc.axis = 0; tc.x0 = tc.lx = tc.x = x; tc.y0 = tc.ly = tc.y = y; tc.t0 = tc.lt = t; tc.tn = now; tc.next = now + 380;
         tc.vel = 0; tc.mode = M_NONE; tc.repeated = 0; tc.nrep = 0; tc.kind = 0;
-        if (tc.hint_key) { tc.id = -1; return; }
+        if (tc.hint_key) {
+            if (tc.hint_key == K_FN1 && stk[sp].scr == SC_SHELF && sh_n) stop_on_visible_film();
+            tc.id = -1; return;
+        }
         tc.id = ui_hit_find(x, y, TOUCH_SLOP, &tc.kind);
+        if (stk[sp].scr == SC_SHELF && sh_n && tc.id == HT(T_STAR, sh_list[visible_slot()]))
+            stop_on_visible_film();
         if ((L.fling > 300 || L.fling < -300) && in_list(x, y)) tc.id = -1;   /* a touch that catches a moving list only stops it */
         L.fling = 0; if (sh_fling > 300 || sh_fling < -300) tc.id = -1; sh_fling = 0;
         if (tc.kind & HK_SLIDER) { tc.mode = M_SLIDER; adj_from_x(x); }
@@ -1287,7 +1301,7 @@ static void draw_canisters(int lift_mid, int spread, int fade_sides, int leader_
 static void draw_info(void)
 {
     if (!sh_n) return;
-    int place = clampi((sh_pos.x + 32768) >> 16, 0, sh_n - 1), f = sh_list[place], frac = sh_pos.x - (place << 16);
+    int place = visible_slot(), f = sh_list[place], frac = sh_pos.x - (place << 16);
     int a = (int)((long long)clampi(65536 - ABS(frac) * 22 / 10, 0, 65536) * (65536 - clampi(sh_drop.x, 0, 65536)) >> 16) >> 4;   /* 0..4096 */
     a = (int)((long long)a * a * (3 * 4096 - 2 * a) >> 24);                                                   /* smoothstep */
     int al = a * 255 >> 12, xo = -frac * 70 >> 16; char b[32]; const filmspec *s = can_spec(f);
@@ -1338,14 +1352,14 @@ static void draw_shelf(void)
       for (int z = 0; z < 5; z++) ui_hit(zx[z], top, zx[z + 1] - zx[z], FLOOR_Y + 30 - top, HT(T_CAN, 8 + z - 2), HK_NOPRESS);
       ui_hit(0, BRAND_Y - 24, SCR_W, (touch_mode ? SCR_H - 4 : HINTS_Y - 6) - (BRAND_Y - 24), HT(T_INFO, 0), HK_NOPRESS); }
     if (pressed_id() == HT(T_INFO, 0)) ui_press_fill(24, BRAND_Y - 24, SCR_W - 48, CHIPS_Y + 34 - (BRAND_Y - 24), 18);
-    int f = sh_list[sh_target], starred = feat_film_starred(f);
+    int f = sh_list[visible_slot()], starred = feat_film_starred(f);
     if (f) {
         icon_at(IC_STAR, 654, 336, starred ? C_ACCENT : C_TEXT3);
         ui_hit(616, 298, 76, 76, HT(T_STAR, f), 0);
     }
     if (!touch_mode) {
         hint h[] = { { "<>", "Film", K_RIGHT }, { "^v", "Shelf", K_DOWN },
-                     { "SET", f && f == cfg.look ? "Unload" : "Load", K_MENU },
+                     { "SET", !sh_list[sh_target] ? "Off" : sh_list[sh_target] == cfg.look ? "Unload" : "Load", K_MENU },
                      { "PLAY", "Details", K_PLAY }, { "Fn2", "Back", K_FN2 },
                      { "DISP", "Live", K_DISP }, { "Fn1", starred ? "Unstar" : "Star", K_FN1 } };
         ui_hints(h, f ? 7 : 6);
@@ -1404,7 +1418,7 @@ static void draw_detail(void)
     b[0] = 0; if (f > 0 && lutf) { s_cat(b, "3D LUT \""); s_cat(b, feat_film_var_name(f, dt_var(f))); s_cat(b, "\""); if (feat_film_nvar(f)) { s_cat(b, "  ·  "); fmt_int(t, feat_film_nvar(f)); s_cat(b, t); s_cat(b, tr(" variants in Fine-tune")); } }
     else if (f > 0) { s_cat(b, "NOVA look \""); s_cat(b, look_get(f)->name); s_cat(b, "\"  ·  ‹ › previous / next film"); } else s_cat(b, tr("No film: whatever Photo Style the camera is set to"));
     g_textb_fit(&F_SM, x, HINTS_Y - 12, b, C_TEXT3, 0, SCR_W - x - 20);
-    if (!touch_mode) { hint h[] = { { "<>", "Film", K_RIGHT }, { "^v", "Button", K_DOWN }, { "SET", dt_focus ? "Fine-tune" : loaded ? "Unload" : "Load", K_MENU }, { "Fn2", "Back", K_FN2 } }; ui_hints(h, 4); }
+    if (!touch_mode) { hint h[] = { { "<>", "Film", K_RIGHT }, { "^v", "Button", K_DOWN }, { "SET", dt_focus ? "Fine-tune" : !f ? "Off" : loaded ? "Unload" : "Load", K_MENU }, { "Fn2", "Back", K_FN2 } }; ui_hints(h, 4); }
 }
 /* ---------------------------------------------------------------- tools that draw themselves */
 static void draw_app(void)

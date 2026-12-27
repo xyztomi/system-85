@@ -29,8 +29,12 @@ class FilmFavourites(InteractionCase):
         self.assertEqual(self.play("U ?"), ["No favourites yet"])
 
     def test_camera_style_restores_off_without_a_star(self):
-        self.assertEqual(self.play("D D D D ? K80000 S b50 D D ?"),
-                         ["Camera style", "No favourites yet"])
+        cfg = self.work / "out/NOVA.CFG"
+        for restore in ("S", "K100 S B"):
+            cfg.write_text("look=1\n")
+            self.assertEqual(self.play(f"D D D D ? K80000 Q !off {restore} D D ? H b30"),
+                             ["Camera style", "No favourites yet"])
+            self.assertIn("look=0", cfg.read_text().splitlines())
 
     def test_older_preferences_and_empty_shelf(self):
         cfg = self.work / "out/NOVA.CFG"
@@ -69,3 +73,9 @@ class FilmFavourites(InteractionCase):
 
     def test_drag_inside_star_cancels(self):
         self.assert_drag_cancelled("", (630, 336), (680, 336), "U ?", ["No favourites yet"])
+
+    def test_star_during_swipe_uses_visible_film(self):
+        # The reviewed mid-swipe frame shows Portra 400 en route to Portra 400VC.
+        for action in ("t654,336", "K80000", "p654,336 b6 u654,336"):
+            self.assertEqual(self.play(f"Q d650,180,60,180,100 @moving {action} Q ? U ?"),
+                             ["Portra 400", "Portra 400"])

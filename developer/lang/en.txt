@@ -1247,271 +1247,271 @@ Favourites full
 # menu.c:525
 Film unloaded: camera style
 
-# menu.c:561
+# menu.c:570
 Loaded
 
-# menu.c:711
+# menu.c:720
 Last section
 
-# menu.c:711
+# menu.c:720
 First section
 
-# menu.c:968
+# menu.c:982
 Open
 
-# menu.c:969
+# menu.c:983
 Step
 
-# menu.c:969
+# menu.c:983
 Change
 
-# menu.c:969
+# menu.c:983
 Choose
 
-# menu.c:969
+# menu.c:983
 Run…
 
-# menu.c:969
+# menu.c:983
 Run
 
-# menu.c:1016
+# menu.c:1030
 EXPERIMENTAL
 
-# menu.c:1017
+# menu.c:1031
 COMING LATER
 
-# menu.c:1028
+# menu.c:1042
  to 
 
-# menu.c:1081
+# menu.c:1095
 Select
 
-# menu.c:1081
+# menu.c:1095
 Back
 
-# menu.c:1081
+# menu.c:1095
 Peek
 
-# menu.c:1088
+# menu.c:1102
  loaded
 
-# menu.c:1088
+# menu.c:1102
  films on the shelf
 
-# menu.c:1090
+# menu.c:1104
 Off  ·  
 
-# menu.c:1090
+# menu.c:1104
  LUTs
 
-# menu.c:1120
+# menu.c:1134
 No film
 
-# menu.c:1121
+# menu.c:1135
 Camera colour
 
-# menu.c:1122
+# menu.c:1136
 Tap to load a film
 
-# menu.c:1124
+# menu.c:1138
 IN CAMERA
 
-# menu.c:1148
+# menu.c:1162
 Move
 
-# menu.c:1148
+# menu.c:1162
 Close
 
-# menu.c:1153
+# menu.c:1167
 Camera
 
-# menu.c:1154
+# menu.c:1168
 Recipes
 
-# menu.c:1155
+# menu.c:1169
 Card
 
-# menu.c:1158
+# menu.c:1172
 All LUTs
 
-# menu.c:1158
+# menu.c:1172
 Favourites
 
-# menu.c:1167
+# menu.c:1181
 Show all
 
-# menu.c:1167
+# menu.c:1181
 No favourites
 
-# menu.c:1169
+# menu.c:1183
 Built-in
 
-# menu.c:1169
+# menu.c:1183
 On the card
 
-# menu.c:1170
+# menu.c:1184
 V-Log L
 
-# menu.c:1170
+# menu.c:1184
 Rec.709
 
-# menu.c:1171
+# menu.c:1185
 Input base
 
-# menu.c:1171
+# menu.c:1185
 OF THE ACTIVE CARD LUT
 
-# menu.c:1171
+# menu.c:1185
 BUILT-IN: CAMERA STYLE
 
-# menu.c:1174
+# menu.c:1188
 CAMERA COLOUR
 
-# menu.c:1206
+# menu.c:1220
 Tap a star or use PLAY on a LUT.
 
-# menu.c:1207
+# menu.c:1221
 Switch the 3D LUT stage off: the camera's own colour
 
-# menu.c:1207
+# menu.c:1221
 V-Log L: NOVA sets the V-Log L curve and feeds the LUT V-Log, as Lumix Real Time LUTs
 
-# menu.c:1208
+# menu.c:1222
 Tap to apply or turn off. Tap the star to save.
 
-# menu.c:1210
+# menu.c:1224
 READING THE CARD…
 
-# menu.c:1211
+# menu.c:1225
 OPACITY 
 
-# menu.c:1211
+# menu.c:1225
 LUT PREVIEW
 
-# menu.c:1229
+# menu.c:1243
 Top
 
-# menu.c:1229
+# menu.c:1243
 Pack
 
-# menu.c:1229
+# menu.c:1243
 Apply
 
-# menu.c:1229
+# menu.c:1243
 Unstar
 
-# menu.c:1229
+# menu.c:1243
 Star
 
-# menu.c:1233
+# menu.c:1247
 No film: the camera's own Photo Style
 
-# menu.c:1314
+# menu.c:1328
 FILM LOADED
 
-# menu.c:1319
+# menu.c:1333
 No favourites yet
 
-# menu.c:1322
+# menu.c:1336
 Film
 
-# menu.c:1327
+# menu.c:1341
 Choose a film and tap its star or press Fn1.
 
-# menu.c:1329
+# menu.c:1343
 Shelf
 
-# menu.c:1348
+# menu.c:1362
 Unload
 
-# menu.c:1348
+# menu.c:1362
 Load
 
-# menu.c:1349
+# menu.c:1363
 Details
 
-# menu.c:1350
+# menu.c:1364
 Live
 
-# menu.c:1353
+# menu.c:1367
 SWIPE: FILMS  ·  UP / DOWN: SHELVES
 
-# menu.c:1354
+# menu.c:1368
 Try live
 
-# menu.c:1379
+# menu.c:1393
 ON THE SHELF
 
-# menu.c:1383
+# menu.c:1397
 VS CAMERA
 
-# menu.c:1390
+# menu.c:1404
 CHARACTER
 
-# menu.c:1391
+# menu.c:1405
 Grain
 
-# menu.c:1391
+# menu.c:1405
 Punch
 
-# menu.c:1391
+# menu.c:1405
 Colour
 
-# menu.c:1391
+# menu.c:1405
 Warmth
 
-# menu.c:1393
+# menu.c:1407
 none: black and white
 
-# menu.c:1395
+# menu.c:1409
 CHART  ·  FROM ITS LUT
 
-# menu.c:1395
+# menu.c:1409
 CHART
 
-# menu.c:1401
+# menu.c:1415
 Load film
 
-# menu.c:1401
+# menu.c:1415
 Use camera
 
-# menu.c:1404
+# menu.c:1418
 3D LUT "
 
-# menu.c:1404
+# menu.c:1418
  variants in Fine-tune
 
-# menu.c:1405
+# menu.c:1419
 NOVA look "
 
-# menu.c:1405
+# menu.c:1419
 "  ·  ‹ › previous / next film
 
-# menu.c:1405
+# menu.c:1419
 No film: whatever Photo Style the camera is set to
 
-# menu.c:1407
+# menu.c:1421
 Button
 
-# menu.c:1423
+# menu.c:1437
 LIVE LUT
 
-# menu.c:1438
+# menu.c:1452
 LOADS LIVE
 
-# menu.c:1450
+# menu.c:1464
 Cancel
 
-# menu.c:1450
+# menu.c:1464
 Done
 
-# menu.c:1490
+# menu.c:1504
 This cannot be undone.
 
-# menu.c:1493
+# menu.c:1507
 Yes, go ahead
 
-# menu.c:1506
+# menu.c:1520
 <  >  STEP   ·   SET  DONE
 
 # s9menu.c:281
