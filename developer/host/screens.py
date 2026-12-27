@@ -23,7 +23,7 @@ SCENES = {
     "lut-favourites": "R S R K100 B S D S b30",
     "lut-empty": "R S R K100 B S D S t448,210 b30",
     "interface": "T5 M1",
-    "video-touch": "M1 b4 t460,115 b30",
+    "video-touch": "M1 b4 t582,115 b30",
     "video-keys": "M0 R R S b30",
     "hud-preview": "H b3 Zi Zp1 b2",
 }

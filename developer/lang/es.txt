@@ -1069,9 +1069,6 @@ Fine-tune
 Strength, tone and colour on top of the film
 = Intensidad, tonos y color sobre la película
 
-Formula
-= Fórmula
-
 Opacity
 = Opacidad
 
@@ -1141,26 +1138,8 @@ Back
 Peek
 = Vista previa
 
- loaded
-=  cargada
-
- films on the shelf
-=  películas en la estantería
-
-Off  ·  
-= Off  ·  
-
- LUTs
-=  LUT
-
-No film
-= Sin película
-
 Camera colour
 = Color de la cámara
-
-Tap to load a film
-= Toca para cargar una película
 
 IN CAMERA
 = EN LA CÁMARA
@@ -1203,9 +1182,6 @@ Switch the 3D LUT stage off: the camera's own colour
 
 V-Log L: sets the V-Log L curve and feeds the LUT V-Log, for real-time preview
 = Aplica V-Log L para previsualizar la LUT
-
-Tap to load it into the camera's 9x9x9 colour table, tap again to switch it off
-= Toca para cargarla en la tabla de color 9x9x9 de la cámara, vuelve a tocar para desactivarla
 
 READING THE CARD…
 = LEYENDO LA TARJETA…
@@ -1850,3 +1826,6 @@ Classic
 
 Home
 = Inicio
+
+Lime
+= Lima

@@ -663,9 +663,6 @@ Back
 Peek
 = Pré-visualizar
 
-No film
-= Sem filme
-
 Camera colour
 = Cores da câmara
 
@@ -961,3 +958,6 @@ Classic
 
 Home
 = Início
+
+Lime
+= Verde-lima

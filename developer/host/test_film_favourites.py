@@ -56,7 +56,7 @@ class FilmFavourites(FilmShelfCase):
                   "K80000 R " * 17 + "D " + "K80000 R " * 5 + "Q K80000 !full H b30")
         # Same "Favourites full" toast as the Live LUT list.
         self.assertEqual(sha256(self.crop("full", 278, 395, 152, 34)).hexdigest(),
-                         "ed0c2fea08d0d3f3242102d4326cae89575ae592764a741395636d168db2fd0f")
+                         "a5f4a0b679280dbd50d2b9d6faad340d887e7b659820bd7b480283b00d3d6aeb")
         saved = (self.work / "out/NOVA.CFG").read_text().splitlines()
         self.assertEqual(sum(line.startswith("filmstar=") for line in saved), 48)
         self.assertEqual(sum(line.startswith("lutstar=") for line in saved), 1)

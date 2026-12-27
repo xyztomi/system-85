@@ -213,7 +213,7 @@ static item it_focus[] = {
 };
 static void camui_changed(item *it) { (void)it; feat_apply_camui(); menu_toast(feat_status(), 2000); }
 static const char *const CAMACC[] = {"Stock", "S9 colours", "+ flat images", "+ black background", "+ typeface", "Full S9 (rows)"};
-static const char *const THEMES[] = {"Yellow", "Red", "Teal", "Mono"};
+static const char *const THEMES[] = {"Yellow", "Red", "Teal", "Mono", "Lime"};
 static const char *const COMBO[] = {"Hold MENU", "Hold DISP.", "Hold Fn1"};
 static const char *const SPLASH[] = {"Off", "LED", "Screen", "LED + Screen"};   /* phase 3: cfg.splash */
 static const char *const MSTYLE[] = {"Classic", "S9"};               /* S9: */
@@ -278,8 +278,8 @@ static const page *const TABS[] = {&pg_looks, &pg_video, &pg_expo, &pg_focus, &p
 static void theme_changed(item *it)
 {
     (void)it;
-    static const u32 acc[] = { RGB(255,196,0), RGB(226,36,44), RGB(40,200,190), RGB(236,236,240) };
-    static const u32 acct[] = { RGB(20,16,0), RGB(255,255,255), RGB(0,24,22), RGB(16,16,18) };
+    static const u32 acc[] = { RGB(255,196,0), RGB(226,36,44), RGB(40,200,190), RGB(236,236,240), RGB(195,248,108) };
+    static const u32 acct[] = { RGB(20,16,0), RGB(255,255,255), RGB(0,24,22), RGB(16,16,18), RGB(18,27,13) };
     T.accent = acc[cfg.theme]; T.accent_text = acct[cfg.theme];
     T.bg = (T.bg & 0xffffff) | ((u32)(cfg.opacity * 255 / 100) << 24);
 }

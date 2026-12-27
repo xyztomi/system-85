@@ -9,13 +9,15 @@ u32 ui_gray(int l) { return can_ramp(R_GRAY, l); }
 static u32 mixc(u32 a, u32 b, int f) { u32 r = 0; for (int s = 0; s < 24; s += 8) { int ca = (a >> s) & 255, cb = (b >> s) & 255; r |= (u32)(ca + (cb - ca) * f / 256) << s; } return r | 0xff000000u; }
 void ui_theme(u32 acc)
 {
-    if ((acc & 0xffffff) == 0xffc400 || !acc) { C_ACCENT = can_ramp(R_AMBER, 186); C_ACCENT2 = can_ramp(R_AMBER, 120); }
+    if (!acc) acc = RGB(195,248,108);
+    if ((acc & 0xffffff) == 0xffc400) { C_ACCENT = can_ramp(R_AMBER, 186); C_ACCENT2 = can_ramp(R_AMBER, 120); }
     else { C_ACCENT = acc | 0xff000000u; C_ACCENT2 = mixc(can_ramp(R_GRAY, 6), acc, 165); }
 }
 void ui_init(void)
 {
-    C_BG = ui_gray(11); C_PANEL = ui_gray(21); C_PANEL_HI = ui_gray(32); C_LINE = ui_gray(40); C_TEXT = ui_gray(240); C_TEXT2 = ui_gray(170); C_TEXT3 = ui_gray(112);
-    C_RED = can_ramp(R_RED, 150); C_CARD = ui_gray(15); C_ROW = ui_gray(27); C_SEP = ui_gray(22); C_KEY = ui_gray(90); C_DOTOFF = ui_gray(46);
+    C_BG = RGB(13,17,18); C_PANEL = RGB(21,29,31); C_PANEL_HI = RGB(45,56,59); C_LINE = RGB(51,64,66);
+    C_TEXT = RGB(246,248,249); C_TEXT2 = RGB(180,194,198); C_TEXT3 = RGB(153,172,177);
+    C_RED = can_ramp(R_RED, 150); C_CARD = RGB(29,36,38); C_ROW = RGB(43,55,57); C_SEP = C_LINE; C_KEY = ui_gray(90); C_DOTOFF = ui_gray(46);
     ui_theme(0);
 }
 u32 ui_bg_alpha(void) { u32 a = T.bg >> 24; return a < 140 ? 140 : a; }
@@ -308,7 +310,7 @@ void ui_topbar(const char *title, int back, int slim, const char *pill, int pres
 }
 void ui_button(int x, int y, int w, int h, const char *label, int primary, int focused, int pressed)
 {
-    u32 bg = primary ? (pressed ? can_ramp(R_AMBER, 150) : C_ACCENT) : (pressed ? ui_gray(44) : C_PANEL_HI);
+    u32 bg = primary ? (pressed ? mixc(C_BG, C_ACCENT, 202) : C_ACCENT) : (pressed ? ui_gray(44) : C_PANEL_HI);
     if (primary) g_rrect(x, y, w, h, h / 2, bg); else rrect_bordered(x, y, w, h, h / 2, bg, C_LINE);
     if (focused) g_rframe(x - 4, y - 4, w + 8, h + 8, h / 2 + 4, 2, primary ? ui_gray(240) : C_ACCENT);
     g_textb_cfit(&F_MDB, x + w / 2, y + h / 2 + 7, label, primary ? ui_gray(14) : C_TEXT, 0, w - 24);
@@ -329,7 +331,7 @@ void ui_switch(int rx, int cy, int k)
     u32 on = can_ramp(R_AMBER, 40 + k * 146 / 4096), off = ui_gray(40 + (4096 - k) * 12 / 4096);
     if ((C_ACCENT & 0xffffff) != (can_ramp(R_AMBER, 186) & 0xffffff)) on = mixc(ui_gray(30), C_ACCENT, 60 + k * 196 / 4096);
     g_rrect(x, y, w, h, h / 2, k > 2048 ? on : off);
-    g_disc((x + 18 + k * (w - 36) / 4096) * 256, cy * 256, 14 * 256, ui_gray(244));
+    g_disc((x + 18 + k * (w - 36) / 4096) * 256, cy * 256, 14 * 256, k > 2048 ? T.accent_text : C_TEXT);
 }
 void ui_stepbtn(int cx, int cy, int plus, int pressed, int enabled)
 {

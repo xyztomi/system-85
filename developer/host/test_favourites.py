@@ -34,10 +34,10 @@ class Favourites(InteractionCase):
         self.play("R " + "K100 D " * 48 + "Q K100 !full " + "D K100 " * 11 + "H b30")
         # Reviewed crops of "Favourites full" and the "Favourites 48" title after restart.
         self.assertEqual(sha256(self.crop("full", 278, 395, 152, 34)).hexdigest(),
-                         "2a80fff7394e2966aecacf16bb2ed4299d7620a9eed640ed185a78895a6c2513")
+                         "e22463829c81b83268ef64a587a4290e8924c5e6fc9d082bedc0a024c99fd71b")
         self.assertEqual(self.play("D S Q !count " + "? D " * 49), order[:48] + ["All LUTs"])
         self.assertEqual(sha256(self.crop("count", *self.title)).hexdigest(),
-                         "cdb602c61e7f40a3b8d47be5221e1b78d3f3ce668ed561c0b0bead9066e476a7")
+                         "5be4dec21542fcca55602ae138c14dbd4f42fdd1c3785af7916a092aa27b7043")
         self.assertEqual(self.play("R " + "? D " * 341), order + ["Off"])
 
     def test_replacing_cube_does_not_transfer_star(self):

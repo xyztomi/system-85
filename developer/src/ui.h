@@ -1,5 +1,5 @@
-/* SYSTEM 85 design system: a port of the M-Film film OS look (ml-dev/filmos/fos_ui.h, fos_ui.c): warm near-black greys,
- * warm off-white text, a single amber accent, Barlow type, keycap hints, status bar, toasts, sheets, springs. */
+/* SYSTEM 85 design system: a port of the M-Film film OS look (ml-dev/filmos/fos_ui.h, fos_ui.c): charcoal panels,
+ * cool white text, a configurable lime accent, Barlow type, keycap hints, status bar, toasts, sheets, springs. */
 #pragma once
 #include "gfx.h"
 /* colour tokens (fos_ui.h; levels of M-Film's GRAY / AMBER / RED ramps), set by ui_init / ui_theme */
