@@ -1256,253 +1256,253 @@ Last section
 # menu.c:698
 First section
 
-# menu.c:940
+# menu.c:945
 Open
 
-# menu.c:941
+# menu.c:946
 Step
 
-# menu.c:941
+# menu.c:946
 Change
 
-# menu.c:941
+# menu.c:946
 Choose
 
-# menu.c:941
+# menu.c:946
 Run…
 
-# menu.c:941
+# menu.c:946
 Run
 
-# menu.c:988
+# menu.c:993
 EXPERIMENTAL
 
-# menu.c:989
+# menu.c:994
 COMING LATER
 
-# menu.c:1000
+# menu.c:1005
  to 
 
-# menu.c:1046
+# menu.c:1058
 Select
 
-# menu.c:1046
+# menu.c:1058
 Back
 
-# menu.c:1046
+# menu.c:1058
 Peek
 
-# menu.c:1053
+# menu.c:1065
  loaded
 
-# menu.c:1053
+# menu.c:1065
  films on the shelf
 
-# menu.c:1055
+# menu.c:1067
 Off  ·  
 
-# menu.c:1055
+# menu.c:1067
  LUTs
 
-# menu.c:1085
+# menu.c:1097
 No film
 
-# menu.c:1086
+# menu.c:1098
 Camera colour
 
-# menu.c:1087
+# menu.c:1099
 Tap to load a film
 
-# menu.c:1089
+# menu.c:1101
 IN CAMERA
 
-# menu.c:1113
+# menu.c:1125
 Move
 
-# menu.c:1113
+# menu.c:1125
 Close
 
-# menu.c:1118
+# menu.c:1130
 Camera
 
-# menu.c:1119
+# menu.c:1131
 Recipes
 
-# menu.c:1120
+# menu.c:1132
 Card
 
-# menu.c:1123
+# menu.c:1135
 All LUTs
 
-# menu.c:1123
+# menu.c:1135
 Favourites
 
-# menu.c:1132
+# menu.c:1144
 Show all
 
-# menu.c:1132
+# menu.c:1144
 No favourites
 
-# menu.c:1134
+# menu.c:1146
 Built-in
 
-# menu.c:1134
+# menu.c:1146
 On the card
 
-# menu.c:1135
+# menu.c:1147
 V-Log L
 
-# menu.c:1135
+# menu.c:1147
 Rec.709
 
-# menu.c:1136
+# menu.c:1148
 Input base
 
-# menu.c:1136
+# menu.c:1148
 OF THE ACTIVE CARD LUT
 
-# menu.c:1136
+# menu.c:1148
 BUILT-IN: CAMERA STYLE
 
-# menu.c:1139
+# menu.c:1151
 CAMERA COLOUR
 
-# menu.c:1171
+# menu.c:1183
 Tap a star or use PLAY on a LUT.
 
-# menu.c:1172
+# menu.c:1184
 Switch the 3D LUT stage off: the camera's own colour
 
-# menu.c:1172
+# menu.c:1184
 V-Log L: NOVA sets the V-Log L curve and feeds the LUT V-Log, as Lumix Real Time LUTs
 
-# menu.c:1173
+# menu.c:1185
 Tap to apply or turn off. Tap the star to save.
 
-# menu.c:1175
+# menu.c:1187
 READING THE CARD…
 
-# menu.c:1176
+# menu.c:1188
 OPACITY 
 
-# menu.c:1176
+# menu.c:1188
 LUT PREVIEW
 
-# menu.c:1194
+# menu.c:1206
 Top
 
-# menu.c:1194
+# menu.c:1206
 Pack
 
-# menu.c:1194
+# menu.c:1206
 Apply
 
-# menu.c:1194
+# menu.c:1206
 Unstar
 
-# menu.c:1194
+# menu.c:1206
 Star
 
-# menu.c:1198
+# menu.c:1210
 No film: the camera's own Photo Style
 
-# menu.c:1269
+# menu.c:1281
 FILM LOADED
 
-# menu.c:1276
+# menu.c:1288
 Film
 
-# menu.c:1287
+# menu.c:1299
 Shelf
 
-# menu.c:1287
+# menu.c:1299
 Unload
 
-# menu.c:1287
+# menu.c:1299
 Load
 
-# menu.c:1287
+# menu.c:1299
 Details
 
-# menu.c:1287
+# menu.c:1299
 Try live
 
-# menu.c:1288
+# menu.c:1300
 SWIPE: FILMS  ·  UP / DOWN: SHELVES
 
-# menu.c:1314
+# menu.c:1326
 ON THE SHELF
 
-# menu.c:1318
+# menu.c:1330
 VS CAMERA
 
-# menu.c:1325
+# menu.c:1337
 CHARACTER
 
-# menu.c:1326
+# menu.c:1338
 Grain
 
-# menu.c:1326
+# menu.c:1338
 Punch
 
-# menu.c:1326
+# menu.c:1338
 Colour
 
-# menu.c:1326
+# menu.c:1338
 Warmth
 
-# menu.c:1328
+# menu.c:1340
 none: black and white
 
-# menu.c:1330
+# menu.c:1342
 CHART  ·  FROM ITS LUT
 
-# menu.c:1330
+# menu.c:1342
 CHART
 
-# menu.c:1336
+# menu.c:1348
 Load film
 
-# menu.c:1336
+# menu.c:1348
 Use camera
 
-# menu.c:1339
+# menu.c:1351
 3D LUT "
 
-# menu.c:1339
+# menu.c:1351
  variants in Fine-tune
 
-# menu.c:1340
+# menu.c:1352
 NOVA look "
 
-# menu.c:1340
+# menu.c:1352
 "  ·  ‹ › previous / next film
 
-# menu.c:1340
+# menu.c:1352
 No film: whatever Photo Style the camera is set to
 
-# menu.c:1342
+# menu.c:1354
 Button
 
-# menu.c:1358
+# menu.c:1370
 LIVE LUT
 
-# menu.c:1373
+# menu.c:1385
 LOADS LIVE
 
-# menu.c:1385
+# menu.c:1397
 Cancel
 
-# menu.c:1385
+# menu.c:1397
 Done
 
-# menu.c:1425
+# menu.c:1437
 This cannot be undone.
 
-# menu.c:1428
+# menu.c:1440
 Yes, go ahead
 
-# menu.c:1441
+# menu.c:1453
 <  >  STEP   ·   SET  DONE
 
 # s9menu.c:281

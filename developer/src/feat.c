@@ -594,7 +594,7 @@ static int n_pack_luts; static u8 user_lut_no[16];         /* LUTs after the pac
 static int first_gx3;                                       /* index of the first .GX3 file (= n_pack_luts + N_VLOG_LUTS) */
 /* Keep missing card identities across rescans. Fingerprint records, never list positions. */
 #define MAX_STARS 48
-typedef struct { u32 a, b; } lut_id;
+typedef struct { u32 lookup_hash, verification_hash; } lut_id;
 static lut_id lut_ids[MAXLUT] FAR, stars[MAX_STARS];
 static int n_stars;
 static u8 cube_verified[MAXCUBE];
@@ -602,7 +602,7 @@ static int verify_cube(int idx);
 static int star_index(lut_id id)
 {
     for (int i = 0; i < n_stars; i++)
-        if (stars[i].a == id.a && stars[i].b == id.b) return i;
+        if (stars[i].lookup_hash == id.lookup_hash && stars[i].verification_hash == id.verification_hash) return i;
     return -1;
 }
 int feat_lut_starred(int idx)
@@ -623,8 +623,8 @@ static lut_id fingerprint(char source, const u8 *bytes, int n)
 {
     lut_id id = { 2166136261u ^ source, 5381u + source };
     for (int j = 0; j < n; j++) {
-        id.a = (id.a ^ bytes[j]) * 16777619u;
-        id.b = id.b * 33u + bytes[j];
+        id.lookup_hash = (id.lookup_hash ^ bytes[j]) * 16777619u;
+        id.verification_hash = id.verification_hash * 33u + bytes[j];
     }
     return id;
 }
@@ -651,7 +651,7 @@ static int verify_cube(int idx)
     cube_path(path, cube_names[c]);
     if (p_fopen(path)) return 0;
     int remaining = p_fsize();
-    u32 hash = lut_ids[idx].b;
+    u32 hash = lut_ids[idx].verification_hash;
     while (remaining > 0) {
         int n = remaining < LUT_REC ? remaining : LUT_REC;
         if (p_fread(rec, n) != n) break;
@@ -660,7 +660,7 @@ static int verify_cube(int idx)
     }
     p_fclose();
     if (remaining != 0) return 0;
-    lut_ids[idx].b = hash;
+    lut_ids[idx].verification_hash = hash;
     cube_verified[c] = 1;
     return 1;
 }
@@ -668,7 +668,7 @@ static void restore_cube_stars(void)
 {
     for (int i = first_cube; i < n_luts; i++)
         for (int j = 0; j < n_stars; j++)
-            if (stars[j].a == lut_ids[i].a) { verify_cube(i); break; }
+            if (stars[j].lookup_hash == lut_ids[i].lookup_hash) { verify_cube(i); break; }
 }
 static const char LUT_PATH[] = "a:\\NOVALUTS.BIN";
 static void luts_scan_card(void); static void cube_cache_reset(void);
@@ -1247,8 +1247,8 @@ static int cfg_serialize(char *buf)
     /* One optional v2 key per star. Prefix the hex so the decimal parser skips it. */
     for (int i = 0; i < n_stars; i++) {
         p = s_cat(p, "lutstar=x");
-        p += fmt_hex(p, stars[i].a, 8);
-        p += fmt_hex(p, stars[i].b, 8);
+        p += fmt_hex(p, stars[i].lookup_hash, 8);
+        p += fmt_hex(p, stars[i].verification_hash, 8);
         *p++ = '\n'; *p = 0;
     }
     p = s_cat(p, "end\n");
@@ -1357,7 +1357,7 @@ static void read_star(const char *p)
         if (c >= '0' && c <= '9') d = c - '0';
         else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
         else return;
-        u32 *word = i < 8 ? &id.a : &id.b;
+        u32 *word = i < 8 ? &id.lookup_hash : &id.verification_hash;
         *word = (*word << 4) | d;
     }
     if ((!*p || *p == '\n' || *p == '\r') && star_index(id) < 0) stars[n_stars++] = id;

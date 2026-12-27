@@ -690,7 +690,7 @@ static void lut_preview_tick(void)
  * (momentum, rubber band), horizontal on a number row scrubs the value, from the left edge goes back, elsewhere on a section
  * page switches section; a release off the target cancels. Steppers repeat while held (380 ms, then faster). */
 #define HT(t, i) ((t) << 12 | ((i) & 0xfff))
-enum { T_ROW = 1, T_TILE, T_CARD, T_FT, T_OPT, T_OK, T_CANCEL, T_DONE, T_SCRIM, T_MINUS, T_PLUS, T_SLIDE, T_SHTAB, T_CAN, T_INFO, T_DTBTN, T_DTNAV, T_PEEK };
+enum { T_ROW = 1, T_TILE, T_CARD, T_FT, T_OPT, T_OK, T_CANCEL, T_DONE, T_SCRIM, T_MINUS, T_PLUS, T_SLIDE, T_SHTAB, T_CAN, T_INFO, T_DTBTN, T_DTNAV, T_PEEK, T_STAR };
 static int section_page(void) { const frame *f = &stk[sp]; return f->scr == SC_PAGE && !f->pg && f->sect >= 0 && f->sect < nsects && !s9_ret; }
 static int section_next(int d) { for (int i = stk[sp].sect + d; i >= 0 && i < nsects; i += d) if (sects[i].kind == SK_PAGES) return i; return -1; }
 static void section_step(int d)
@@ -718,11 +718,16 @@ static void fire(int id, int x, int y)
     else if (id == UI_PEEK) compact = 1;
     else if (id == UI_CLOSE) { menu_close(); return; }
     else switch (t) {
+    case T_STAR:
+        if (s == SC_LUT && i < nlr && lr_kind[i] == LR_LUT) {
+            L.sel = i; help_t0 = now;
+            toggle_star(i);
+        }
+        break;
     case T_ROW:
         if (s == SC_PAGE && i < nvr) { item *it = vr[i].it; L.sel = i; help_t0 = now; activate(it, x); }
         else if (s == SC_LUT && i < nlr) { L.sel = i; help_t0 = now;
-            if (lr_kind[i] == LR_LUT && x >= P_X + P_W - 64) toggle_star(i);
-            else if (lr_kind[i] == LR_STRENGTH) open_adjust(&lut_op_item); else if (lr_kind[i] == LR_MODE && lut_mode_item) open_picker(lut_mode_item); else lut_activate(i, lr_kind[i] == LR_BASE ? 1 : 0); }
+            if (lr_kind[i] == LR_STRENGTH) open_adjust(&lut_op_item); else if (lr_kind[i] == LR_MODE && lut_mode_item) open_picker(lut_mode_item); else lut_activate(i, lr_kind[i] == LR_BASE ? 1 : 0); }
         break;
     case T_TILE: L.sel = i; home_ft = 0; open_section(i); break;
     case T_CARD: L.sel = 0; home_ft = 0; open_section(0); break;
@@ -1022,7 +1027,14 @@ static void draw_list_rows(void (*row)(int, int, int), int (*scrub)(int))
             row(i, y, i == L.sel);
             if (i < L.n - 1 && i != L.sel && i + 1 != L.sel && L.h[i] != HDR_H && L.h[i + 1] != HDR_H) g_fill(L.x + 20, y + L.h[i], L.w - 40, 1, C_SEP); }
         if (list_ok(i)) { int y0 = y < L.top ? L.top : y, y1 = y + L.h[i] > L.top + L.vis ? L.top + L.vis : y + L.h[i];
-            if (y1 - y0 > 8) ui_hit(L.x, y0, L.w, y1 - y0, HT(T_ROW, i), HK_LIST | (y1 - y0 < L.h[i] ? HK_CLIPPED : 0) | (scrub && scrub(i) ? HK_SCRUB : 0)); }
+            if (y1 - y0 > 8) {
+                int flags = HK_LIST | (y1 - y0 < L.h[i] ? HK_CLIPPED : 0);
+                int star_width = stk[sp].scr == SC_LUT && lr_kind[i] == LR_LUT ? 64 : 0;
+                int width = L.w - star_width;
+                ui_hit(L.x, y0, width, y1 - y0, HT(T_ROW, i), flags | (scrub && scrub(i) ? HK_SCRUB : 0));
+                if (star_width) ui_hit(L.x + width, y0, star_width, y1 - y0, HT(T_STAR, i), flags);
+            }
+        }
     }
     g_noclip(); more_marks();
 }

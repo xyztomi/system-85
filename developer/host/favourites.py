@@ -100,6 +100,11 @@ class Favourites(unittest.TestCase):
         for name in ("edge", "empty"):
             self.assertTrue(self.crop(name, 190, 420, 340, 40) == self.crop("active", 190, 420, 340, 40))
 
+    def test_drag_between_star_and_name_does_not_activate_either(self):
+        for start, end in ((448, 200), (200, 448)):
+            self.assertEqual(self.play(f"R Q d{start},395,{end},395 B S ? D S ?"),
+                             ["Off", "All LUTs"])
+
     def test_play_hint_stars_and_unstars(self):
         self.assertEqual(self.play("R Q p570,460 u570,460 B S D S ?"), ["V-Log L V-Gamut"])
         self.assertEqual(self.play("R Q t570,460 Q t570,460 B S D S ?"), ["All LUTs"])
