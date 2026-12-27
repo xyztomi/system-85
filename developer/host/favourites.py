@@ -1,4 +1,5 @@
 """Exercise Live LUT through the simulator's keys, touch targets and rendered frames."""
+from hashlib import sha256
 import os
 from pathlib import Path
 import struct
@@ -29,7 +30,7 @@ class Favourites(unittest.TestCase):
                         for i in [(row * 720 + x) * 3])
 
     def list_area(self, name):
-        return self.crop(name, 12, 86, 468, 350)
+        return self.crop(name, 120, 8, 194, 52) + self.crop(name, 12, 86, 468, 350)
 
     def test_touch_and_keys_share_the_filtered_list(self):
         self.play("D S Q !empty S R Q t448,395 M0 B S D S Q !one "
@@ -47,9 +48,13 @@ class Favourites(unittest.TestCase):
         order = ["V-Log L V-Gamut", "V-Log L lift"]
         for group in range(10):
             order.extend(names[group::10])
-        self.play("R " + "K100 D " * 48 + "Q !before K100 !full " + "D K100 " * 11 + "H b30")
-        self.assertTrue(self.crop("before", 280, 390, 160, 36) != self.crop("full", 280, 390, 160, 36))
-        self.assertEqual(self.play("D S " + "? D " * 49), order[:48] + ["All LUTs"])
+        self.play("R " + "K100 D " * 48 + "Q K100 !full " + "D K100 " * 11 + "H b30")
+        # Reviewed crops of "Favourites full" and the "Favourites 48" title after restart.
+        self.assertEqual(sha256(self.crop("full", 278, 395, 152, 34)).hexdigest(),
+                         "2a80fff7394e2966aecacf16bb2ed4299d7620a9eed640ed185a78895a6c2513")
+        self.assertEqual(self.play("D S Q !count " + "? D " * 49), order[:48] + ["All LUTs"])
+        self.assertEqual(sha256(self.crop("count", 120, 8, 194, 52)).hexdigest(),
+                         "cdb602c61e7f40a3b8d47be5221e1b78d3f3ce668ed561c0b0bead9066e476a7")
         self.assertEqual(self.play("R " + "? D " * 341), order + ["Off"])
 
     def test_replacing_cube_does_not_transfer_star(self):
@@ -88,6 +93,12 @@ class Favourites(unittest.TestCase):
         self.assertTrue(self.list_area("chosen") != self.list_area("empty"))
         self.assertTrue(self.list_area("chosen") == self.list_area("reordered"))
         self.assertTrue(self.list_area("missing") == self.list_area("empty"))
+
+    def test_peek_keeps_active_lut_at_filter_boundary(self):
+        selected = self.play("R K100 B S D S S b45 P !active L ? !edge P K100 P !empty")
+        self.assertEqual(selected, ["V-Log L V-Gamut"])
+        for name in ("edge", "empty"):
+            self.assertTrue(self.crop(name, 190, 420, 340, 40) == self.crop("active", 190, 420, 340, 40))
 
     def test_play_toggles_star(self):
         self.play("R Q !before K100 Q !star K100 Q !after")
