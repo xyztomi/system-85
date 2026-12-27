@@ -419,6 +419,8 @@ t3mujinpack styles in `gen/films_src/`).
 
 ## 8. Adding or improving a language
 
+Run the following steps from `developer/`.
+
 1. Copy `lang/it.txt` to `lang/<code>.txt` (codes: `it de fr es pt nl sv da nb fi pl cs hu ro tr ru uk el`, see
    `LANGS[]` in `src/i18n.c`) and set `@code`, `@name`, `@status`.
 2. Translate: each English line is followed by `= translation`. Keep the camera's own terms, keep it short.
@@ -433,7 +435,7 @@ From the Git root run `make check-strings` for coverage without Pillow or fonts.
 are ignored and missing text stays English. A stale template or a mismatch between the keys
 generated and the keys read by the language builder fails the check.
 
-After changing UI strings in `src/`, run `python3 gen/mkstrings.py` to refresh `lang/en.txt`. Each comment identifies the first source file. Search that file for the English text to find its current line. Full rules:
+After changing UI strings in `developer/src/`, run `python3 developer/gen/mkstrings.py` from the Git root to refresh `developer/lang/en.txt`. Each comment identifies the first source file. Search that file for the English text to find its current line. Full rules:
 [lang/README.txt](lang/README.txt).
 
 ### Language pack fonts

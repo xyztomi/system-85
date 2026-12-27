@@ -47,3 +47,11 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("removed", result.stderr)
         self.assertIn("gone", result.stderr)
         self.assertEqual(len(result.stderr.splitlines()), 2)
+
+    def test_plain_language_guide_command(self):
+        guide = self.root / "developer/lang/README.txt"
+        guide.parent.mkdir(parents=True)
+        guide.write_text("For coverage, run make test from the Git root.\nRun make retired to refresh.\n")
+        result = self.check_docs("")
+        self.assertIn("developer/lang/README.txt:2: unknown make target retired", result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1)

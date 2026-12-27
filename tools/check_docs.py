@@ -86,7 +86,7 @@ def main():
     documents = {}
     for path in sorted(files):
         site = path.parts[0] == "site" and path.suffix in (".html", ".css")
-        if not (path.suffix == ".md" or site) or not path.is_file():
+        if not (path.suffix == ".md" or path.name == "README.txt" or site) or not path.is_file():
             continue
         doc = References()
         documents[path] = doc
@@ -95,6 +95,10 @@ def main():
             for number, line in enumerate(text.splitlines(), 1):
                 for url in re.findall(r"url\(\s*['\"]?([^\s)'\"]+)", line):
                     doc.links.append((number, url))
+        elif path.name == "README.txt":
+            for number, line in enumerate(text.splitlines(), 1):
+                for target in re.findall(r"(?:^\s*|\b[Rr]un )make ([\w-]+)", line):
+                    doc.targets.append((number, target))
         elif path.suffix == ".md":
             markdown(text, doc)
         else:

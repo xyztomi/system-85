@@ -58,7 +58,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
 | `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. Requires the latest Host checks push run for that exact main commit to succeed. If the run is missing or pending, wait for it to finish and rerun `make finish`. |
 
-Run `make check-docs` from the Git root. It scans Markdown inline links, ATX headings (starting with `#`), embedded HTML, site HTML and CSS URLs. It checks literal root Makefile targets in inline code and fenced examples. External URLs and dynamically generated references need separate review.
+Run `make check-docs` from the Git root. It scans Markdown inline links, ATX headings (starting with `#`), embedded HTML, site HTML and CSS URLs. It checks literal root Makefile targets in inline code and fenced examples, plus simple `make` commands in plain-text READMEs. External URLs and dynamically generated references need separate review.
 
 Review changed frames before accepting a new baseline. Run `make simulator` then `python3 developer/host/screens.py --update` for intentional changes. Review the JSON diff and rerun `make check`. CI uploads PNGs even when comparisons fail. The HUD preview covers the simulated chip only. No host check verifies camera timing.
 
