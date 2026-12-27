@@ -494,7 +494,7 @@ static void key_page(u32 k)
 static void toggle_star(int row)
 {
     int result = feat_lut_toggle_star(lr_val[row]);
-    if (result < 0) { menu_toast("Favourites full", 1500); return; }
+    if (result < 0) { menu_toast(result == -2 ? "Could not read that LUT" : "Favourites full", 1500); return; }
     build_lut();
     if (favourites) {
         L.sel = clampi(row, 0, nlr - 1);
@@ -1096,13 +1096,14 @@ static const char *lut_source(int group)
     return group == LUT_GROUP_CARD ? "Card" : LUT_GROUP[group];
 }
 static const char *lut_src(int i) { return lut_source(lut_group[i]); }
+static const char *filter_label(void) { return favourites ? "All LUTs" : "Favourites"; }
 static void lrow(int i, int y, int sel)
 {
     int h = L.h[i], rx = P_X + P_W - 18, lx = P_X + 20, cy = y + h / 2; char b[48], c[24];
     u32 lc = sel ? C_TEXT : ui_gray(205);
     switch (lr_kind[i]) {
     case LR_FILTER:
-        g_textb(&F_ROW, lx, cy + 8, favourites ? "All LUTs" : "Favourites", lc, 0);
+        g_textb(&F_ROW, lx, cy + 8, filter_label(), lc, 0);
         fmt_int(c, visible_stars);
         value_pill(rx, cy, favourites ? (visible_stars ? "Show all" : "No favourites") : c, sel);
         break;
@@ -1155,8 +1156,12 @@ static void draw_lut(void)
     list_fit();
     can_backdrop();
     if (favourites) {
-        char title[40] = "";
-        fmt_int(s_cat(title, "Favourites  "), visible_stars);
+        char title[64];
+        const char *label = tr("Favourites");
+        int len = 0;
+        while (label[len] && len < 56) { title[len] = label[len]; len++; }
+        title[len] = 0;
+        fmt_int(s_cat(title, "  "), visible_stars);
         status(title);
     } else status("Live LUT");
     g_rrect(PV_X, PV_Y, PV_W, PV_H, 16, C_CARD); g_clip(PV_X, PV_Y, PV_W, PV_H); preview_lut(); g_noclip();
@@ -1424,7 +1429,7 @@ static const char *test_label(int i)
     switch (stk[sp].scr) {
     case SC_HOME: return sects[i].title;
     case SC_PAGE: return vr[i].it->type == IT_HEADER ? 0 : vr[i].it->label;
-    case SC_LUT: return lr_kind[i] == LR_FILTER ? (favourites ? "All LUTs" : "Favourites") : lr_kind[i] == LR_OFF ? "Off" : lr_kind[i] == LR_STRENGTH ? "Opacity" : lr_kind[i] == LR_BASE ? "Input base" : lr_kind[i] == LR_LUT ? lut_name[lr_val[i]] : 0;
+    case SC_LUT: return lr_kind[i] == LR_FILTER ? filter_label() : lr_kind[i] == LR_OFF ? "Off" : lr_kind[i] == LR_STRENGTH ? "Opacity" : lr_kind[i] == LR_BASE ? "Input base" : lr_kind[i] == LR_LUT ? lut_name[lr_val[i]] : 0;
     default: return 0;
     }
 }

@@ -9,6 +9,8 @@
  * (tab, sub-tab, row, focus 0 tabs 1 sub-tabs 2 list), Y<key> add a My Menu key, N end the firmware screen of a hand-over,
  * r1/r0 recording, G<item>,<page>,<state> force a native row state, W write NOVA.CFG (printed).
  * Build from the repository root with make simulator. */
+#include <dirent.h>
+#include "../src/cube.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,6 +53,11 @@ int p_file_read(const char *p, void *d, u32 m)
 static FILE *strm;
 int p_fopen(const char *p) {
     const char *path = settings_path(p);
+    char cube[32];
+    if (sim_card && !strncmp(p, CUBE_DIR, sizeof CUBE_DIR - 1)) {
+        snprintf(cube, sizeof cube, "out/LUTS/%.12s", p + sizeof CUBE_DIR - 1);
+        path = cube;
+    }
     char gx[20];
     if (sim_card && !strncmp(p, "a:\\LUT", 6) && strlen(p) == 12 && !strcmp(p + 8, ".GX3")) {
         snprintf(gx, sizeof gx, "out/LUT%c%c.GX3", p[6], p[7]);
@@ -100,8 +107,26 @@ int p_ui_call(u32 f, u32 a, u32 b, u32 c, u32 d) { return (int)p_call(f, a, b, c
 int p_cinelike(int on) { return on; }
 int p_touch_enable(int on) { return on; }
 int p_theme(int on) { return on; }
-int fs_get_volume(int d, void **v) { (void)d; (void)v; return -1; }
-int fs_find(void *v, void *s, int *h, void *a, int *f, unsigned l, int *h2) { return -1; }
+int fs_get_volume(int d, void **v) { (void)d; *v = &sim_card; return sim_card ? 0 : -1; }
+int fs_find(void *v, fs_find_spec *s, int *h, void *a, int *f, unsigned l, int *h2)
+{
+    /* Emulate the array form of the firmware directory API. */
+    if (!a || !strstr(s->path, ".CUB")) return -1;
+    DIR *dir = opendir("out/LUTS");
+    if (!dir) return -1;
+    struct dirent *entry;
+    *f = 0;
+    while (*f < s->max && (entry = readdir(dir))) {
+        const char *name = entry->d_name;
+        size_t len = strlen(name);
+        if (len < 5 || len > 12 || strcmp(name + len - 4, ".CUB")) continue;
+        u8 *row = (u8 *)a + (*f)++ * FS_ENT_SIZE;
+        memset(row, 0, FS_ENT_SIZE);
+        memcpy(row, name, len);
+    }
+    closedir(dir);
+    return 0;
+}
 int fs_find_close(int h, int h2) { return 0; }
 void *p_scratch(u32 *len) { static u32 b[0x10000]; *len = sizeof b; return b; }
 /* pstyle.c contains ARM code: the simulator only needs the calls to exist */

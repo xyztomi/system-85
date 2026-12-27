@@ -134,9 +134,9 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 
 From the repository root, `make visual` runs `developer/host/favourites.py` and compares ten rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
 
-The tests use `SIM_CARD=1` in a temporary working directory. This enables GX3 reads and real autosaves to `out/NOVA.NEW` and `out/NOVA.CFG` on menu close. Leave it unset for ordinary screenshots. The simulator does not enumerate a camera's CUB folder.
+The tests use `SIM_CARD=1` in a temporary working directory. This enables GX3 reads and real autosaves to `out/NOVA.NEW` and `out/NOVA.CFG` on menu close. Leave it unset for ordinary screenshots. The host directory stub lists uppercase short `.CUB` names in `out/LUTS/`.
 
-Stars use optional `lutstar=x` lines with two eight-digit hex words in the existing v2 settings. The maximum is 48 lines (1,248 bytes). Pack and GX3 identities include record bytes, built-in V-Log identities use table bytes and CUB identities use the full short filename to keep large file reads off the scan path. Identical records share a star. The displayed count includes only visible rows. Keep the settings scratch budget in mind when adding film history.
+Stars use optional `lutstar=x` lines with two eight-digit hex words in the existing v2 settings. The maximum is 48 lines (1,248 bytes). Pack and GX3 identities include record bytes, built-in V-Log identities use table bytes and CUB identities pair the short filename fingerprint with a content checksum. Only matching filenames need a full read at restart or card rescan. First starring a new cube also reads the file. Identical records share a star. The displayed count includes only visible rows. Keep the settings scratch budget in mind when adding film history.
 
 Screenshot scripts:
 

@@ -597,15 +597,22 @@ static int first_gx3;                                       /* index of the firs
 typedef struct { u32 a, b; } lut_id;
 static lut_id lut_ids[MAXLUT] FAR, stars[MAX_STARS];
 static int n_stars;
+static u8 cube_verified[MAXCUBE];
+static int verify_cube(int idx);
 static int star_index(lut_id id)
 {
     for (int i = 0; i < n_stars; i++)
         if (stars[i].a == id.a && stars[i].b == id.b) return i;
     return -1;
 }
-int feat_lut_starred(int idx) { return star_index(lut_ids[idx]) >= 0; }
+int feat_lut_starred(int idx)
+{
+    if (idx >= first_cube && !cube_verified[idx - first_cube]) return 0;
+    return star_index(lut_ids[idx]) >= 0;
+}
 int feat_lut_toggle_star(int idx)
 {
+    if (idx >= first_cube && !verify_cube(idx)) return -2;
     int i = star_index(lut_ids[idx]);
     if (i >= 0) { stars[i] = stars[--n_stars]; return 0; }
     if (n_stars == MAX_STARS) return -1;
@@ -633,6 +640,36 @@ void feat_ip_edit(u8 *image, u32 type)
 }
 #define LUT_REC 2212
 static u8 rec[LUT_REC] FAR; /* single file stream shared by scan and table reads */
+/* Keep the filename fingerprint in the first word so restoring stars only
+ * reads candidate files. Check every byte, including when size is unchanged.
+ * Never read from the renderer. rec is free between single-stream reads. */
+static int verify_cube(int idx)
+{
+    int c = idx - first_cube;
+    if (cube_verified[c]) return 1;
+    char path[24];
+    cube_path(path, cube_names[c]);
+    if (p_fopen(path)) return 0;
+    int remaining = p_fsize();
+    u32 hash = lut_ids[idx].b;
+    while (remaining > 0) {
+        int n = remaining < LUT_REC ? remaining : LUT_REC;
+        if (p_fread(rec, n) != n) break;
+        for (int j = 0; j < n; j++) hash = (hash ^ rec[j]) * 16777619u;
+        remaining -= n;
+    }
+    p_fclose();
+    if (remaining != 0) return 0;
+    lut_ids[idx].b = hash;
+    cube_verified[c] = 1;
+    return 1;
+}
+static void restore_cube_stars(void)
+{
+    for (int i = first_cube; i < n_luts; i++)
+        for (int j = 0; j < n_stars; j++)
+            if (stars[j].a == lut_ids[i].a) { verify_cube(i); break; }
+}
 static const char LUT_PATH[] = "a:\\NOVALUTS.BIN";
 static void luts_scan_card(void); static void cube_cache_reset(void);
 static void luts_scan(void)                       /* names and groups of every LUT in the pack */
@@ -667,7 +704,7 @@ static void luts_scan_card(void)
     }
     u32 wl; void *cube_work = p_scratch(&wl);                           /* the renderer's band buffer: free between frames */
     first_cube = n_luts; n_cubes = cube_list(cube_names, MAXCUBE, cube_work, wl); if (n_cubes < 0) n_cubes = 0;
-    /* Use the full short filename. Opening large cubes here would block the menu. */
+    p_memset(cube_verified, 0, sizeof cube_verified);
     for (int i = 0; i < n_cubes && n_luts < MAXLUT; i++) {
         int len = 0;
         while (cube_names[i][len]) len++;
@@ -679,6 +716,7 @@ static void luts_rescan_card(void)                /* keeps a selected card LUT o
     char keep[20]; int sel = cfg.lut > first_gx3 && cfg.lut <= n_luts; keep[0] = 0;
     if (sel) for (int k = 0; k < 20; k++) keep[k] = lut_name[cfg.lut - 1][k];
     luts_scan_card();
+    restore_cube_stars();
     if (sel) { int f = 0; for (int i = first_gx3; i < n_luts && !f; i++) { int k = 0; while (k < 20 && lut_name[i][k] == keep[k] && keep[k]) k++; if (k < 20 && !keep[k] && !lut_name[i][k]) { f = i + 1; } }
         if (f != cfg.lut) feat_lut_select(f); }
 }
@@ -1346,6 +1384,7 @@ static void cfg_parse(char *buf)
         }
         while (*l && *l != '\n') l++; if (*l) l++;
     }
+    restore_cube_stars();
     if (cfg.look > look_count()) cfg.look = 0;
     if (cfg.lut > 0 && lutname[0]) {                                     /* same LUT as before, wherever it is in today's list */
         if (cfg.lut > n_luts || !name19(lut_name[cfg.lut - 1], lutname)) { int f = 0; for (int i = 0; i < n_luts && !f; i++) if (name19(lut_name[i], lutname)) f = i + 1; cfg.lut = f; }

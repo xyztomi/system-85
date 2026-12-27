@@ -66,7 +66,7 @@ void feat_apply_sscan(void); void feat_apply_ecm(void); int feat_sscan_text(char
 void feat_webcam_toggle(void); const char *feat_webcam_text(void); int feat_webcam_running(void);                /* Live LUT, instant tone/saturation, WB shift: publishes a new plan for the push hook */
 #define MAXLUT 340
 int feat_lut_starred(int idx);
-int feat_lut_toggle_star(int idx);  /* 1 added, 0 removed, -1 full */
+int feat_lut_toggle_star(int idx);  /* 1 added, 0 removed, -1 full, -2 read failed */
 extern int n_luts; extern char lut_name[MAXLUT][20]; extern unsigned char lut_group[MAXLUT];
 void feat_ip_edit(u8 *image, u32 type);
 void feat_splash(u32 now_ms);

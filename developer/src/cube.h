@@ -15,6 +15,9 @@
 #define CUBE_H
 #include "plat.h"
 
+typedef struct { const char *path; u16 flags, max; u32 zero; void *cb; u32 user; } fs_find_spec;
+#define FS_ENT_SIZE 0x80u
+
 #define CUBE_TABLE_BYTES 2187u
 #define CUBE_WORK_SIZE   0xD200u                /* 53.7 KB: need = 3036 + 12*N*N bytes (N = 65 -> 53736)      */
 #define CUBE_WORK_NEED(n) (3036u + 12u * (u32)(n) * (u32)(n))

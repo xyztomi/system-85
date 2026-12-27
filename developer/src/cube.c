@@ -220,8 +220,6 @@ int cube_convert(const char *path, u8 *table, int clip, void *work, u32 work_len
 }
 
 /* ---------------- directory listing (fs-directory.md §2) ---------------- */
-typedef struct { const char *path; u16 flags, max; u32 zero; void *cb; u32 user; } fs_find_spec;
-#define FS_ENT_SIZE 0x80u
 #ifdef CUBE_HOST
 int fs_get_volume(int drive, void **vol);
 int fs_find(void *vol, fs_find_spec *spec, int *h, void *array, int *found, u32 scan_limit, int *h2);

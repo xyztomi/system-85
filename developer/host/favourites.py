@@ -52,6 +52,19 @@ class Favourites(unittest.TestCase):
         self.assertEqual(self.play("D S " + "? D " * 49), order[:48] + ["All LUTs"])
         self.assertEqual(self.play("R " + "? D " * 341), order + ["Off"])
 
+    def test_replacing_cube_does_not_transfer_star(self):
+        folder = self.work / "out/LUTS"
+        folder.mkdir()
+        cube = folder / "WARM.CUB"
+        original = b"LUT_3D_SIZE 2\n" + b"0 0 0\n" * 8
+        cube.write_bytes(original)
+        self.assertEqual(self.play("R ? K100 H b30"), ["WARM"])
+        self.assertEqual(self.play("D S ?"), ["WARM"])
+        cube.write_bytes(original.replace(b"0 0 0", b"1 1 1"))
+        self.assertEqual(self.play("D S ?"), ["All LUTs"])
+        cube.write_bytes(original)
+        self.assertEqual(self.play("D S ?"), ["WARM"])
+
     def test_card_restart(self):
         card = self.work / "out"
         cfg = card / "NOVA.CFG"
