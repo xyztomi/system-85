@@ -27,6 +27,12 @@ means the film is saved. Tap **FAV** or use ▲/▼ to browse your favourites. *
 the selected film. **PLAY** opens details and **DISP** tries films live. Camera style turns the film off
 and has no star.
 
+Tap **RECENT** or press ▲ from Colour to see the last eight different films you loaded.
+Load one again to move it to the front. Browsing, backing out, unloading and **Try live** leave
+the list unchanged. The last film you tried stays active when you leave live preview.
+Close the menu to save history. Missing card films stay hidden until you restore the same file
+or eight newer films displace them.
+
 You can save up to **48 films**, separately from Live LUT favourites. Close the menu and let settings save
 before powering off. Card looks keep their stars when you move a file between LOOK01.GXL and LOOK12.GXL.
 Missing looks still occupy a slot. Restore the original file to see or remove its star. If you see

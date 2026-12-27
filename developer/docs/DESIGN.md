@@ -55,7 +55,7 @@ Touch:
 - `filmdb.c` must be regenerated (`gen/mkfilms.py`) whenever looks.c changes. Use [cached ratings](../DEVELOPERS.md#film-favourites) for label-only changes. If the names do not match, the shelf falls back to plain labels.
 - `ui_lut_strength` (0..100, menu.h) is shown and previewed, but feat.c does not use it yet. In feat_apply_engine, blend `lut_tab` towards identity by it before `lut3d_pack`, and call feat_apply_engine when it changes.
 - The Live LUT preview reads LUT tables itself: the pack via `p_fopen("a:\\NOVALUTS.BIN")`, card files as LUT01..16.GX3. It reads 220 ms after the selection settles, only on that screen. If feat.c exported something like `feat_lut_table(idx, dst)` this would be cleaner.
-- The RECENT shelf is kept in RAM only. To persist it, add a cfg field.
+- RECENT stays visible when empty. Only explicit film loads move a film to the front. The last eight distinct films survive restart in NOVA.CFG.
 - New key used: K_PLAY opens film detail (touch works without it).
 - page struct gained an optional `sub` (subtitle) field at the end. Existing initialisers still compile.
 - "Restore defaults" (and any FL_DANGER action) asks for confirmation. Marking dangerous items FL_DANGER in pages.c is recommended.

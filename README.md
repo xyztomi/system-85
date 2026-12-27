@@ -75,6 +75,7 @@ More screens: [docs/features.md](docs/features.md) and [docs/images/screens](doc
 
 - **Film simulations** – 82 film stocks on a shelf of film canisters (colour negative, slide, black & white,
   cinema, creative) plus 14 Lumix looks. Press **Fn1** or tap the star to save a film to **FAV**.
+  **RECENT** remembers the last eight films you loaded, newest first. Live previews leave the order unchanged.
   Each film uses a 3D colour table. Set its strength, choose other scans
   of the same stock, and see its tone curve and a colour chart before you load it.
 - **Film WB** – applies each film's characteristic white-balance shift (for example warm golden tones on Gold 200 or
