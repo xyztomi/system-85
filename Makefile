@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: test-films check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
+.PHONY: check-docs test-films check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
 check-ui: check-strings check-films visual check-arm test-sanitize
 
@@ -13,7 +13,10 @@ docs-shots:
 	@test -n "$(SHOTS)" || { echo "Choose a screenshot filter, e.g. make docs-shots SHOTS=lut"; exit 2; }
 	uv run --no-project --python 3.13 --with pillow==13.0.0 developer/host/readme_shots.py --both "$(SHOTS)"
 
-check: check-strings check-films test visual
+check-docs:
+	python3 tools/check_docs.py
+
+check: check-docs check-strings check-films test visual
 	git diff --check HEAD
 
 doctor:
@@ -23,7 +26,7 @@ finish:
 	python3 tools/doctor.py --finish
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer tools/release tools/doctor.py tools/test_doctor.py
+	uvx ty@1.5.0 check --extra-search-path installer tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/test_check_docs.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest
@@ -65,7 +68,7 @@ check-arm:
 		-DNOVA_FW=12 -c ../../src/*.c ../../src/tramp.S
 
 test: test-display test-spring test-packaging
-	cd tools && python3 -m unittest test_doctor
+	cd tools && python3 -m unittest test_doctor test_check_docs
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:
