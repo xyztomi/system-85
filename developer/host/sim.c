@@ -1,6 +1,8 @@
 /* PC simulator for the NOVA menu: same sources as the camera build, platform layer stubbed. Writes PPM screenshots.
  * usage: sim <outdir> <script>   script = keys separated by spaces: U D L R S(et) B(ack) H(alf) X(dial) P(DISP) w(ait frames) !name (save screenshot
  * after 12 frames) @name (save now) b<n> (n frames) Q (until nothing moves) K<hex> (any key mask) t<x>,<y> (tap) d<x0>,<y0>,<x1>,<y1>[,<ms>] (drag)
+ * ? prints the selected row label. Zl<n> selects the language. require-lang=<n> exits with failure if that language
+ * did not load. require-film exits with failure unless the current film detail shows its LUT preview.
  * %<n> (time n full frames, prints ms per frame)
  * touch pass: #1 / #0 draw the registered touch targets on saved screenshots (green >= 106 x 84, amber >= 60, red below) and
  * print the small ones; M1 / M0 touch / key input mode; h<x>,<y>,<ms> press and hold; p<x>,<y> press, u<x>,<y> release,

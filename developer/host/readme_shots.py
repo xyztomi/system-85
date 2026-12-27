@@ -8,7 +8,7 @@
 Positional invocation falls back to empty previews or English without the optional packs.
 --both builds the selected translations and requires out/NOVALUTS.BIN for film-detail.
 Script syntax of the simulator: see the comment at the top of host/sim.c."""
-import argparse, os, subprocess, sys
+import argparse, os, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -30,6 +30,7 @@ subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 S9 = 'E1 H O '                      # S9 menu option on, leave NOVA's own menu (open at start), short MENU press
 FT = 'S b30 K100 b10 D S'           # film shelf -> film detail -> Fine-tune
 MY = 'Y3 Y12 Y10 Y50 Y221 Y223 Y277 Y187 Y231 Y35 '   # a few items added to My Menu
+languages = {"it": 2, "de": 3}
 SHOTS = [
     # NOVA's own menu
     ('home',            'M1 b2'),
@@ -61,10 +62,10 @@ SHOTS = [
     ('s9-nova-popup',   S9 + 'Z4,2,1,2 S'),
     ('s9-interface',    S9 + 'Z4,5,0,2'),
     # languages (Interface > Language; needs out/NOVALANG.BIN)
-    ('it-home',         'Zl2 b20 M1'),
-    ('it-s9-nova',      'Zl2 b20 E1 H O b6 Z4,0,0,2 b6'),
-    ('de-video',        'Zl3 b20 M1 T1'),
-    ('de-shelf',        'Zl3 b20 S b30'),
+    ('it-home',         'b20 M1'),
+    ('it-s9-nova',      'b20 E1 H O b6 Z4,0,0,2 b6'),
+    ('de-video',        'b20 M1 T1'),
+    ('de-shelf',        'b20 S b30'),
 ]
 STARTUP = 'H b3 Zi Zp1 b2 !p1 Zp2 b1 !p2 Zp3 b1 !p3 Zr b30 @r1'   # start-up indicator stages (live view, menu closed)
 
@@ -81,26 +82,40 @@ selected = {name: script for name, script in SHOTS if FILT in name}
 if not startup and not selected:
     parser.error(f"no screenshot matches {FILT!r}")
 
-if args.both:
-    if "film-detail" in selected and not Path("out/NOVALUTS.BIN").is_file():
-        parser.error("film-detail needs developer/out/NOVALUTS.BIN for the film preview")
-    languages = {"it": 2, "de": 3}
-    needed = sorted({name.split("-")[0] for name in selected} & languages.keys())
-    if needed:
-        sys.path.insert(0, os.path.join(MOD, "gen"))
-        import mklang
-        os.environ["NOVALANG"] = os.path.join(PPM, "languages.bin")
-        mklang.build(os.environ["NOVALANG"], needed)
-
-for name, script in selected.items():
-    command = script + " !" + name
+with tempfile.TemporaryDirectory() as tmp:
+    work = Path(tmp) / "empty" / "run"
+    work.mkdir(parents=True)
     if args.both:
+        if "film-detail" in selected:
+            pack = Path("out/NOVALUTS.BIN").resolve()
+            if not pack.is_file():
+                parser.error("film-detail needs developer/out/NOVALUTS.BIN for the film preview")
+            (work / "film/out").mkdir(parents=True)
+            (work / "film/out/NOVALUTS.BIN").symlink_to(pack)
+        needed = sorted({name.split("-")[0] for name in selected} & languages.keys())
+        os.environ["NOVALANG"] = str(work / "languages.bin")
+        if needed:
+            sys.path.insert(0, os.path.join(MOD, "gen"))
+            import mklang
+            mklang.build(os.environ["NOVALANG"], needed)
+
+    def render(script, film=False):
+        cwd = (work / "film" if film else work) if args.both else MOD
+        subprocess.run([Path(MOD) / "host/sim", Path(PPM).resolve(), script],
+                       cwd=cwd, check=True, stdout=subprocess.DEVNULL)
+
+    for name, script in selected.items():
+        command = script + " !" + name
         code = name.split("-")[0]
         if code in languages:
-            command += f" require-lang={languages[code]}"
-        if name == "film-detail":
+            command = f"Zl{languages[code]} " + command
+            if args.both:
+                command += f" require-lang={languages[code]}"
+        if args.both and name == "film-detail":
             command += " require-film"
-    subprocess.run(["host/sim", PPM, command], check=True, stdout=subprocess.DEVNULL)
+        render(command, film=name == "film-detail")
+    if startup:
+        render(STARTUP)
 
 for name in selected:
     with Image.open(os.path.join(PPM, name + ".ppm")) as frame:
@@ -108,7 +123,6 @@ for name in selected:
     print("ok", name)
 
 if startup:
-    subprocess.run(['host/sim', PPM, STARTUP], check=True, stdout=subprocess.DEVNULL)
     frames = [Image.open('%s/%s.ppm' % (PPM, n)).convert('RGB') for n in ('p1', 'p2', 'p3', 'r1')]
     if "startup-starting" in startup:
         save(frames[1], "startup-starting")
