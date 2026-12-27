@@ -13,12 +13,19 @@ import helpers  # noqa: F401  (puts the installer dir on sys.path)
 INSTALLER = Path(helpers.__file__).resolve().parent.parent
 
 
+def engine_args():
+    if os.environ.get("SYSTEM85_HOST_ONLY") == "1":
+        # Demo still checks real USB readiness before entering the scripted flow.
+        return ["-c", "from gx80inst import cli; cli.selftest = lambda *a, **kw: 0; raise SystemExit(cli.main())"]
+    return ["-m", "gx80inst"]
+
+
 def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
     """Start `engine --demo`, answer prompts with `answers(msg) -> value`, return (messages, exit code, stderr)."""
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, GX80_DATADIR=tmp, GX80_STATEDIR=str(Path(tmp) / "state"),
                    GX80_WORKDIR=str(Path(tmp) / "work"), PYTHONDONTWRITEBYTECODE="1")
-        cmd = [sys.executable, "-W", "ignore", "-m", "gx80inst", "--log-dir", str(Path(tmp) / "logs"),
+        cmd = [sys.executable, "-W", "ignore", *engine_args(), "--log-dir", str(Path(tmp) / "logs"),
                "engine", "--demo", *extra_args]
         p = subprocess.Popen(cmd, cwd=str(INSTALLER), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True)
@@ -45,6 +52,8 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
             if p.poll() is None:
                 p.kill()
         err = p.stderr.read()
+        if not msgs:
+            raise AssertionError(f"Demo engine exited without messages ({p.returncode}): {err}")
         return msgs, bad, p.returncode, err
 
 
@@ -121,7 +130,7 @@ class TestEngineEncoding(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, GX80_DATADIR=tmp, GX80_STATEDIR=str(Path(tmp) / "s"), GX80_WORKDIR=str(Path(tmp) / "w"),
                        PYTHONIOENCODING="cp1252", PYTHONUTF8="0", PYTHONDONTWRITEBYTECODE="1")
-            cmd = [sys.executable, "-W", "ignore", "-X", "utf8=0", "-m", "gx80inst", "--log-dir", str(Path(tmp) / "l"),
+            cmd = [sys.executable, "-W", "ignore", "-X", "utf8=0", *engine_args(), "--log-dir", str(Path(tmp) / "l"),
                    "engine", "--demo"]
             p = subprocess.Popen(cmd, cwd=str(INSTALLER), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE)
@@ -135,7 +144,7 @@ class TestEngineEncoding(unittest.TestCase):
                     p.stdin.flush()
                 if m["t"] == "working":
                     break
-            p.kill()
+            p.communicate(timeout=15)  # Closing stdin cancels the demo at its next safe point.
             text = b"".join(raw).decode("utf-8")
             self.assertIn("\u2026", text, "the ellipsis must arrive as UTF-8")
             self.assertNotIn(b"\r\n", b"".join(raw), "plain newlines")

@@ -46,3 +46,17 @@ Follow the [approved ticket dependencies](https://github.com/xyztomi/system-85/i
 | 7. Merge checks | Compare local and CI results on the same revision and verify that a failed or skipped required check prevents merging. |
 
 See the [baseline access audit](agents/offline-audit.md) before expanding the offline suite.
+
+## Isolated installer checks
+
+Run `make check-offline` from a trusted local checkout with macOS and a dedicated Python installation. The [launcher](../tools/offline.py) supplies a fresh environment, temporary home, empty project workspace and a [default-deny profile](../tools/offline.sb). The profile permits Python, system runtime reads, installer source reads and temporary work. Device services, network, external programs and other file paths receive no general grant. The launcher uses the deprecated macOS sandbox-exec interface. Unsupported or nested environments must fail closed. Never disable Mac protections to make a check pass.
+
+The [suite](../installer/tests/offline_suite.py) checks direct and symlink access to a synthetic sibling file, attempts a harmless external executable, and repeats these probes in a child before loading the tests. It exercises the guided flow and JSON demo engine. Host-only engine tests substitute the computer readiness check because it looks for USB libraries and project inputs. Card layout tests use the tracked test payload. Cases requiring candidate or restore packages, decrypted images or RAM dumps report skips. Readiness, actual USB, physical storage and recovery after power loss remain unverified.
+
+This boundary applies to this command. The existing host checks and manual installer commands run separately. The runner is intended for trusted tests and accidental hardware access. Synthetic probes do not certify every OS version or hardware path.
+
+## Retrospective evidence
+
+- Simulation on macOS 27.2.1 with Python 3.15.3 ran 54 guided flow and demo tests with 44 passes and 10 fixture skips. A deliberately failing test in a temporary checkout propagated a nonzero result. A nested launch refused before test execution. Hosted macOS results remain pending.
+- `make check-arm` compiled 38 objects per configuration with Apple Clang 21. The camera settings objects differed between configurations. A temporary copy missing tramp.S failed compilation. These are compile checks on the shared tree. The full 1.3 source rewrite still needs separate relocation inputs.
+- A local read-only comparison of the owner-supplied GX85_V13.bin with the [target manifest](../installer/data/targets.json) matched the 1.3 entry named GX80_V13.bin in both size (75,681,792 bytes) and SHA-256. No package is needed for the offline suite. This observation supports package identity only.

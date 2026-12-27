@@ -34,7 +34,7 @@ For changes inspired by upstream PRs, consult the [adoption review](docs/agents/
 
 ## Verification
 
-Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. To reproduce it, run `make typecheck`, `make -j2 check`, `make check-arm` and `make test-sanitize`. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
+Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. To reproduce it, run `make typecheck`, `make -j2 check`, `make check-arm`, `make check-offline` and `make test-sanitize`. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
 
 | Command | What it checks |
 | --- | --- |
@@ -53,7 +53,8 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make screenshot` | Renders fifteen 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. Checks empty, populated and reordered RECENT frames. Checks the unstarred, starred and empty film shelves and exercises film and LUT favourites through simulated card restarts and a 340-entry library. |
 | `make typecheck` | Runs pinned ty on release tools, maintainer checks and their tests. The first run may download ty. |
-| `make check-arm` | Compiles v1.2 camera C and assembly sources for Cortex-A7 without linking or reading private firmware. |
+| `make check-arm` | Compiles the shared Cortex-A7 sources separately with the 1.2 and 1.3 version flags. No address relocation, linking or execution. |
+| `make check-offline` | Runs guided flow and demo engine tests in an isolated macOS process. See [isolation and skips](docs/verification.md#isolated-installer-checks). |
 | `make test-sanitize` | Runs display handoffs, spring checks and all simulator checks with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
 | `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
 | `make test-display` | Exercises display release and reopen with controlled GUI timing on the host. |

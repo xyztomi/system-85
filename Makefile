@@ -62,13 +62,19 @@ developer/out/spring developer/out/spring-sanitized: developer/test/ui/spring.c 
 	mkdir -p developer/out
 	$(CC) $(HOST_FLAGS) -Ideveloper/src -ffunction-sections -fdata-sections $(filter %.c,$^) $(SPRING_LD) -o $@
 
-# Compile the v1.2 camera sources without linking or reading firmware images.
-check-arm:
-	mkdir -p developer/out/arm
-	cd developer/out/arm && clang --target=armv7a-none-eabi -mthumb -mcpu=cortex-a7 -mfloat-abi=soft \
+.PHONY: check-offline check-arm-12 check-arm-13
+check-offline:
+	python3 -I tools/offline.py
+
+# Compile the shared tree only. The release relocation step needs private inputs.
+check-arm: check-arm-12 check-arm-13
+check-arm-12 check-arm-13: check-arm-%:
+	@echo "Cortex-A7 NOVA_FW=$* (compile only, unrelocated)"
+	mkdir -p developer/out/arm/$*
+	cd developer/out/arm/$* && clang --target=armv7a-none-eabi -mthumb -mcpu=cortex-a7 -mfloat-abi=soft \
 		-O3 -ffreestanding -fno-builtin -nostdlib -fno-unwind-tables -fno-asynchronous-unwind-tables \
-		-fno-pic -mno-unaligned-access -ffunction-sections -fdata-sections -I../../sdk -I../../src \
-		-DNOVA_FW=12 -c ../../src/*.c ../../src/tramp.S
+		-fno-pic -mno-unaligned-access -ffunction-sections -fdata-sections -I../../../sdk -I../../../src \
+		-DNOVA_FW=$* -c ../../../src/*.c ../../../src/tramp.S
 
 test: test-display test-spring test-packaging
 	cd tools && python3 -m unittest test_doctor test_check_docs test_languages test_verify_pages

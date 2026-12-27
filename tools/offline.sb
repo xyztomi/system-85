@@ -1,0 +1,16 @@
+(version 1)
+(deny default)
+(import "dyld-support.sb")
+(allow signal (target self))
+(allow process-fork sysctl-read)
+(allow process-exec (literal (param "PYTHON")) (literal (param "APP")))
+(allow file-read* file-map-executable
+    (subpath "/System/Library") (subpath "/usr/lib")
+    (subpath (param "RUNTIME")) (literal (param "PYTHON"))
+    (subpath (param "INSTALLER")))
+(allow file-read* file-write* (subpath (param "WORK")))
+(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))
+(allow file-read-metadata file-test-existence
+    (path-ancestors (param "PYTHON") (param "INSTALLER") (param "WORK"))
+    (subpath (param "RUNTIME")) (subpath (param "WORK")) (subpath (param "INSTALLER")))
+(allow file-read* file-write* (literal "/dev/null"))
