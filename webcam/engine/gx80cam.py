@@ -1975,7 +1975,7 @@ def build_parser():
     ap.add_argument('--frame-timeout', type=float, default=5.0, help='usb: give up when no frame arrives for N s (0 = never)')
     ap.add_argument('--seconds', type=float, default=0.0, help='stop after N seconds (clean stop)')
     ap.add_argument('--bench', type=lambda s: int(s, 0), default=0, metavar='BYTES',
-                    help='usb: read BYTES from NOVA\'s image (0x800000, read-only) with E2 at several chunk sizes, print MB/s')
+                    help='usb: read BYTES from the running image (0x800000, read-only) with E2 at several chunk sizes, print MB/s')
     ap.add_argument('--hd-timeout', type=float, default=6.0, help='usb HD: seconds to wait for the first frame (default 6)')
     ap.add_argument('--stop-on-exit', action='store_true')
     ap.add_argument('--chunk', type=lambda s: int(s, 0), default=262144, help='usb: bytes per E2 transfer (multiple of 512; 256 KiB = fastest measured, 35.6 MB/s)')

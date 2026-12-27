@@ -225,7 +225,7 @@ static void paint_builtin(int which, const char *process, int iso, const char *s
     }
 }
 /* labels for what the generated table does not know: the camera's own style ("no film") and looks from the card */
-static const filmspec SPEC_OFF = { "", "LUMIX", "Camera style", "", "DIGITAL", "Camera", 200, SH_LUMIX, 1, 3, 3, 3, 0, LS_STRIPES, 60,
+static const filmspec SPEC_OFF = { "", "CAMERA", "Camera style", "", "DIGITAL", "Camera", 200, SH_LUMIX, 1, 3, 3, 3, 0, LS_STRIPES, 60,
     { { R_METAL, 150 }, { R_METAL, 150 }, { R_GRAY, 30 }, { R_GRAY, 26 }, { R_GRAY, 26 } }, "NO FILM", "CAMERA", "OFF", "PHOTO STYLE" };
 static const filmspec SPEC_CARD = { "", "CARD", "", "", "C-41", "Card", 400, SH_CARD, 3, 3, 3, 3, 0, LS_BAND, 0,
     { { R_GRAY, 40 }, { R_AMBER, 186 }, { R_GRAY, 20 }, { R_GRAY, 20 }, { R_GRAY, 238 } }, "CUSTOM", "MY LOOK", "SD", "LOOK FILE" };

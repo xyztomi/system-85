@@ -54,7 +54,13 @@ static int ae_init = 1, night_init = 1, fn_init = 1;        /* 1 = not tried yet
 static int ae_on, night_on, fn_on_any, booted;
 char g9p_status_text[64];   /* last G9 action result (read by emu.py) */
 #define status g9p_status_text
-static void st(const char *a, const char *b) { status[0] = 0; s_cat(status, a); if (b) s_cat(status, b); }
+static void st(const char *a, const char *b) {
+    unsigned n = 0;
+    while (*a && n + 1 < sizeof status) status[n++] = *a++;
+    if (b && n && status[n - 1] == ':' && n + 1 < sizeof status) status[n++] = ' ';
+    while (b && *b && n + 1 < sizeof status) status[n++] = *b++;
+    status[n] = 0;
+}
 const char *g9p_status(void) { return status; }
 static const char *err_text(int r)
 {
@@ -146,7 +152,7 @@ static int fn_apply(void)
     int need = 0, r = 0;
     for (int k = 0; k < 2; k++) if (*FN_FN_V[k] && *FN_BTN_V[k]) need = 1;
     if (need) {
-        if (once(&fn_init, g9_fnx_init) < 0) { st("Fn shortcuts:", " "); s_cat(status, err_text(fn_init)); return fn_init; }
+        if (once(&fn_init, g9_fnx_init) < 0) { st("Fn shortcuts:", err_text(fn_init)); return fn_init; }
         g9_afscope_init();
         g9_fnx_cfg x = { 1, (u8)!!cfg.g9_lock_cursor, (u8)!!cfg.g9_lock_dial, (u8)!!cfg.g9_lock_disp, (u8)!!cfg.g9_rec_wb };
         g9_afscope_cfg a = { 1, (u8)cfg.g9_af_mag, (u8)!!cfg.g9_af_hold, (u8)cfg.g9_af_disp, (u8)!!cfg.g9_af_force };
@@ -166,7 +172,7 @@ static int fn_apply(void)
     if (!fn_on_any) { g9_fnx_remove(); g9_afscope_remove(); }
     if (r == G9P_ERR_ARG) st("Fn shortcuts: that button is already assigned", 0);
     else if (r < 0) st("Fn shortcuts: that button holds no camera function", 0);
-    else st(fn_on_any ? "Fn shortcuts active (until power-off; camera Fn settings unchanged)" : "Fn shortcuts: no button assigned", 0);
+    else st(fn_on_any ? "Fn active until power-off. Camera assignments unchanged" : "Fn shortcuts: no button assigned", 0);
     return r;
 }
 static void fn_changed(item *it) { (void)it; fn_apply(); menu_toast(status, 1800); }

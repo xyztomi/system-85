@@ -19,7 +19,7 @@ passed simulator tests and still need camera verification, including button mapp
 
 ## Film simulations
 
-Open the shelf from the home screen and browse films like rolls on a shelf: **Colour, Slide, B&W, Cine, Lumix,
+Open the shelf from the home screen and browse films like rolls on a shelf: **Colour, Slide, B&W, Cine, Camera,
 Creative**. There are **82 film stocks** and **14 Lumix looks**. Each film is a real 3D colour table applied by the
 camera's own colour hardware, on a neutral base.
 
@@ -232,7 +232,7 @@ row.
 - **Settings** – shows that settings are saved automatically (`NOVA.CFG`).
 - **Reset settings** – everything back to default (asks first).
 - **USB webcam (1080p, 30 fps)** – streams crisp 1920×1080 MJPEG over the camera's USB cable (virtual HDMI path,
-  no capture card needed) using the standalone **SYSTEM 85 Webcam** app for Windows, macOS and Linux. The upstream author tested this on a Lumix
+  no capture card needed) using the standalone **SYSTEM 85 Webcam** app for Windows, macOS and Linux. The upstream author tested NOVA Webcam on a Lumix
   GX80 (region EG) on Linux and Windows (firmware 1.2 and 1.3). Optional **Camera HUD** overlay *(experimental, off by
   default)*. Full guide: **[docs/webcam.md](webcam.md)**.
 - **Save / restore camera settings** – save the camera's settings to the card (`NOVACSnn.BIN`), check or delete a saved

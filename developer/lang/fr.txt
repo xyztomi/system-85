@@ -249,8 +249,8 @@ Options
 L.Monochrome D in Photo Style
 = L.Monochrome D dans Style photo
 
-The camera's L.Monochrome gets Panasonic's L.Monochrome D curve; its name stays L.Monochrome
-= Le L.Monochrome de l'appareil reçoit la courbe L.Monochrome D de Panasonic ; son nom reste L.Monochrome
+The camera's L.Monochrome gets the L.Monochrome D curve; its name stays L.Monochrome
+= Le L.Monochrome de l'appareil reçoit la courbe L.Monochrome D ; son nom reste L.Monochrome
 
 Look colour
 = Couleurs du look
@@ -730,7 +730,7 @@ Fn shortcuts: that button is already assigned
 Fn shortcuts: that button holds no camera function
 = Raccourcis Fn : cette touche n'a pas de fonction appareil
 
-Fn shortcuts active (until power-off; camera Fn settings unchanged)
+Fn active until power-off. Camera assignments unchanged
 = Raccourcis Fn actif (jusqu'à l'extinction ; réglages Fn de l'appareil inchangés)
 
 Fn shortcuts: no button assigned

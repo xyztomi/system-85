@@ -182,7 +182,7 @@ def readme_text(version: str, build_date: str, api_level: int) -> str:
         "Unofficial community modification. No warranty. Not affiliated with Panasonic.",
         "",
         "INSTALL / UPDATE",
-        "  Your camera must already be prepared for the SD loader (see INSTALL-FIRST-TIME.md).",
+        "  Your camera must already be prepared for the SD loader (see https://xyztomi.github.io/system-85/install.html).",
         "  Firmware 1.2 and 1.3: GX80LDR.BIN starts NOVA12.BIN or NOVA13.BIN to match.",
         "  1. Copy everything in this archive to the ROOT of the SD card",
         "     (GX80LDR.BIN must end up next to the DCIM folder, not inside a subfolder).",

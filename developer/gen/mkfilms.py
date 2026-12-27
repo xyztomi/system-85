@@ -401,6 +401,10 @@ def profiles():
     return ang, light, spec, metal, dark
 
 
+def display_name(s):
+    # Keep the original shelf identifier and ordering in the generated header.
+    return 'CAMERA' if s == 'LUMIX' else s
+
 def cstr(s): return '"%s"' % s.replace('\\', '\\\\').replace('"', '\\"')
 
 
@@ -422,11 +426,11 @@ if __name__ == '__main__':
     for r in rows:
         lab = r['lab']; inks = ','.join('{%d,%d}' % tuple(lab[k]) for k in ('bg', 'band', 'accent', 'text', 'num'))
         out.append(' {%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,{%s},%s,%s,%s,%s},' % (
-            cstr(r['name']), cstr(r['brand']), cstr(r['stock']), cstr(r['desc']), cstr(r['process']), cstr(r['kind']), r['iso'], r['shelf'],
+            cstr(r['name']), cstr(display_name(r['brand'])), cstr(r['stock']), cstr(r['desc']), cstr(r['process']), cstr(r['kind']), r['iso'], r['shelf'],
             r['grain'], r['punch'], r['colour'], r['warmth'], r['painter'], lab['style'], lab['leader'], inks,
-            cstr(lab['top']), cstr(lab['word']), cstr(lab['num_s']), cstr(lab['sub'])))
+            cstr(display_name(lab['top'])), cstr(lab['word']), cstr(lab['num_s']), cstr(lab['sub'])))
     out.append('};'); out.append('const int n_filmdb = %d;' % len(rows))
-    out.append('const char *const shelf_names[] = {%s};' % ','.join(cstr(s) for s in SHELVES))
+    out.append('const char *const shelf_names[] = {%s};' % ','.join(cstr(display_name(s)) for s in SHELVES))
     for nm, arr in zip(('prof_ang', 'prof_light', 'prof_spec', 'prof_metal', 'prof_dark'), profiles()):
         out.append('const short %s[256] = {%s};' % (nm, ','.join(map(str, arr))))
     source = '\n'.join(out) + '\n'

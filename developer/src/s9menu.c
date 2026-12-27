@@ -276,7 +276,12 @@ static void row_label(const row_t *r, char *b, int n)
             if (i18n_wanted() == i18n_lang() && nm_title(r->ref, b, n) > 0) { for (int k = 0; b[k]; k++) if (b[k] == '\n') b[k] = ' '; return; } }
         if (r->name) { s_cpy(b, r->name, n); return; }
         nm_title(r->ref, b, n); return;
-    case RK_NOVA: s_cpy(b, nv[r->ref]->label, n); return;
+    case RK_NOVA: {
+        /* S9 also lists About items in Tools and saved shortcuts. */
+        const char *label = nv[r->ref]->label;
+        s_cpy(b, s_eq(label, "SYSTEM 85") ? "Version" : label, n);
+        return;
+    }
     case RK_FILM: s_cpy(b, L2("Film Simulation"), n); return;
     case RK_LUT: s_cpy(b, L2("Real Time LUT"), n); return;
     case RK_OP: { static const char *const en[] = { "Add", "Sorting", "Delete", "Display from My Menu" }; s_cpy(b, en[r->ref], n); return; }
@@ -746,7 +751,11 @@ void s9_key(u32 k, u32 held)
         if (k & K_LEFT) focus = F_SUB;
         if (k & (K_RIGHT | K_MENU)) activate_row(cur_rowp(), sel_row() % PAGE);
         if (k & K_DISP) { const row_t *r = cur_rowp(); if (r) { msg_buf[0] = 0;
-            if (r->kind == RK_NAT) nm_help(r->ref, msg_buf, sizeof msg_buf); else if (r->kind == RK_NOVA && nv[r->ref]->help) s_cpy(msg_buf, nv[r->ref]->help, sizeof msg_buf);
+            if (r->kind == RK_NAT) nm_help(r->ref, msg_buf, sizeof msg_buf);
+            else if (r->kind == RK_NOVA && nv[r->ref]->help) {
+                item *it = nv[r->ref];
+                s_cpy(msg_buf, s_eq(it->label, "SYSTEM 85") ? "See About in the classic menu for build details" : it->help, sizeof msg_buf);
+            }
             else if (r->kind == RK_FILM) s_cpy(msg_buf, L2("Film stocks and looks on a shelf:\nload one, then fine-tune it"), sizeof msg_buf);
             else if (r->kind == RK_LUT) s_cpy(msg_buf, L2("Apply a 3D LUT in the camera's\nown colour stage"), sizeof msg_buf);
             if (msg_buf[0]) { ov = OV_HELP; ov_row = sel_row() % PAGE; ov_t0 = (int)now; } } }

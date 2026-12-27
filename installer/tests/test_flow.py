@@ -221,12 +221,13 @@ class TestRealFlowSimulated(FlowBase):
         flow, ui, _ = self.real_flow(cam, self.happy(cam), ram_key_fn=lambda prof: 0)
         self.assertEqual(flow.install(), EXIT_OK, ui.out.getvalue()[-1500:])
         self.assertIn("REGION-UNLOCK.md", ui.out.getvalue())
-        self.assertIn("REGION-UNLOCK.md", flow.result_line)
+        self.assertTrue(any(step.startswith("Optional:") and "REGION-UNLOCK.md" in step for step in flow.next_steps))
+        self.assertNotIn("Next:", flow.result_line)
         self.assertIn("not been tested", ui.out.getvalue())          # EB is not tested yet
         cam2 = FakeCamera(T, "stock")
         flow2, ui2, _ = self.real_flow(cam2, self.happy(cam2), ram_key_fn=lambda prof: 0)
         flow2.install()
-        self.assertNotIn("REGION-UNLOCK", flow2.result_line)
+        self.assertNotIn("REGION-UNLOCK", " ".join(flow2.next_steps))
 
     def test_verify_reports_restriction(self):
         for scen, word in (("installed", "no regional video restrictions"),

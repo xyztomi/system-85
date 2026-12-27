@@ -311,7 +311,7 @@ static int shelf_fill(int g, int want)
 }
 static int brand_rank(const char *b)
 {
-    static const char *const order[] = { "KODAK", "FUJIFILM", "CINESTILL", "ILFORD", "AGFA", "LOMOGRAPHY", "ROLLEI", "POLAROID", "RECIPE", "LUMIX" };
+    static const char *const order[] = { "KODAK", "FUJIFILM", "CINESTILL", "ILFORD", "AGFA", "LOMOGRAPHY", "ROLLEI", "POLAROID", "RECIPE", "CAMERA" };
     for (int i = 0; i < 10; i++) { const char *a = order[i], *q = b; while (*a && *a == *q) a++, q++; if (!*a && !*q) return i; } return 10;
 }
 static int film_cmp(int a, int b)                 /* shelf order: brand as M-Film's shelf (Kodak first), then stock, then source */

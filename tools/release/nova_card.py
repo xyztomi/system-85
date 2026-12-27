@@ -108,7 +108,7 @@ def check_member_path(path) -> str:
     if path != README_NAME and not NAME_83_RE.match(base):
         raise NovaError(f"manifest: {path!r} is not an 8.3 name the camera can read")
     if NOVA_CREATED_RE.match(base):
-        raise NovaError(f"manifest: {path!r} is created by NOVA on the card and must not be in a release")
+        raise NovaError(f"manifest: {path!r} is created at runtime on the card and must not be in a release")
     return path
 
 
@@ -116,7 +116,7 @@ def validate_manifest(m) -> dict:
     if not isinstance(m, dict):
         raise NovaError("manifest: not a JSON object")
     if m.get("name") != "NOVA":
-        raise NovaError("manifest: this is not a NOVA release")
+        raise NovaError("manifest: this is not a compatible release")
     fmt = m.get("format")
     if not isinstance(fmt, int):
         raise NovaError("manifest: missing format number")
@@ -164,7 +164,7 @@ class Release:
             with zipfile.ZipFile(self.path) as zf:
                 names = [n for n in zf.namelist() if not n.endswith("/")]
                 if MANIFEST_NAME not in names:
-                    raise NovaError(f"{MANIFEST_NAME} is missing - not a NOVA release archive")
+                    raise NovaError(f"{MANIFEST_NAME} is missing - not a compatible release archive")
                 self.manifest_bytes = zf.read(MANIFEST_NAME)
                 try:
                     self.manifest = validate_manifest(json.loads(self.manifest_bytes.decode("utf-8")))
@@ -383,7 +383,7 @@ def read_card_manifest(card: Path) -> dict | None:
     try:
         return validate_manifest(json.loads(mp.read_text(encoding="utf-8")))
     except (ValueError, NovaError) as e:
-        raise NovaError(f"{MANIFEST_NAME} on the card is damaged ({e}); reinstall NOVA") from None
+        raise NovaError(f"{MANIFEST_NAME} on the card is damaged ({e}); reinstall the matching release") from None
 
 
 def cmd_status(a) -> int:

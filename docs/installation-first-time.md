@@ -192,8 +192,8 @@ features. The macOS launcher entry describes simulated tests of the scripts in t
 
 | | Status |
 |---|---|
-| Firmware 1.2, Lumix GX80 (region EG) | installed from Panasonic's stock firmware, all NOVA features tested from the card, and removed back to stock several times on the upstream GX80 |
-| Firmware 1.3, Lumix GX80 (region EG) | updated to Panasonic's official 1.3, installed NOVA, all NOVA features tested from the card, and ran **Remove NOVA** back to stock 1.3 on the upstream GX80 |
+| Firmware 1.2, Lumix GX80 (region EG) | installed from Panasonic's stock firmware, most NOVA features tested from the card, and removed back to stock several times on the upstream GX80 |
+| Firmware 1.3, Lumix GX80 (region EG) | updated to Panasonic's official 1.3, installed NOVA, checked the menus and a film look on a photo, and ran **Remove NOVA** back to stock 1.3 on the upstream GX80 |
 | Update files built on your computer | rebuilt from Panasonic's file and compared byte for byte with the files used on the upstream GX80: identical for both 1.2 and 1.3 (the installer builds them locally and verifies them before use) |
 | Regions other than EG, GX85 and GX7 Mark II | no upstream hardware report; according to Panasonic's service manual the same firmware serves all of them |
 | The installer on Linux | full installation, card steps and Remove NOVA on the upstream GX80 (1.2 and 1.3) |

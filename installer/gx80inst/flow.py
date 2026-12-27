@@ -502,10 +502,8 @@ class Flow:
         if restricted:
             self.next_steps.append("Optional: your camera still has its regional video restrictions. REGION-UNLOCK.md "
                                    "explains how to remove them.")
-        self.result_line = (f"DONE: the project firmware for {prof['label']} is installed. Next: "
-                            + ("remove the region/video restrictions (REGION-UNLOCK.md), then " if restricted else "")
-                            + ("Archive " + self.nova_zip.name + " is on the card. " if self.nova_zip else
-                               "put the supplied files on the card (guide, 'After installing'). "))
+        self.result_line = (f"DONE: the firmware for {prof['label']} is installed."
+                            + (" The card files are ready." if self.nova_zip else ""))
         return EXIT_OK
 
     def _repair_loader_card(self, prof: dict) -> None:
