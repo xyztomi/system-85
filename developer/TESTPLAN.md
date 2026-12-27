@@ -219,6 +219,7 @@ skipped_nolock, yields, task_writes, sync_ms_max; `hud_hold_flag`; `ovl_counts`;
 ## Phase D — Live LUT (image-engine hook; 3D LUT with flags 0x07 proven on the camera)
 | # | Step | Expected | If not |
 |---|---|---|---|
+| D0 | Live LUT, star a CUB with PLAY and a GX3 by touch. Close the menu, restart, reorder and temporarily remove a file, then restore it. Apply with SET and remove both stars. | Correct stars and visible count, apply unchanged, All LUTs still available when empty | Check card scan timing and saved settings |
 | D1 | Live LUT → a film stock; Strength 100 → 50 → 0 | effect fades smoothly to none at 0 %; About → Camera details → Image engine frames counts | — |
 | D2 | Live LUT → "On the card" → the `.cube` from `LUTS\` (a V-Log LUT, e.g. a Panasonic or Resolve V-Log→709 LUT; row tagged V-LOG) | picture flat for a frame, then the LUT's look: NOVA set the V-Log L curve itself (the film on the shelf is put aside); Opacity 0 % = plain V-Log L; a 65-node cube takes a moment | "Could not read that LUT": file size / node count |
 | D2b | Input base → Camera style on that LUT; then back to V-Log L; LUT Off | camera style: the LUT on top of the film again; Off: the previous film exactly as before | — |

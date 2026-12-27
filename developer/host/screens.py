@@ -14,6 +14,9 @@ SCENES = {
     "home": "M1 b2",
     "film-shelf": "S b30",
     "live-lut": "R S b20",
+    "lut-star": "R S R K100 b30",
+    "lut-favourites": "R S R K100 B S D S b30",
+    "lut-empty": "R S R K100 B S D S t448,210 b30",
     "interface": "T5 M1",
     "video-touch": "M1 b4 t460,115 b30",
     "video-keys": "M0 R R S b30",
@@ -23,7 +26,7 @@ SCENES = {
 
 def render(work, name, script, simulator, output):
     subprocess.run([simulator, work, script + " !" + name], cwd=work,
-                   env={**os.environ, "NOVALANG": "absent"}, check=True, timeout=20,
+                   env={**os.environ, "SIM_CARD": "0", "NOVALANG": "absent"}, check=True, timeout=20,
                    stdout=subprocess.DEVNULL)
     frame = (work / (name + ".ppm")).read_bytes()
     header, pixels = frame.split(b"\n", 1)

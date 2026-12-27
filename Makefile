@@ -67,9 +67,11 @@ developer/host/sim developer/out/sim-sanitized: Makefile $(addprefix developer/,
 
 visual-sanitize: developer/out/sim-sanitized
 	python3 developer/host/screens.py --check --sanitized
+	SANITIZED=1 python3 developer/host/favourites.py
 
 screenshot: simulator
 	python3 developer/host/screens.py
 
 visual: simulator
 	python3 developer/host/screens.py --check
+	python3 developer/host/favourites.py
