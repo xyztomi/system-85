@@ -32,6 +32,21 @@ def report_fixtures():
         print("Optional firmware", profile["id"], "candidate found" if found else "missing")
 
 
+def check_host_run(sha):
+    runs = json.loads(run("gh", "run", "list", "-R", REPO, "--workflow", "host.yml",
+                          "--branch", "main", "--event", "push", "--commit", sha,
+                          "--limit", "1", "--json", "headSha,status,conclusion,url"))
+    require(runs, f"No Host checks push run found for main {sha}. Retry make finish.")
+    latest = runs[0]
+    require(latest["headSha"] == sha, f"Host checks returned a different commit than {sha}")
+    status = latest["status"]
+    url = latest["url"]
+    require(status == "completed", f"Host checks {status} at {url}. Retry make finish when complete.")
+    conclusion = latest["conclusion"]
+    require(conclusion == "success", f"Host checks {conclusion} at {url}")
+    print("Host checks passed:", url)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--finish", action="store_true")
@@ -64,6 +79,7 @@ def main():
         print("Remaining local branches:", run("git", "branch", "--format=%(refname:short)"))
         print("Open pull requests:", run("gh", "pr", "list", "-R", REPO) or "none")
         print("Open issues:", run("gh", "issue", "list", "-R", REPO) or "none")
+        check_host_run(remote)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ finish:
 	python3 tools/doctor.py --finish
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer tools/release tools/doctor.py
+	uvx ty@1.5.0 check --extra-search-path installer tools/release tools/doctor.py tools/test_doctor.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest
@@ -65,6 +65,7 @@ check-arm:
 		-DNOVA_FW=12 -c ../../src/*.c ../../src/tramp.S
 
 test: test-display test-spring test-packaging
+	cd tools && python3 -m unittest test_doctor
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:
