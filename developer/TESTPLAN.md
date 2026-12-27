@@ -1,5 +1,7 @@
 # SYSTEM 85 hardware test plan
 
+> Historical hardware procedures only. Current [safety rules](../docs/safety.md) keep development off-camera.
+
 The dated sections record the original NOVA test procedures. They do not establish hardware coverage for SYSTEM 85. For current builds, verify that About shows the build and original credits, the startup indicator shows progress and Ready, and the S9 Extras tab and previously saved My Menu shortcuts open the intended rows.
 
 ## Release candidate rc1 (22 November 2026) — release checks on the camera, safest first
@@ -25,8 +27,8 @@ only; nothing in rc1 is new code except the rename of the grain type (Lumix), th
 ## Firmware v1.3 (port13, 21 November 2026) — first session on a v1.3 body, safest first
 
 These builds have been verified only by static cross-checks and in the emulator, which ran v1.3 code with synthetic RAM
-(map/port-v13-feasibility.md, "Verification"). Nothing has run on a v1.3 camera yet. NOVA never writes flash or EEPROM.
-Removing the card always gives a stock camera. Note the result of each step before going on.
+(map/port-v13-feasibility.md, "Verification"). This historical test plan concerns menu behavior. See the [installer report](INSTALLER.md) for upstream hardware results.
+Booting without the card leaves the installed firmware unchanged. Note the result of each step before going on.
 
 Builds: `out/v13/` (`FW=13 ./build.sh`) and `out/card/` (`CARD=1 ./build.sh`: `GX80LDR.BIN` dispatcher + `NOVA12.BIN` +
 `NOVA13.BIN`). Firmware check: every build reads four program words at start-up (src/fwid.h). On a firmware it was not
@@ -36,7 +38,7 @@ built for, it stays inert (stage 10 `NB_WRONGFW`, no hook, no patch, no file, no
 1. **Wrong build on purpose (harmless by design):**
    - Put the v1.2 payload (`out/GX80LDR_nova.BIN` as `GX80LDR.BIN`) on the card with whatever SD loader the v1.3 body
      has, and power on in shooting mode.
-   - Expect a completely stock camera: no chip, no lamp, MENU opens the camera menu, no NOVA.RUN / NOVA.CFG written.
+   - Expect the stock interface: no chip, no lamp, MENU opens the camera menu, no NOVA.RUN / NOVA.CFG written.
    - If PC access is available: `nova_boot.stage` = 10 and `nova_boot.why` = 0x4657000d.
    - This proves the firmware check on real hardware before any v1.3 hook is installed.
 2. **v1.3 build, safe start first:**
@@ -75,7 +77,7 @@ built for, it stays inert (stage 10 `NB_WRONGFW`, no hook, no patch, no file, no
 ## Slim s4 (21 November 2026) — first camera session, safest first
 
 Everything below is verified only in the emulator / PC simulator. Keep a card with the old SD monitor as GX80LDR.BIN at
-hand: removing the card (or renaming GX80LDR.BIN) always gives a stock camera; NOVA never writes flash or EEPROM.
+hand: booting without GX80LDR.BIN disables the menu while retaining the firmware modifications.
 
 1. **PC-loaded NOVA.BIN (release), monitor as GX80LDR.BIN, camera in live view** — `live/nova.py load`. Expect: within
    ~1 s the chip "●●● starting" then "✓ Ready" for 2.5 s at TOP CENTRE (b19), fading out; the top status lamp
@@ -175,8 +177,8 @@ LUT by record index and name. New reads for the PC tools (symbols in `out/b2/nov
 | N14 | Tools → USB webcam (plain live view, recording mode, no HDMI cable); on the PC the GX80 Webcam app (`dist/webcam`), Start (map/webcam.md) | 1920x1080 at ~30 fps in the app preview and in the virtual camera; HUD row Off = stable mode | error code in the status line (map/webcam.md §5); `a:\\UCAMSTAL.TXT` after a stall |
 
 
-Nothing here writes flash or EEPROM. Way out at any point: remove the battery. If the camera restarts by itself, a hook
-faulted: note the last step, remove the battery, continue with that feature left off. Everything below ran only in
+These menu tests exclude firmware updates. Never remove power during an update. If the camera restarts unexpectedly,
+record the last step and stop testing. Everything below ran only in
 emulation (`emu.py`, `test/hud/emu_hud.py`); `out/hw_1300/` is the last build that ran on the camera.
 
 **Card:** `GX80LDR.BIN` (monitor, unchanged), `NOVA.BIN`, `NOVALUTS.BIN`, `THEME2UI.BIN`, `THEMEDCW.BIN`, folder

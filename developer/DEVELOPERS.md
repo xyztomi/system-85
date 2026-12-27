@@ -3,8 +3,8 @@
 SYSTEM 85 builds on [NOVA](https://github.com/frxncyyy/nova). Start with the [simulator](#4-the-pc-simulator) for a camera-free preview. The original filenames, settings keys, binary identifiers and loader API remain compatible.
 
 > The menu runs code inside someone's camera. Keep the project's rules: **never write flash or EEPROM, check the original
-> bytes before every patch, refuse rather than guess**, and keep the user able to get a stock camera by removing the
-> card.
+> bytes before every patch, refuse rather than guess**, and keep the user able to use the stock interface without the card.
+> [Removing the card leaves firmware changes in place](../docs/safety.md).
 
 ---
 
