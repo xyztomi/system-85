@@ -26,14 +26,16 @@ For changes inspired by upstream PRs, consult the [adoption review](docs/agents/
 
 ## Verification
 
-Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. Legacy screenshot scripts additionally use Pillow.
+Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. Run `make typecheck` separately to reproduce the CI type check with `uvx` (included in uv). Legacy screenshot scripts additionally use Pillow.
 
 | Command | What it checks |
 | --- | --- |
-| `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, signed-in GitHub account and permission. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
+| `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make simulator` | Builds the menu simulator with host substitutes. |
 | `make screenshot` | Renders seven 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. |
+| `make typecheck` | Runs pinned ty on the release tools and doctor. The first run may download ty. |
+| `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
 | `make test` | Runs release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
 | `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
 | `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. |

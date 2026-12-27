@@ -377,7 +377,7 @@ INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 def mode_for(path: Path, rel: str) -> int:
     m = path.stat().st_mode
     executable = bool(m & stat.S_IXUSR) or rel.endswith((".sh", ".command")) or "/bin/" in rel or rel.endswith(
-        ("NOVA-Installer", "libusb-1.0.so")) or "/MacOS/" in rel and Path(rel).suffix in ("", ".dylib")
+        ("NOVA-Installer", "NOVA-Webcam", "libusb-1.0.so")) or "/MacOS/" in rel and Path(rel).suffix in ("", ".dylib")
     return 0o755 if executable else 0o644
 
 
@@ -467,13 +467,20 @@ def package(key: str, ver: str) -> Path:
     return dest
 
 
+def read_version(init_file: Path) -> str:
+    match = re.search(r"""^__version__\s*=\s*["']([^"']+)["']""", init_file.read_text(), re.MULTILINE)
+    if match is None:
+        raise SystemExit(f"Missing __version__ in {init_file}. Specify --version explicitly.")
+    return match.group(1)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="comma list of: " + ", ".join(TARGETS))
     ap.add_argument("--version", default=None, help="default: the one in gx80inst/__init__.py")
     ap.add_argument("--keep-stage", action="store_true", help="keep dist/.build (unpacked apps, for testing)")
     a = ap.parse_args()
-    ver = a.version or re.search(r'__version__ = "([^"]+)"', (INSTALLER / "gx80inst" / "__init__.py").read_text()).group(1)
+    ver = a.version or read_version(INSTALLER / "gx80inst" / "__init__.py")
     keys = a.only.split(",") if a.only else list(TARGETS)
     bad = [k for k in keys if k not in TARGETS]
     if bad:

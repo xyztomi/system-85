@@ -19,7 +19,6 @@ import hashlib
 import os
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import tarfile
@@ -154,16 +153,6 @@ INFO_PLIST = bi.INFO_PLIST.replace("NOVA Installer", "NOVA Webcam").replace("org
     .replace("NOVA-Installer", "NOVA-Webcam")
 
 
-def mode_for(path: Path, rel: str) -> int:
-    m = path.stat().st_mode
-    exe = bool(m & stat.S_IXUSR) or rel.endswith((".sh", ".command")) or "/bin/" in rel or rel.endswith(
-        ("NOVA-Webcam", "libusb-1.0.so")) or ("/MacOS/" in rel and Path(rel).suffix in ("", ".dylib"))
-    return 0o755 if exe else 0o644
-
-
-bi.mode_for = mode_for                # the archive writers of build_installers use this name
-
-
 def package(key: str, ver: str) -> Path:
     rid, triple, _, _, label = bi.TARGETS[key]
     stage = WORK / key
@@ -219,7 +208,7 @@ def main() -> int:
     ap.add_argument("--only", help="comma list of: " + ", ".join(bi.TARGETS))
     ap.add_argument("--version", default=None, help="default: gx80webcam.__version__")
     a = ap.parse_args()
-    ver = a.version or re.search(r'__version__ = "([^"]+)"', (ENGINE / "gx80webcam" / "__init__.py").read_text()).group(1)
+    ver = a.version or bi.read_version(ENGINE / "gx80webcam" / "__init__.py")
     keys = [k.strip() for k in a.only.split(",")] if a.only else list(bi.TARGETS)
     for k in keys:
         if k not in bi.TARGETS:

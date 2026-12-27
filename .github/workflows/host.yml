@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - run: python -m pip install uv==0.8.20
+      - run: make typecheck
       - run: make -j2 check
       - if: github.event_name == 'pull_request'
         run: git diff --check HEAD^1 HEAD

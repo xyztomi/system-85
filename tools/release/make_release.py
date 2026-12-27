@@ -50,7 +50,7 @@ DEFAULT_API_LEVEL = 1
 ZIP_DATE_TIME = (2020, 1, 1, 0, 0, 0)   # fixed timestamp for every zip entry
 ZIP_FILE_MODE = 0o100644                 # regular file, rw-r--r--
 
-# Card-dispatcher layout (mod: CARD=1 ./build.sh -> out/card_<build>/): GX80LDR.BIN is the small dispatcher that
+# Card-dispatcher layout (developer: CARD=1 ./build.sh -> out/card/): GX80LDR.BIN is the small dispatcher that
 # starts NOVA12.BIN on firmware 1.2 and NOVA13.BIN on firmware 1.3. One release then serves both firmware versions.
 DISPATCHER_FILES = [
     ("GX80LDR.BIN", ["GX80LDR.BIN"], True),
