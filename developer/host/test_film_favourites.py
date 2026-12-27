@@ -1,5 +1,6 @@
 """Film shelf journeys with a temporary card."""
 from hashlib import sha256
+import struct
 
 from interaction_case import InteractionCase
 
@@ -74,14 +75,46 @@ class FilmFavourites(InteractionCase):
     def test_drag_inside_star_cancels(self):
         self.assert_drag_cancelled("", (630, 336), (680, 336), "U ?", ["No favourites yet"])
 
+    def test_visible_film_and_destination_during_swipe(self):
+        self.assertEqual(self.play("Q d650,180,60,180,100 @moving ?visible ? Q ?visible ?"),
+                         ["Portra 400", "Portra 400VC", "Portra 400VC", "Portra 400VC"])
+        self.assertEqual(self.play("U Q ?visible ?"), ["No favourites yet"] * 2)
+
     def test_star_during_swipe_uses_visible_film(self):
         # The reviewed mid-swipe frame shows Portra 400 en route to Portra 400VC.
-        for action in ("t654,336", "K80000", "p654,336 b6 u654,336"):
+        for action in ("t654,336", "K80000", self.held_touch((654, 336), "b6")):
             self.assertEqual(self.play(f"Q d650,180,60,180,100 @moving {action} Q ? U ?"),
                              ["Portra 400", "Portra 400"])
 
     def test_physical_key_cancels_pending_shelf_touch(self):
-        self.assertEqual(self.play("K80000 R K80000 U Q p626,460 K80000 u626,460 ?"),
-                         ["Elite Color 200"])
-        self.assertEqual(self.play("K80000 U Q p400,180 v300,180 K80000 u300,180 ?"),
-                         ["No favourites yet"])
+        self.assert_interrupted_touch("K80000 R K80000 U", (626, 460), "K80000",
+                                      "?", ["Elite Color 200"])
+        self.assert_interrupted_touch("K80000 U", (400, 180), "K80000",
+                                      "?", ["No favourites yet"], move_to=(300, 180))
+
+    def test_full_settings_round_trip(self):
+        card = self.work / "out"
+        cfg = card / "NOVA.CFG"
+        bases = [f"lutbase.LOOK{i:04d}.CUB={i % 2}" for i in range(32)]
+        cfg.write_text("\n".join(bases) + "\n")
+        with (card / "NOVALUTS.BIN").open("wb") as pack:
+            pack.write(struct.pack("<4sHH", b"NLUT", 55, 2212))
+            for i in range(55):
+                pack.write(struct.pack("<20sB2191x", f"Look {i:03}".encode(), 1))
+
+        # Fill both lists through real menu actions before the first automatic save.
+        browse = "U " + "? R " * 48 + "B R S D S " + "? D " * 49
+        before = self.play("B R S R " + "K100 D " * 48 + "B L S " +
+                           "K80000 R " * 26 + "D " + "K80000 R " * 17 +
+                           "D " + "K80000 R " * 5 + "U U " + browse + "H b30")
+        self.assertEqual(len(set(before[:48])), 48)
+        self.assertEqual(len(set(before[48:-1])), 48)
+        self.assertEqual(before[-1], "All LUTs")
+        self.assertLess(cfg.stat().st_size, 6144 - 1)
+        self.assertEqual(cfg.read_text().splitlines()[-1], "end")
+        self.assertEqual(self.play(browse + "D K100 H b30"), before)
+        # Removing one LUT forces a second save after reading the full file.
+        saved = cfg.read_text().splitlines()
+        self.assertCountEqual([line for line in saved if line.startswith("lutbase.")], bases)
+        self.assertEqual(sum(line.startswith("lutstar=") for line in saved), 47)
+        self.assertEqual(sum(line.startswith("filmstar=") for line in saved), 48)
