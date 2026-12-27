@@ -7,7 +7,7 @@ Python 3.12 and libusb.
   signing, loader, project key) · `tests/` unit tests · `licenses/`, `udev/`, `libusb-pins.txt`
 - Run the guided installation as text: `python3 -m gx80inst wizard` (rehearsal: `install --dry-run`)
 - Run the protocol the app speaks, on a simulated camera: `python3 -m gx80inst engine --demo`
-- Tests: `cd tests && python3 -m unittest discover -s . -t .`
+- Run `make check-offline` from the repository root for [isolated macOS tests](../docs/verification.md#isolated-installer-checks).
 - Build the packages: `python3 ../tools/release/build_installers.py`
 
 Everything is explained in [../developer/INSTALLER.md](../developer/INSTALLER.md); the user guide is

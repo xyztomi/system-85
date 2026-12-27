@@ -393,7 +393,7 @@ vsync still need hardware verification.
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |
 | `python3 test/lut/vlog_check.py` | V-Log base composition of `cube.c` | numpy | seconds |
 | `cd ../tools/release && python3 -m unittest` | release archive and card helper | – | seconds |
-| `cd ../installer/tests && python3 -m unittest discover -s . -t .` | installer engine: flow, protocol, card handling, Remove SYSTEM 85, codec (simulated camera; 150+ tests) | Panasonic's firmware / workspace for the package tests (`GX80_REPO`), otherwise those skip | ~1½ min |
+| `make -C .. check-offline` | isolated guided flow and demo protocol tests with simulated devices | macOS sandbox and Python | seconds |
 | `sh test/hud/build.sh && python3 test/hud/emu_hud.py` | the HUD compositor alone | workspace | minutes |
 | `python3 test/boot/emu_boot.py [--bin]` | SD-boot start-up, crash-loop breaker, safe start, autosave, indicator, languages | workspace | minutes |
 | `python3 test/natm/test_natcommit.py`, `test_s9handover.py` | native settings commit / hand-over | workspace | minutes |

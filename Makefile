@@ -68,7 +68,10 @@ check-offline:
 
 # Compile the shared tree only. The release relocation step needs private inputs.
 check-arm: check-arm-12 check-arm-13
-check-arm-12 check-arm-13: check-arm-%:
+ARM_REQUIRED := assets can cube disp expo feat filmdb fw fwdisp g9_ae g9_afscope g9_camset g9_fnx \
+	g9_folder g9_night g9_rating g9grain g9menu gfx grain hud i18n looks lut3d lutc menu monograin \
+	native natmenu opengate ovl pages pstyle s9menu theme2 ui usbcam
+check-arm-12 check-arm-13: check-arm-%: $(addsuffix .c,$(addprefix developer/src/,$(ARM_REQUIRED))) developer/src/tramp.S
 	@echo "Cortex-A7 NOVA_FW=$* (compile only, unrelocated)"
 	mkdir -p developer/out/arm/$*
 	cd developer/out/arm/$* && clang --target=armv7a-none-eabi -mthumb -mcpu=cortex-a7 -mfloat-abi=soft \

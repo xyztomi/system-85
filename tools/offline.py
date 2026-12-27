@@ -1,4 +1,5 @@
 """Run only synthetic installer tests under a per-process macOS sandbox."""
+from contextlib import suppress
 from pathlib import Path
 import os
 import signal
@@ -41,12 +42,15 @@ def run():
                               start_new_session=True) as process:
             try:
                 return process.wait(timeout=180)
-            except (KeyboardInterrupt, subprocess.TimeoutExpired):
+            finally:
                 # Reap the isolated group before disposing of its temporary state.
-                if process.poll() is None:
+                with suppress(ProcessLookupError):
                     os.killpg(process.pid, signal.SIGKILL)
-                raise
 
 
 if __name__ == "__main__":
+    def terminate(signum, frame):
+        raise SystemExit(128 + signum)
+
+    signal.signal(signal.SIGTERM, terminate)
     sys.exit(run())

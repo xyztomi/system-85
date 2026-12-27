@@ -71,4 +71,4 @@ Use `make visual-review` for uncommitted edits or `make visual-review BASE=origi
 
 ### Optional integration checks
 
-Use `make test-release` to require the packaged NOVA ZIP. For the full installer suite run `python3 -m unittest discover -s . -t .` from `installer/tests/` with libusb, the release archive and applicable firmware fixtures available. See [developer prerequisites](developer/DEVELOPERS.md). Report skipped or unavailable checks separately. Keep private files and generated builds out of Git.
+Use `make test-release` to require the packaged NOVA ZIP. Run `make check-offline` for guided flow and demo protocol tests. Unrestricted discovery falls outside the isolated workflow. Report skips and keep private fixtures out of Git.
