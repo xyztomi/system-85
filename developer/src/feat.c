@@ -189,7 +189,7 @@ static void grain_apply(void)
     int sz = GRAIN_SIZE_NATIVE;                                         /* slim: the "Grain size (test)" experiment is gone */
     if (grain_set(lv, sz) < 0) { cfg.grain = 1; g9g_hook_off(); grain_off(); set_status("Grain: firmware bytes differ, left off"); return; }
     if (!lumix) g9g_hook_off();                                         /* G9G */
-    else if (g9g_hook_set(lv) < 0) set_status("Lumix grain: firmware bytes differ, Rough grain used");   /* G9G */
+    else if (g9g_hook_set(lv) < 0) set_status("Fine grain: firmware bytes differ, Rough grain used");   /* G9G */
 }
 void feat_grain_changed(void) { grain_session = 1; grain_apply(); }
 /* ---------- video ---------- */
@@ -1079,8 +1079,8 @@ void feat_apply_native(void)
 static char note_txt[80]; static u32 note_until;
 void feat_note(const char *m, u32 ms) { int i = 0; while (m[i] && i < 78) { note_txt[i] = m[i]; i++; } note_txt[i] = 0; note_until = p_ticks() + (ms < 1200 ? 1200 : ms); if (!note_until) note_until = 1; }
 /* ---------- start-up indicator (phase 3): cfg.splash 0 Off, 1 LED, 2 Screen, 3 LED + Screen (default) ----------
- * Screen: the HUD chip (the only way NOVA draws while the firmware owns the screen) shows "NOVA" with three progress dots
- * while NOVA brings itself up (HUD, settings, hooks, features), then a check mark "NOVA ready" for 2.5 s, then it fades out
+ * Screen: the HUD chip (the only way NOVA draws while the firmware owns the screen) shows three progress dots
+ * while NOVA brings itself up (HUD, settings, hooks, features), then a check mark "Ready" for 2.5 s, then it fades out
  * (0.5 s) and is gone. LED: indicator_set 0x243c2e id 1 = the top status lamp (b18, verified on the camera): short blinks
  * while NOVA initialises, on for 0.6 s when it is done, then the previous state is put back. Nothing is shown while NOVA
  * waits for the camera (its settings are not read yet, so "Off" could not be honoured) and nothing in a skipped start. */
@@ -1156,8 +1156,8 @@ int feat_chip_text(char *b)
 {
     u32 now = p_ticks(); b[0] = 0;
     { int k, a; if (feat_boot_chip(&k, &a)) {
-        if (k == 5) { s_cat(b, tr("NOVA")); b[4] = (char)('0' + bc_steps); b[5] = (char)('a' + a); b[6] = 0; return 5; }   /* hidden chars: redraw per step / frame */
-        s_cat(b, tr("NOVA ready"));                        /* the HUD chip slot is 176 px wide: no room for a hint */
+        if (k == 5) { b[0] = (char)('0' + bc_steps); b[1] = (char)('a' + a); b[2] = 0; return 5; }   /* hidden chars: redraw per step / frame */
+        s_cat(b, tr("Ready"));                        /* the HUD chip slot is 176 px wide: no room for a hint */
         return 6 | (a << 8); } }
     if (note_until && (int)(now - note_until) < 0) { s_cat(b, note_txt); return 3; }
     note_until = 0;
@@ -1179,13 +1179,12 @@ void feat_draw_chip(int w, int h, const char *b, int kind)
 {
     g_clear(0); g_clip(0, 0, w, h);
     int y = (h - 24) / 2, k = kind & 0xff;
-    if (k == 5) {                                          /* NOVA  ● ● ○  starting */
-        int steps = b[4] - '0', ph = b[5] - 'a', tx = 12;
-        const char *st = tr("starting"); int sw = g_text_w(&F_XS, st), tw = 12 + g_textb_w(&F_SM, "NOVA", 48) + 10 + 3 * 13 + 6 + sw + 12;
+    if (k == 5) {                                          /* ● ● ○  starting */
+        int steps = b[0] - '0', ph = b[1] - 'a', tx = 12;
+        const char *st = tr("starting"); int sw = g_text_w(&F_XS, st), tw = 12 + 3 * 13 + 6 + sw + 12;
         if (tw > w) { tw -= sw + 6; st = ""; }                 /* a long translation: the dots alone */
         int ox = (w - tw) / 2; tx += ox;                      /* b19: centred in the slot (the slot is at top centre) */
         g_rrect(ox, y, tw, 24, 12, RGBA(16,16,19,235)); g_rframe(ox, y, tw, 24, 12, 1, ALPHA(T.accent, 110));
-        tx += g_textb(&F_SM, tx, y + 17, "NOVA", T.accent, 48) + 10;
         for (int i = 0; i < 3; i++) { int cx = (tx + 4 + i * 13) << 8, cy = (y + 12) << 8;
             if (i < steps) g_disc(cx, cy, 4 << 8, T.accent);
             else if (i == steps) { int pulse = ph < 3 ? ph : 6 - ph; g_disc(cx, cy, (3 << 8) + pulse * 48, ALPHA(T.accent, 110 + pulse * 45)); }
@@ -1193,7 +1192,7 @@ void feat_draw_chip(int w, int h, const char *b, int kind)
         tx += 3 * 13 + 6; g_text(&F_XS, tx, y + 4, st, T.dim);
         g_noclip(); return;
     }
-    if (k == 6) {                                          /* ✓ NOVA ready · hold MENU, then fading out */
+    if (k == 6) {                                          /* ✓ Ready · hold MENU, then fading out */
         int a = (kind >> 8) & 0xff, tw = 34 + g_text_w(&F_SMALL, b) + 12; if (tw > w) tw = w;
         int ox = (w - tw) / 2;                                /* b19: centred in the slot */
         g_rrect(ox, y, tw, 24, 12, RGBA(16,16,19,235));
@@ -1470,7 +1469,7 @@ void feat_load(void)
         buf[n] = 0; cfg_parse(buf); cfg_load_result = k + 1; cfg_stats[4]++; return;
     }
 }
-/* "Reset NOVA settings": everything back to the defaults and switched off, the file removed (the next change writes a new one) */
+/* "Reset settings": everything back to the defaults and switched off, the file removed (the next change writes a new one) */
 void feat_reset_all(void)
 {
     p_file_remove(CFG_PATH); p_file_remove(NEW_PATH);
@@ -1478,7 +1477,7 @@ void feat_reset_all(void)
     feat_apply_look(); feat_apply_rec_limit(); feat_apply_video(); feat_apply_sscan(); feat_apply_ecm(); feat_apply_assist(); feat_apply_native(); feat_apply_camui();
     feat_grain_changed(); og_uv_changed();
     as_seen = as_written = fnv(nova_scratch, cfg_serialize(nova_scratch)); as_force = 0;
-    set_status("NOVA settings reset; NOVA.CFG removed");
+    set_status("Settings reset; NOVA.CFG removed");
 }
 /* Start-up: settings from NOVA.CFG are applied ONCE, in NOVA's task, after the camera is ready (fw.c), never in a start the
  * crash-loop breaker skipped. Through the same functions (and the same precondition checks) as a change in the menu:

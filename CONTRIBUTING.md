@@ -4,7 +4,7 @@ SYSTEM 85 is an independent project based on [NOVA](https://github.com/frxncyyy/
 
 ## Camera identity
 
-Use **SYSTEM 85** on GitHub and in the camera's About screen. These guidelines describe the intended interface. The project still contains the upstream UI.
+Use **SYSTEM 85** on GitHub and in the camera's About screen. Desktop windows use SYSTEM 85 Installer and SYSTEM 85 Webcam. The original filenames, user data paths and camera protocol identifiers stay compatible.
 
 - Start directly in the camera experience. Add no project logo, branded startup message or splash screen.
 - Keep the shooting display, menus and controls free of project and manufacturer branding. Name actions by what they do. For example, use “Settings” and “Reset settings” where the scope is clear.

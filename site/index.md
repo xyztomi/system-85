@@ -34,11 +34,11 @@ Explore the menus on your computer, save favourite looks and see how film histor
 
 </div>
 
-## Already using NOVA?
+## Camera and desktop guides
 
-The original [NOVA releases](https://github.com/frxncyyy/nova/releases) cover the GX80, GX85 and GX7 Mark II.
+SYSTEM 85 Installer and SYSTEM 85 Webcam are development builds. The original [NOVA releases](https://github.com/frxncyyy/nova/releases) cover the GX80, GX85 and GX7 Mark II.
 Start with the [installation risks](../docs/installation-first-time.md#the-risks-plainly), [update an existing installation](../docs/using-nova.md#updating)
 or [troubleshoot a problem](../docs/troubleshooting.md).
 
-NOVA and the installer are distributed under the [MIT licence with the Commons Clause](../LICENSE).
-[NOVA Webcam](../docs/webcam.md#licence) has a separate licence.
+SYSTEM 85 and the installer are distributed under the [MIT licence with the Commons Clause](../LICENSE).
+[SYSTEM 85 Webcam](../docs/webcam.md#licence) has a separate licence.

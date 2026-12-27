@@ -243,7 +243,7 @@ def decide(t: Targets, facts: CameraFacts) -> Decision:
         d.unrestricted = d.region_released and facts.pal_latch == prof["unrestricted"]["pal_latch"]
     if facts.hw_latch is not None:
         d.notes.append(f"hardware recording-limit latch: {facts.hw_latch} "
-                       "(0 = firmware applies the 29:59 limit, as on the developer's camera; NOVA lifts it)")
+                       "(0 = firmware applies the 29:59 limit, as on the developer's camera; SYSTEM 85 lifts it)")
 
     bad = [a for a, want in prof["samples"].items() if not a.startswith("_") and facts.samples.get(a) != want]
     if bad:

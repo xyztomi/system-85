@@ -14,7 +14,7 @@ public partial class HelpWindow : Window
 
     public HelpWindow(string title, string text, IReadOnlyList<HelpAction> actions) : this()
     {
-        Title = "NOVA Webcam: " + title;
+        Title = "SYSTEM 85 Webcam: " + title;
         this.FindControl<SelectableTextBlock>("Body")!.Text = text;
         var panel = this.FindControl<StackPanel>("Actions")!;
         foreach (var a in actions)

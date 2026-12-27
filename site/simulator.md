@@ -11,7 +11,9 @@ Use a C compiler, Make and Python 3.11 or newer. From the repository root, run
 make screenshot
 ```
 
-Find the 15 PPM frames in `developer/out/screens/`. The simulated menus still display the upstream NOVA name.
+Find the 15 PPM frames in `developer/out/screens/`. Open **About** to see the SYSTEM 85 build and the original project credit. The startup indicator shows progress dots followed by **Ready**.
+
+![SYSTEM 85 About screen](assets/screens/about.webp)
 
 ![Film shelf in the simulator](assets/screens/film-shelf.webp)
 

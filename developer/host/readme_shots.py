@@ -27,12 +27,12 @@ os.environ["SIM_CARD"] = "0"
 PPM = 'out/sim/readme'; os.makedirs(PPM, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 
-S9 = 'E1 H O '                      # S9 menu option on, leave NOVA's own menu (open at start), short MENU press
+S9 = 'E1 H O '                      # S9 menu option on, leave the classic menu (open at start), short MENU press
 FT = 'S b30 K100 b10 D S'           # film shelf -> film detail -> Fine-tune
 MY = 'Y3 Y12 Y10 Y50 Y221 Y223 Y277 Y187 Y231 Y35 '   # a few items added to My Menu
 languages = {"it": 2, "de": 3}
 SHOTS = [
-    # NOVA's own menu
+    # the classic menu
     ('home',            'M1 b2'),
     ('film-shelf',      'S b30'),
     ('film-detail',     'S b30 K100 b10'),
@@ -53,6 +53,7 @@ SHOTS = [
     ('frame-guides',    'T4 M1 S b10'),
     ('interface',       'T5 M1 b2 d240,420,240,150,400 b40'),
     ('tools',           'T6 M1'),
+    ('about',           'T7 M1'),
     # Lumix S9-style menu (short MENU press when enabled)
     ('s9-photo',        S9 + 'V1 Z0,0,3,2'),
     ('s9-popup',        S9 + 'V0 Z0,0,3,2 S'),
@@ -77,8 +78,8 @@ def save(im, name):
         im.save(SITE / (name + ".webp"), quality=92)
 
 
-startup = {name for name in ("startup-starting", "startup-ready", "startup-sequence") if FILT in name}
-selected = {name: script for name, script in SHOTS if FILT in name}
+startup = {name for name in ("startup-starting", "startup-ready", "startup-sequence") if FILT == "all" or FILT in name}
+selected = {name: script for name, script in SHOTS if FILT == "all" or FILT in name}
 if not startup and not selected:
     parser.error(f"no screenshot matches {FILT!r}")
 

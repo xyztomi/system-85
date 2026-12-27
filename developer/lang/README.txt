@@ -1,8 +1,8 @@
-NOVA translations
+SYSTEM 85 translations
 ================
 
 One UTF-8 text file per language: lang/<code>.txt. lang/en.txt is the English source (generated from the C sources by
-gen/mkstrings.py; do not edit it). NOVA itself keeps English built in: without a:\NOVALANG.BIN, or for any line that is not
+gen/mkstrings.py; do not edit it). SYSTEM 85 keeps English built in: without a:\NOVALANG.BIN, or for any line that is not
 translated, it shows English.
 
 Format of lang/<code>.txt
@@ -19,9 +19,9 @@ Rules
   - Keep the camera's own wording: where the GX80 has the same concept in its menu, use the term it shows in that language
     (Photo Style = Stile foto / Bildstil / Style photo / Fotoestilo ...). The firmware's strings can be listed per language
     with the tool described in map/native-menu-model.md (osdover string table, 28 languages).
-  - Keep it short: rows have about 330 px for the label in NOVA's menu (24 px font) and ~360 px in the S9 menu; longer texts
+  - Keep it short: rows have about 330 px for the label in the classic menu (24 px font) and ~360 px in the S9 menu; longer texts
     are cut with "…". Check with host/langshots.py <code> (writes contact sheets to out/s4/shots/).
-  - Keep numbers, units, key names (MENU, DISP., Fn1, SET), "NOVA", film and brand names as they are.
+  - Keep numbers, units, key names (MENU, DISP., Fn1, SET), "SYSTEM 85", original NOVA credits, filenames, film and brand names as they are.
   - A line whose English text changes in the sources is dropped from the build (mklang.py reports it as STALE) until it
     is translated again: an old translation is never shown for a new text.
 

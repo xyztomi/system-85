@@ -1,4 +1,6 @@
-# Releasing NOVA (maintainer checklist)
+# Releasing SYSTEM 85
+
+Keep the NOVA archive names and the `name` identifier in `NOVA-MANIFEST.json` for compatibility. The `project` field identifies SYSTEM 85 builds. Older manifests without it are displayed as NOVA.
 
 Version numbers follow semantic versioning: `MAJOR.MINOR.PATCH`, with pre-releases like `0.9.0-dev`
 or `1.0.0-rc.1`. Raise `--api-level` whenever the payload needs a newer loader on the camera
@@ -10,7 +12,7 @@ or `1.0.0-rc.1`. Raise `--api-level` whenever the payload needs a newer loader o
 - [ ] Collect `NOVALUTS.BIN`, `THEME2UI.BIN`, `THEMEDCW.BIN` and optional `NOVALANG.BIN`.
       See [card data files](../../developer/DEVELOPERS.md#7-card-data-files) for sources.
       Set `DATA_DIR` to the absolute path of this folder.
-- [ ] Test the build on a real camera, including cold start, hold-MENU NOVA menu, S9 menu, a LUT from `LUTS\`,
+- [ ] Test the build on a real camera, including cold start, hold-MENU classic menu, S9 menu, a LUT from `LUTS\`,
       4K 24.00p and open-gate recording on a V60 card, webcam mode, DISP-at-power-on skip,
       start with the card removed (stock).
 - [ ] Update with an existing `NOVA.CFG` from the previous release: settings still load.

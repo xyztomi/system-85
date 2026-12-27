@@ -400,9 +400,9 @@ def s9_block(check):
     def nmget(i): return s32(call(SYM['nm_get'], i))
     def cfgfile(): return files.get('a:\\NOVA.CFG', b'')
     check('S9: firmware strings loaded for natmenu (%s), nm_init ok' % strings, call(SYM['nm_init']) == 0)
-    # 1. Interface -> Menu style = Lumix S9 (in NOVA's own menu), the S9 menu replaces it at once
+    # 1. Interface -> Menu style = S9 (in NOVA's own menu), the S9 menu replaces it at once
     open_menu(); home(); go('Interface'); sel('Menu style'); press('RIGHT'); scan(0, 30); png('b3_s9_01_open')
-    check('S9: Menu style = Lumix S9 switches to the S9 menu (s9_enabled %d, open %d, bar colour %#x = #F4D426)' % (u32(SYM['s9_enabled']), misc(9), misc(4) & 0xffffffff), u32(SYM['s9_enabled']) == 1 and s9open() and misc(4) & 0xffffff == 0xf4d426)
+    check('S9: Menu style = S9 switches to the S9 menu (s9_enabled %d, open %d, bar colour %#x = #F4D426)' % (u32(SYM['s9_enabled']), misc(9), misc(4) & 0xffffffff), u32(SYM['s9_enabled']) == 1 and s9open() and misc(4) & 0xffffff == 0xf4d426)
     press('HALF'); scan(0, 520)                                              # slim: NOVA.CFG is written automatically (>= 4 s after a half-press, 2 s debounce)
     check('S9: closed by half-press; the option is persisted (s9.on=1 in NOVA.CFG, other lines untouched)', not s9open() and nova_open() == 0 and b's9.on=1' in cfgfile())
     # 2. short MENU opens the S9 menu; hold MENU still opens NOVA's own menu
@@ -643,13 +643,13 @@ def g9p_block(check):
     check('G9P night mode luminance-to-red: chroma gain 0x7c056418[15:0] forced to 0 while on (%#x)' % sat_on, sat_on & 0xffff == 0)
     check('G9P night mode off: the 264-byte LCD/EVF table identical to the dump again', rd(0x1d75f44, 264) == T0 and cfgv('g9_night_lcd') == 0)
     press('FN2')
-    # --- 6: NOVA Fn A = Operation lock on Fn1, B = WB Daylight on Fn2 (codes 0x63 / 0x64 in the Fn table's RAM copy only)
+    # --- 6: Fn A = Operation lock on Fn1, B = WB Daylight on Fn2 (codes 0x63 / 0x64 in the Fn table's RAM copy only)
     M, U = 0x01f6028f, 0x400df; m0, u0 = rd(M, 13), rd(U, 13)
-    sel('NOVA Fn'); press('MENU')
-    steps('NOVA Fn A: function', 'RIGHT', 26); steps('NOVA Fn A: button', 'RIGHT', 1)
-    steps('NOVA Fn B: function', 'RIGHT', 4); steps('NOVA Fn B: button', 'RIGHT', 2)
+    sel('Fn shortcuts'); press('MENU')
+    steps('Fn A: function', 'RIGHT', 26); steps('Fn A: button', 'RIGHT', 1)
+    steps('Fn B: function', 'RIGHT', 4); steps('Fn B: button', 'RIGHT', 2)
     png('g9p_nova_fn')
-    check('G9P NOVA Fn: Fn1 slot -> 0x63, Fn2 slot -> 0x64 in the RAM copy, U 0x400df.. unchanged, Fn hook at 0x217e3a (%s)' % rd(M, 2).hex(),
+    check('G9P Fn shortcuts: Fn1 slot -> 0x63, Fn2 slot -> 0x64 in the RAM copy, U 0x400df.. unchanged, Fn hook at 0x217e3a (%s)' % rd(M, 2).hex(),
           rd(M, 2) == b'\x63\x64' and rd(U, 13) == u0 and rd(M + 2, 11) == m0[2:] and rd(0x217e3a, 4) != prog(0x217e3a, 4))
     av = [call(0x212f90, c, 1, stack=0x30048000) for c in (0x62, 0x63, 0x64)]
     check('G9P firmware availability check 0x212f90 passes the spare codes 0x62 / 0x63 / 0x64 (%s)' % av, av[1] == av[0] and av[2] == av[0] and av[0] != 0)
@@ -662,13 +662,13 @@ def g9p_block(check):
     w8(0x01f5d415, 0); wb0 = u8(0x40058); r = fnrun(0x64)
     check('G9P Fn B press (code 0x64) -> one-press WB Daylight through the firmware setter: S2+0x34d = %d, S+0x140 = %d' % (u8(0x01f5d415), u8(0x01f60208)), r == 1 and u8(0x01f5d415) == 1 and u8(0x01f60208) == 1)
     w8(0x40058, wb0)
-    check('G9P code 0x62 is not taken by NOVA Fn when "Fn button for NOVA" is off (executor default path)', call(SYM['nv_fn_filter'], 0x62) == 0)
-    # --- slim: NOVA Fn function "Open NOVA" (replaces the separate "Fn button for NOVA")
-    open_menu(); go('Interface'); sel('NOVA Fn'); press('MENU'); steps('NOVA Fn A: function', 'RIGHT', 1)   # Operation lock (26) -> Open NOVA (27)
-    check('G9P Fn A function = "Open NOVA" (27, last entry)', cfgv('g9_fna_fn') == 27)
+    check('G9P code 0x62 is not taken by Fn shortcuts when "Fn button for NOVA" is off (executor default path)', call(SYM['nv_fn_filter'], 0x62) == 0)
+    # --- slim: Fn shortcuts function "Open menu" (replaces the separate "Fn button for NOVA")
+    open_menu(); go('Interface'); sel('Fn shortcuts'); press('MENU'); steps('Fn A: function', 'RIGHT', 1)   # Operation lock (26) -> Open menu (27)
+    check('G9P Fn A function = "Open menu" (27, last entry)', cfgv('g9_fna_fn') == 27)
     press('HALF'); scan(0, 40)
     r = fnrun(0x63); scan(0, 10)
-    check('G9P Fn A press with "Open NOVA": consumed by NOVA (ret %d) and NOVA\'s menu opens' % r, r == 1 and nova_open() == 1)
+    check('G9P Fn A press with "Open menu": consumed by NOVA (ret %d) and NOVA\'s menu opens' % r, r == 1 and nova_open() == 1)
     press('HALF'); scan(0, 40)
     # --- 4: save / check / refuse a damaged file
     open_menu(); go('Tools'); sel('Save / restore camera settings'); press('MENU'); sel('Save to card'); press('MENU'); scan(0, 4)
@@ -686,8 +686,8 @@ def g9p_block(check):
     check('G9P NOVA.CFG holds the g9_* keys (%d of 28, g9_fna_fn=27)' % C.count(b'\ng9_'), C.count(b'\ng9_') == 28 and b'g9_fna_fn=27' in C)
     open_menu()
     # --- remove everything: Fn table copy and hook back
-    home(); go('Interface'); sel('NOVA Fn'); press('MENU'); steps('NOVA Fn A: button', 'LEFT', 1); steps('NOVA Fn B: button', 'LEFT', 2)
-    check('G9P both NOVA Fn buttons off: Fn table RAM copy back to the original bytes and the Fn hook removed', rd(M, 13) == m0 and rd(0x217e3a, 4) == prog(0x217e3a, 4))
+    home(); go('Interface'); sel('Fn shortcuts'); press('MENU'); steps('Fn A: button', 'LEFT', 1); steps('Fn B: button', 'LEFT', 2)
+    check('G9P both Fn shortcuts buttons off: Fn table RAM copy back to the original bytes and the Fn hook removed', rd(M, 13) == m0 and rd(0x217e3a, 4) == prog(0x217e3a, 4))
     press('HALF'); scan(0, 40)
 
 if __name__ == '__main__':
@@ -1042,7 +1042,7 @@ if __name__ == '__main__':
     press('HALF'); scan(0, 520); C = files.get('a:\\NOVA.CFG', b'')
     check('settings file written automatically, with the card LUT base (lutbase.WARM.CUB=1), v2 header and end line, NOVA.NEW removed',
           b'look=0' in C and b'lutbase.WARM.CUB=1' in C and C.startswith(b'# NOVA settings v2') and C.endswith(b'\nend\n') and 'a:\\NOVA.NEW' not in files)
-    open_menu(); home(); go('Tools'); check('Tools: "NOVA settings" state row and "Reset NOVA settings" (asks first)', sel('NOVA settings') >= 0 and sel('Reset NOVA settings') >= 0)
+    open_menu(); home(); go('Tools'); check('Tools: "Settings" state row and "Reset settings" (asks first)', sel('Settings') >= 0 and sel('Reset settings') >= 0)
     sel('Screenshot'); press('MENU'); scan(0, 10); check('screenshot BMP written', len(files.get('a:\\NOVA0001.BMP', b'')) == 54 + 720 * 480 * 3)
     home(); go('About'); png('15_about')
     check('slim: About = version, firmware, shutter count (camera details / uptime / last action gone)', sel('Shutter count') >= 0 and sel('Camera details') < 0 and sel('Uptime') < 0)

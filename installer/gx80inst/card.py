@@ -306,7 +306,7 @@ def _nova_status_problems(card, nc) -> list[str]:
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         rc = nc.main(["status", str(card)])
-    return [] if rc == 0 else ["the NOVA files on the card do not match the release: " + " ".join(buf.getvalue().split())[:200]]
+    return [] if rc == 0 else ["the camera files on the card do not match the release: " + " ".join(buf.getvalue().split())[:200]]
 
 
 def settle_card(card, expected, ui, nova: bool = False, run=None, which=None, system=None) -> str:
@@ -426,7 +426,7 @@ def prepare(t: Targets, prof: dict, card: Path, purpose: str, ui, dry_run: bool 
     for name, what, src, digest, _ in writes:
         ui.say(f"  write  {name}  ({what}, SHA-256 {digest[:16]}...)")
     if purpose == "final" and nova_zip:
-        ui.say(f"  then   install NOVA release {nova_zip.name} with nova_card.py")
+        ui.say(f"  then   install archive {nova_zip.name} with nova_card.py")
     if not holds and not writes and not nova_zip:
         ui.say("  nothing to do")
     if free < need + MIN_FREE_MARGIN:
@@ -492,14 +492,14 @@ def nova_release_matches(prof: dict, nova_zip: Path) -> None:
         with zipfile.ZipFile(nova_zip) as z:
             m = json.loads(z.read("NOVA-MANIFEST.json").decode("utf-8"))
     except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
-        raise InstallerError(f"{nova_zip} is not a NOVA release ({e}).", EXIT_START) from None
+        raise InstallerError(f"{nova_zip} is not a compatible release ({e}).", EXIT_START) from None
     fw = m.get("firmware", "1.2")
     fws = [str(x) for x in fw] if isinstance(fw, list) else [str(fw)]     # a list: card-dispatcher release (1.2 + 1.3)
     fw = " / ".join(fws)
     if prof["label"] not in fws:
-        raise InstallerError(f"This NOVA release ({m.get('version', '?')}) is built for camera firmware {fw}, but "
-                             f"the camera has firmware {prof['label']}. Fix: download the NOVA release for firmware "
-                             f"{prof['label']}. The card was left without NOVA.", EXIT_START)
+        raise InstallerError(f"This release ({m.get('version', '?')}) is built for camera firmware {fw}, but "
+                             f"the camera has firmware {prof['label']}. Fix: obtain the matching build for firmware "
+                             f"{prof['label']}. The card was left without the add-on.", EXIT_START)
 
 
 def check_card(t: Targets, prof: dict, card: Path, purpose: str, ui) -> int:

@@ -127,28 +127,28 @@ MF = {k: dict(name=v[0], iso=v[1], kind=v[2]) for k, v in MF_TABLE.items()}
 
 # ---- labels designed here for the looks M-Film has no film for ----
 LUMIX = lambda word, num, sub='PHOTO STYLE', bg=(GRAY, 26), acc=KRED, txt=W: L(STRIPES, bg, bg, acc, txt, txt, 'LUMIX', word, num, sub)
-NOVA = lambda word, num, bg, band, acc, sub='': L(BAND, bg, band, acc, W, W, 'NOVA LAB', word, num, sub)
+NOVA = lambda word, num, bg, band, acc, sub='': L(BAND, bg, band, acc, W, W, 'RECIPE', word, num, sub)
 CUSTOM = {   # look name -> (brand, stock name, process, iso, shelf, label)
     'Doc Chrome': ('FUJIFILM', 'Classic Chrome', 'E-6', 200, 'SLIDE', L(STRIPES, (GREEN, 62), (GREEN, 62), (AMBER, 170), W, (AMBER, 175), 'FUJIFILM', 'CLASSIC', 'CC', 'CHROME')),
     'Retro Neg': ('FUJIFILM', 'Classic Neg', 'C-41', 400, 'COLOUR', L(BAND, (GREEN, 120), (CRIMSON, 118), W, W, W, 'FUJIFILM', 'CLASSIC', 'NC', 'NEGATIVE')),
     'Cine Flat': ('FUJIFILM', 'Eterna 250D', 'ECN-2', 250, 'CINE', L(STRIPES, (GRAY, 30), (GRAY, 30), (GREEN, 150), W, (GREEN, 175), 'FUJIFILM', 'ETERNA', '250D', 'CINEMA')),
-    'Bleach Bypass': ('NOVA LAB', 'Bleach Bypass', 'ECN-2', 500, 'CINE', L(BAND, (METAL, 150), (GRAY, 30), (GRAY, 30), W, (GRAY, 26), 'NOVA LAB', 'BLEACH', 'BB', 'BYPASS', leader=60)),
+    'Bleach Bypass': ('RECIPE', 'Bleach Bypass', 'ECN-2', 500, 'CINE', L(BAND, (METAL, 150), (GRAY, 30), (GRAY, 30), W, (GRAY, 26), 'RECIPE', 'BLEACH', 'BB', 'BYPASS', leader=60)),
     'Faux IR': ('KODAK', 'Aerochrome', 'E-6', 400, 'CREATIVE', L(BAND, (CRIMSON, 110), (ORANGE, 175), (ORANGE, 190), W, W, 'KODAK', 'AEROCHROME', 'IR', 'INFRARED')),
     'Colour 200': ('FUJIFILM', 'C200', 'C-41', 200, 'COLOUR', L(BAND, (GREEN, 140), (BLUE, 110), W, W, W, 'FUJIFILM', 'FUJICOLOR', '200', 'C200')),
-    'Cuban Neg': ('NOVA LAB', 'Cuban Neg', 'C-41', 400, 'COLOUR', NOVA('CUBAN', 'CN', (ORANGE, 130), (GREEN, 90), (AMBER, 200), 'RECIPE')),
+    'Cuban Neg': ('RECIPE', 'Cuban Neg', 'C-41', 400, 'COLOUR', NOVA('CUBAN', 'CN', (ORANGE, 130), (GREEN, 90), (AMBER, 200), 'RECIPE')),
     'Dye Print': ('ILFORD', 'Ilfochrome', 'P-30', 100, 'SLIDE', L(STRIPES, (GRAY, 236), (GRAY, 236), (CRIMSON, 130), K, (CRIMSON, 130), 'ILFORD', 'ILFOCHROME', 'CP', 'PRINT')),
     'Max 400': ('KODAK', 'UltraMax 400', 'C-41', 400, 'COLOUR', L(BAND, YEL, (BLUE, 110), (RED, 148), W, K, 'KODAK', 'ULTRAMAX', '400', 'COLOR')),
     'Daylight 50': ('CINESTILL', '50D', 'C-41', 50, 'CINE', L(STRIPES, (GRAY, 20), (GRAY, 20), (BLUE, 160), W, W, '', 'CINESTILL', '50D', 'DAYLIGHT')),
     'Cine 250D': ('KODAK', 'Vision3 250D', 'ECN-2', 250, 'CINE', L(STRIPES, (GRAY, 18), (GRAY, 18), YEL, W, YEL, 'KODAK', 'VISION3', '250D', '5207')),
     'Cine 500T': ('KODAK', 'Vision3 500T', 'ECN-2', 500, 'CINE', L(STRIPES, (GRAY, 18), (GRAY, 18), (ORANGE, 175), W, (ORANGE, 185), 'KODAK', 'VISION3', '500T', '5219')),
     'Instant': ('POLAROID', '600 (PX-680)', '600', 640, 'CREATIVE', L(CAP, (GRAY, 236), (GRAY, 22), (BLUE, 150), K, K, 'POLAROID', 'INSTANT', '600', 'COLOR')),
-    'Cross Process': ('NOVA LAB', 'Cross Process', 'X-PRO', 100, 'CREATIVE', NOVA('X-PRO', 'E6', (GREEN, 150), (VIOLET, 110), (AMBER, 210), 'E-6 IN C-41')),
-    'Atrophy': ('NOVA LAB', 'Atrophy', 'C-41', 400, 'CREATIVE', NOVA('ATROPHY', 'AT', (GRAY, 60), (CRIMSON, 100), (AMBER, 190), 'RECIPE')),
-    'Linear': ('NOVA LAB', 'Linear', 'RAW', 200, 'CREATIVE', NOVA('LINEAR', 'LIN', (BLUE, 70), (GRAY, 24), (BLUE, 200), 'NO CURVE')),
+    'Cross Process': ('RECIPE', 'Cross Process', 'X-PRO', 100, 'CREATIVE', NOVA('X-PRO', 'E6', (GREEN, 150), (VIOLET, 110), (AMBER, 210), 'E-6 IN C-41')),
+    'Atrophy': ('RECIPE', 'Atrophy', 'C-41', 400, 'CREATIVE', NOVA('ATROPHY', 'AT', (GRAY, 60), (CRIMSON, 100), (AMBER, 190), 'RECIPE')),
+    'Linear': ('RECIPE', 'Linear', 'RAW', 200, 'CREATIVE', NOVA('LINEAR', 'LIN', (BLUE, 70), (GRAY, 24), (BLUE, 200), 'NO CURVE')),
     'Print 2383': ('KODAK', 'Vision 2383', 'ECP-2', 500, 'CINE', L(STRIPES, (GRAY, 18), (GRAY, 18), (RED, 150), W, (RED, 160), 'KODAK', 'VISION', '2383', 'PRINT FILM')),
     'Print 3513': ('FUJIFILM', 'Eterna-CP 3513', 'ECP-2', 500, 'CINE', L(STRIPES, (GRAY, 30), (GRAY, 30), (GREEN, 150), W, (GREEN, 175), 'FUJIFILM', 'ETERNA-CP', '3513', 'PRINT FILM')),
     'L.Monochrome D': ('LUMIX', 'L.Monochrome D', 'DIGITAL', 200, 'B&W', L(STRIPES, (GRAY, 232), (GRAY, 232), KRED, K, K, 'LUMIX', 'MONOCHROME', 'D', 'L.MONOCHROME D')),
-    'Night': ('NOVA LAB', 'Night', 'PUSH', 3200, 'CREATIVE', NOVA('NIGHT', 'N', (VIOLET, 60), (GRAY, 18), (AMBER, 200), 'OPEN SHADOWS')),
+    'Night': ('RECIPE', 'Night', 'PUSH', 3200, 'CREATIVE', NOVA('NIGHT', 'N', (VIOLET, 60), (GRAY, 18), (AMBER, 200), 'OPEN SHADOWS')),
     'Standard': ('LUMIX', 'Standard', 'DIGITAL', 200, 'LUMIX', LUMIX('STANDARD', 'STD')), 'Vivid': ('LUMIX', 'Vivid', 'DIGITAL', 200, 'LUMIX', LUMIX('VIVID', 'VIV')),
     'Natural': ('LUMIX', 'Natural', 'DIGITAL', 200, 'LUMIX', LUMIX('NATURAL', 'NAT')), 'Scenery': ('LUMIX', 'Scenery', 'DIGITAL', 200, 'LUMIX', LUMIX('SCENERY', 'SCN')),
     'Portrait': ('LUMIX', 'Portrait', 'DIGITAL', 200, 'LUMIX', LUMIX('PORTRAIT', 'POR')),
@@ -401,6 +401,10 @@ def profiles():
     return ang, light, spec, metal, dark
 
 
+def display_name(s):
+    # Keep the original shelf identifier and ordering in the generated header.
+    return 'CAMERA' if s == 'LUMIX' else s
+
 def cstr(s): return '"%s"' % s.replace('\\', '\\\\').replace('"', '\\"')
 
 
@@ -422,11 +426,11 @@ if __name__ == '__main__':
     for r in rows:
         lab = r['lab']; inks = ','.join('{%d,%d}' % tuple(lab[k]) for k in ('bg', 'band', 'accent', 'text', 'num'))
         out.append(' {%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,{%s},%s,%s,%s,%s},' % (
-            cstr(r['name']), cstr(r['brand']), cstr(r['stock']), cstr(r['desc']), cstr(r['process']), cstr(r['kind']), r['iso'], r['shelf'],
+            cstr(r['name']), cstr(display_name(r['brand'])), cstr(r['stock']), cstr(r['desc']), cstr(r['process']), cstr(r['kind']), r['iso'], r['shelf'],
             r['grain'], r['punch'], r['colour'], r['warmth'], r['painter'], lab['style'], lab['leader'], inks,
-            cstr(lab['top']), cstr(lab['word']), cstr(lab['num_s']), cstr(lab['sub'])))
+            cstr(display_name(lab['top'])), cstr(lab['word']), cstr(lab['num_s']), cstr(lab['sub'])))
     out.append('};'); out.append('const int n_filmdb = %d;' % len(rows))
-    out.append('const char *const shelf_names[] = {%s};' % ','.join(cstr(s) for s in SHELVES))
+    out.append('const char *const shelf_names[] = {%s};' % ','.join(cstr(display_name(s)) for s in SHELVES))
     for nm, arr in zip(('prof_ang', 'prof_light', 'prof_spec', 'prof_metal', 'prof_dark'), profiles()):
         out.append('const short %s[256] = {%s};' % (nm, ','.join(map(str, arr))))
     source = '\n'.join(out) + '\n'

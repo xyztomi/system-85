@@ -56,9 +56,9 @@ def v4l2loopback_help(distro: str = "other", module_loaded: bool = False) -> str
 
 def udev_help() -> str:
     rule = paths.udev_rule()
-    src = str(rule) if rule else "60-gx80-service.rules (in the NOVA Installer folder, engine/udev)"
+    src = str(rule) if rule else "60-gx80-service.rules (in the installer folder, engine/udev)"
     return ("Linux needs a udev rule so that you may use the camera's USB connection (04da:2370) without root.\n"
-            "The NOVA Installer offers it the first time you run it (button Allow). To add it by hand:\n"
+            "The SYSTEM 85 Installer offers it the first time you run it (button Allow). To add it by hand:\n"
             "  sudo cp '%s' /etc/udev/rules.d/\n"
             "  sudo udevadm control --reload-rules && sudo udevadm trigger\n"
             "Then unplug and replug the camera." % src)
@@ -68,7 +68,7 @@ def udev_help() -> str:
 def zadig_help() -> str:
     where = "the first-time installation guide"
     return ("Windows needs the WinUSB driver for the camera's service connection (once per PC):\n"
-            "  install Zadig (zadig.akeo.ie), switch the camera on with NOVA running and connect it,\n"
+            "  install Zadig (zadig.akeo.ie), switch the camera on with the webcam module running and connect it,\n"
             "  Options > List All Devices, pick the device with ID 04DA 2370, choose WinUSB, Install Driver.\n"
             "Only for that device. Details: 'Windows 10 / 11' in %s (docs/installation-first-time.md)." % where)
 
@@ -83,9 +83,9 @@ def obs_help(platform: str | None = None, have_pyvirtualcam: bool = False, port:
     if osn == "macos":
         direct.append("     macOS asks to allow the OBS camera extension: allow it in System Settings\n"
                       "     (Privacy & Security, or General > Login Items & Extensions).")
-    direct += ["  3. Keep OBS CLOSED and press Start here. NOVA Webcam drives 'OBS Virtual Camera' directly.",
+    direct += ["  3. Keep OBS CLOSED and press Start here. SYSTEM 85 Webcam drives 'OBS Virtual Camera' directly.",
                "  4. In Zoom, Meet, Discord, Teams or Windows Camera, choose 'OBS Virtual Camera'.",
-               "  (Do not click 'Start Virtual Camera' inside OBS while NOVA Webcam is running - both use the same virtual camera.)"]
+               "  (Do not click 'Start Virtual Camera' inside OBS while SYSTEM 85 Webcam is running - both use the same virtual camera.)"]
     if not have_pyvirtualcam:
         direct.insert(1, "  (Not available in this copy: the optional 'pyvirtualcam' package is missing.)")
     via = ["Route B - through OBS (always works, lets you add overlays):",
@@ -100,7 +100,7 @@ def obs_help(platform: str | None = None, have_pyvirtualcam: bool = False, port:
 def setup_guide(platform: str | None = None, distro: str = "other", loopback_loaded: bool = False,
                 have_pyvirtualcam: bool = False) -> str:
     osn = os_name(platform)
-    head = ("GX80 Webcam turns the camera into a webcam. Before you start: the camera runs NOVA, is in\n"
+    head = ("SYSTEM 85 Webcam turns the camera into a webcam. Before you start: the camera runs the webcam module, is in\n"
             "recording mode and is connected with its USB cable.\n")
     if osn == "linux":
         body = [v4l2loopback_help(distro, loopback_loaded), "", udev_help(), "",
@@ -135,7 +135,7 @@ def explain(exc: BaseException, res: str = "", fallback_res: str | None = None, 
     if "refused start" in low:
         offer = fallback_res if fallback_res and res and res != fallback_res else None
         txt = ("The camera did not accept %s (%s).\n"
-               "It needs the current NOVA release, plain live view in a recording mode (not playback or the menus) and no "
+               "It needs a compatible camera build, plain live view in a recording mode (not playback or the menus) and no "
                "HDMI cable." % (res or "the stream", msg))
         if offer:
             txt += "\nTry %s - it always works." % offer
@@ -143,13 +143,13 @@ def explain(exc: BaseException, res: str = "", fallback_res: str | None = None, 
     if isinstance(exc, OSError) and ("usb" in low or "cannot load" in low or "not found" in low) or "libusb_init" in low:
         txt = "The USB library (libusb-1.0) could not be loaded: %s\n" % msg
         txt += {"linux": "Install it: Arch 'sudo pacman -S libusb', Debian/Ubuntu 'sudo apt install libusb-1.0-0'.",
-                "windows": "Use the packaged GX80 Webcam app, or 'pip install libusb-package' next to Python.",
-                "macos": "Use the packaged GX80 Webcam app, or 'pip install libusb-package' (or 'brew install libusb')."}[osn]
+                "windows": "Use the packaged SYSTEM 85 Webcam app, or 'pip install libusb-package' next to Python.",
+                "macos": "Use the packaged SYSTEM 85 Webcam app, or 'pip install libusb-package' (or 'brew install libusb')."}[osn]
         return Problem("no_libusb", "USB library missing", txt)
     if "not found (or no permission" in low:
         if osn == "linux" and usb_state == "no_permission":
             return Problem("no_permission", "No permission for the camera's USB port", udev_help())
-        base = ("The camera was not found on USB. Check: camera switched on, NOVA running, recording mode,\n"
+        base = ("The camera was not found on USB. Check: camera switched on, the webcam module running, recording mode,\n"
                 "USB cable connected (try another port/cable).")
         if osn == "windows":
             return Problem("not_found", "Camera not found (driver?)", base + "\n\n" + zadig_help())
@@ -157,18 +157,18 @@ def explain(exc: BaseException, res: str = "", fallback_res: str | None = None, 
             return Problem("not_found", "Camera not found", base + "\n\nIf it is connected: " + udev_help())
         return Problem("not_found", "Camera not found", base)
     if "claim_interface" in low:
-        txt = ("Another program is using the camera's USB connection (the NOVA installer, a monitor tool,\n"
+        txt = ("Another program is using the camera's USB connection (SYSTEM 85 Installer, a monitor tool,\n"
                "or a second copy of this app). Close it and press Start again.")
         if osn == "windows":
             txt += "\n\nIf nothing else is running, the driver may be wrong:\n" + zadig_help()
         return Problem("claim", "Camera is busy", txt)
     if "usbcam header not found" in low:
-        return Problem("no_nova", "NOVA webcam module not running",
-                       "The camera answers, but NOVA's webcam module is not active.\n"
-                       "Start NOVA on the camera (with the webcam feature) and press Start again.")
+        return Problem("no_nova", "SYSTEM 85 webcam module not running",
+                       "The camera answers, but SYSTEM 85's webcam module is not active.\n"
+                       "Start SYSTEM 85 on the camera (with the webcam feature) and press Start again.")
     if "did not acknowledge" in low:
         return Problem("no_ack", "The camera did not respond",
-                       "NOVA did not answer the start command. Put the camera in recording mode with live view\n"
+                       "SYSTEM 85 did not answer the start command. Put the camera in recording mode with live view\n"
                        "on the screen, wait a few seconds and press Start again.")
     if during_stream:
         return Problem("lost", "Connection to the camera lost",

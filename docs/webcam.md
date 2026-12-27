@@ -1,6 +1,8 @@
-# NOVA Webcam
+# SYSTEM 85 Webcam
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · [Features](features.md) · **Webcam** · [Languages](languages.md) · [Troubleshooting](troubleshooting.md)
+[Home](../README.md) · [First-time installation](installation-first-time.md) · [Card setup and updates](using-nova.md) · [Features](features.md) · **Webcam** · [Languages](languages.md) · [Troubleshooting](troubleshooting.md)
+
+**Development build.** SYSTEM 85 Webcam uses the filenames of the original [NOVA Webcam packages](https://github.com/frxncyyy/nova/releases/tag/v1.0.0). The hardware results below apply only to those upstream packages.
 
 Turn your Lumix DMC-GX80 / GX85 / GX7 Mark II running NOVA into a **1920×1080, 30 fps USB webcam** using only the
 camera's USB cable – no HDMI cable and no capture card needed.
@@ -14,7 +16,7 @@ App launch and video capture on macOS remain unverified.
 
 ## How it works
 
-When you press **Start** in the **NOVA Webcam** app:
+When you press **Start** in the webcam app:
 
 1. NOVA switches the camera into a virtual 1080p HDMI output (from the camera's 4K live-view sensor readout) and
    encodes each frame with the camera's own hardware JPEG encoder.
@@ -57,18 +59,16 @@ When you press **Start** in the **NOVA Webcam** app:
    **Start Virtual Camera**, then **Stop Virtual Camera**, and **close OBS**.
 3. **Stream:** Unpack `NOVA-Webcam-<version>-windows-x64.zip` and double-click **`NOVA-Webcam.exe`** (if SmartScreen
    warns about an unknown publisher, choose *More info > Run anyway*).
-4. **Keep OBS closed** and press **Start** in NOVA Webcam.
+4. **Keep OBS closed** and press **Start** in the webcam app.
 5. In **Zoom, Google Meet, Discord, Microsoft Teams, Windows Camera**, etc., select **`OBS Virtual Camera`**.
 
 > **Important**
-> **Do not open OBS and click "Start Virtual Camera" while NOVA Webcam is running.** NOVA Webcam drives
+> **Do not open OBS and click "Start Virtual Camera" while the webcam app is running.** The app drives
 > `OBS Virtual Camera` directly. Both cannot own the virtual camera at the same time.
 
 ### macOS
 
 The launcher messages below apply to builds from this repository. Upstream NOVA releases may use different wording or omit verification.
-
-*(I haven't been able to test the Mac build on a Mac yet.)*
 
 1. **No USB driver needed:** macOS accesses the camera's USB interface directly.
 2. **Virtual camera driver (once per Mac):** Install [OBS Studio](https://obsproject.com/download) (version 30 or newer).
@@ -98,7 +98,7 @@ The launcher messages below apply to builds from this repository. Upstream NOVA 
     ```bash
     sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="GX80 Webcam" exclusive_caps=1
     ```
-    (The *Set up* button inside NOVA Webcam also gives the copy-paste commands to load it automatically at boot.)
+    (The *Set up* button inside the webcam app also gives the copy-paste commands to load it automatically at boot.)
 
 3. Unpack `NOVA-Webcam-<version>-linux-x64.tar.gz`, run **`./NOVA-Webcam`**, press **Start**, and choose
    **`GX80 Webcam`** in Zoom, Meet, Discord, OBS, etc.
@@ -107,7 +107,7 @@ The launcher messages below apply to builds from this repository. Upstream NOVA 
 
 ## Using the HTTP stream (optional / Route B)
 
-Whenever NOVA Webcam is running, it also serves the live 1080p MJPEG stream locally at:
+Whenever the webcam app is running, it also serves the live 1080p MJPEG stream locally at:
 
 ```
 http://127.0.0.1:8080/
@@ -117,7 +117,7 @@ This is useful if you want to pull the camera into **OBS Studio** to add overlay
 Virtual Camera afterwards):
 
 - In OBS: *Sources > + > Media Source* → untick *Local File*, **Input:** `http://127.0.0.1:8080/`, **Input Format:**
-  `mpjpeg`. (Disable *OBS Virtual Camera* in NOVA Webcam / do not run both virtual cameras at the same time.)
+  `mpjpeg`. (Disable *OBS Virtual Camera* in the webcam app / do not run both virtual cameras at the same time.)
 - With `ffplay`, pass `-vf setpts=0` so FFmpeg does not pace the stream at its default 25 fps:
     ```bash
     ffplay -fflags nobuffer -flags low_delay -analyzeduration 0 -probesize 32 -vf setpts=0 -f mpjpeg http://127.0.0.1:8080/
@@ -128,7 +128,7 @@ Virtual Camera afterwards):
 
 ## Camera HUD *(experimental)*
 
-The **Camera HUD (experimental)** checkbox (also available inside NOVA under *Tools > Webcam: camera HUD*) overlays
+The **Camera HUD (experimental)** checkbox (also available in the camera menu under *Tools > Webcam: camera HUD*) overlays
 the camera's own on-screen display on top of the webcam picture.
 
 - Off by default.
@@ -138,13 +138,13 @@ the camera's own on-screen display on top of the webcam picture.
 ## Pauses, menus and battery
 
 - If you open the camera's menu, enter playback, or start recording to the SD card while streaming, NOVA pauses new
-  frames (NOVA Webcam repeats the last frame) and resumes automatically when you return to live view.
+  frames (the app repeats the last frame) and resumes automatically when you return to live view.
 - If the USB cable is unplugged or the computer closes unexpectedly, the camera's 10-second keep-alive watchdog stops
   the stream and reverts the virtual HDMI output automatically.
 - For long sessions, a dummy battery (DC coupler) is recommended.
 
 ## Licence
 
-**NOVA Webcam** is licensed under the **GNU General Public License v2.0** (`webcam/licenses/LICENSE.txt`) because the
+**SYSTEM 85 Webcam** is licensed under the **GNU General Public License v2.0** (`webcam/licenses/LICENSE.txt`) because the
 Windows and macOS packages bundle `pyvirtualcam` (GPL-2.0). NOVA itself and the NOVA Installer remain under the
 project's **MIT + Commons Clause** licence ([LICENSE](../LICENSE)).

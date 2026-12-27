@@ -6,6 +6,7 @@ import io
 import itertools
 import json
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -125,6 +126,10 @@ class TestManifest(Base):
                 self.assertEqual(f["sha256"], hashlib.sha256(data).hexdigest())
             self.assertEqual(zf.read("GX80LDR.BIN"), (self.b / "GX80LDR_nova.BIN").read_bytes())
             self.assertTrue(all(i.date_time == mr.ZIP_DATE_TIME for i in zf.infolist()))
+        self.assertEqual(m["name"], "NOVA")
+        self.assertEqual(nc.project_name(m), "SYSTEM 85")
+        del m["project"]
+        self.assertEqual(nc.project_name(m), "NOVA")
         self.assertEqual(m["version"], "1.2.3-dev")
         self.assertEqual(m["loader_api_level"], 3)
         self.assertIsInstance(m["loader_api_level"], int)
@@ -219,7 +224,7 @@ class TestCard(Base):
         self.assertFalse(list(self.card.glob("*.novatmp")))
         rc, out, _ = run(nc.main, ["status", str(self.card)])
         self.assertEqual(rc, 0, out)
-        self.assertIn("NOVA 1.2.3-dev", out)
+        self.assertIn("SYSTEM 85 1.2.3-dev", out)
 
     def test_backup_and_user_files_kept(self):
         (self.card / "GX80LDR.BIN").write_bytes(b"old payload")
@@ -362,6 +367,9 @@ class TestAppPackaging(unittest.TestCase):
                     root = Path(td)
                     archive = self.package(builder, target, root)
                     with zipfile.ZipFile(archive) as z:
+                        plist = plistlib.loads(z.read(f"{name}.app/Contents/Info.plist"))
+                        self.assertEqual(plist["CFBundleDisplayName"], name.replace("NOVA", "SYSTEM 85"))
+                        self.assertEqual(plist["CFBundleExecutable"], name.replace(" ", "-"))
                         info = z.getinfo("Fix-macOS.command")
                         self.assertEqual((info.external_attr >> 16) & 0o777, 0o755)
                         script = z.read(info)
@@ -369,6 +377,7 @@ class TestAppPackaging(unittest.TestCase):
                         guide = readme.split("Full guide: ")[1].splitlines()[0]
                         self.assertIn(guide, z.namelist())
                     self.assertIn("Fix-macOS.command", readme)
+                    self.assertIn(name.replace("NOVA", "SYSTEM 85"), readme)
                     self.assertIn(f"Signed and verified {name}.app.", readme)
                     self.assertIn("could not confirm removal of the download quarantine", readme)
                     self.assertIn("If signing or verification fails, stop and save the error message and exit code.", readme)

@@ -1,4 +1,4 @@
-/* NOVA menu engine, restyled after the M-Film film OS (ml-dev/filmos: fos_ui.c, fos_pages.c, fos_shelf.c).
+/* SYSTEM 85 menu engine, restyled after the M-Film film OS (ml-dev/filmos: fos_ui.c, fos_pages.c, fos_shelf.c).
  *
  * Screens: Home (the loaded film on a card, the sections as big rows), settings pages (any page of pages.c: list with
  * toggles / choices / sliders / sub-pages, selection highlight with an amber bar, preview card, help line), the film
@@ -195,7 +195,7 @@ void menu_init(const page *const *tabs, int n)
     if (tv >= 0) { add_sect("Video", "Recording limits, hidden bitrates, audio", IC_VIDEOCAM, SK_PAGES, tv, -1); used[tv] = 1; }
     if (te >= 0 || tf >= 0) { add_sect(te >= 0 && tf >= 0 ? "Exposure & Focus" : te >= 0 ? "Exposure" : "Focus", "Exposure in M, Auto ISO, AF point scope", IC_EXPOSURE, SK_PAGES, te >= 0 ? te : tf, te >= 0 ? tf : -1); if (te >= 0) used[te] = 1; if (tf >= 0) used[tf] = 1; }
     if (to >= 0) { add_sect("Overlays", "Frame guides and safe area", IC_CROP_FREE, SK_PAGES, to, -1); used[to] = 1; }
-    if (ti >= 0) { add_sect("Interface", "How NOVA looks, opens and behaves", IC_TUNE, SK_PAGES, ti, -1); used[ti] = 1; }
+    if (ti >= 0) { add_sect("Interface", "Menu appearance and controls", IC_TUNE, SK_PAGES, ti, -1); used[ti] = 1; }
     for (int i = 0; i < n && i < 16 && nsects < 10; i++) if (!used[i] && i != tt && i != ta) { add_sect(tabs[i]->title, 0, tabs[i]->icon, SK_PAGES, i, -1); used[i] = 1; }
     if (tt >= 0) add_sect("Tools", "Settings file, USB webcam, camera settings", IC_BUILD, SK_PAGES, tt, -1);
     if (ta >= 0) add_sect("About", "Version, firmware and this camera", PROC(ICON_INFO), SK_PAGES, ta, -1);
@@ -311,7 +311,7 @@ static int shelf_fill(int g, int want)
 }
 static int brand_rank(const char *b)
 {
-    static const char *const order[] = { "KODAK", "FUJIFILM", "CINESTILL", "ILFORD", "AGFA", "LOMOGRAPHY", "ROLLEI", "POLAROID", "NOVA LAB", "LUMIX" };
+    static const char *const order[] = { "KODAK", "FUJIFILM", "CINESTILL", "ILFORD", "AGFA", "LOMOGRAPHY", "ROLLEI", "POLAROID", "RECIPE", "CAMERA" };
     for (int i = 0; i < 10; i++) { const char *a = order[i], *q = b; while (*a && *a == *q) a++, q++; if (!*a && !*q) return i; } return 10;
 }
 static int film_cmp(int a, int b)                 /* shelf order: brand as M-Film's shelf (Kodak first), then stock, then source */
@@ -1169,7 +1169,7 @@ static void film_card(int focus_card, int focus_ft, int pid)
 }
 static void draw_home(void)
 {
-    can_backdrop(); status("NOVA");
+    can_backdrop(); status("Home");
     int pid = pressed_id(), kf = !touch_mode;
     film_card(kf && !home_ft && L.sel == 0, kf && home_ft, pid);
     for (int i = 1; i < nsects; i++) home_tile(i, kf && !home_ft && L.sel == i, pid == HT(T_TILE, i));
@@ -1232,7 +1232,7 @@ static void preview_lut(void)
     g_rframe(x0 - 1, wy - 1, ww + 2, 24, 2, 1, ui_gray(60));
     int k = L.n ? lr_kind[L.sel] : 0;
     const char *h = k == LR_FILTER ? "Tap a star or use PLAY on a LUT."
-                  : k == LR_OFF ? "Switch the 3D LUT stage off: the camera's own colour" : k == LR_STRENGTH ? "0% = the base only (camera style, or plain V-Log L), 100% = the full LUT" : k == LR_BASE ? "V-Log L: NOVA sets the V-Log L curve and feeds the LUT V-Log, as Lumix Real Time LUTs"
+                  : k == LR_OFF ? "Switch the 3D LUT stage off: the camera's own colour" : k == LR_STRENGTH ? "0% = the base only (camera style, or plain V-Log L), 100% = the full LUT" : k == LR_BASE ? "V-Log L: sets the V-Log L curve and feeds the LUT V-Log, for real-time preview"
                   : k == LR_MODE ? (lut_mode_item->help ? lut_mode_item->help : "") : "Tap to apply or turn off. Tap the star to save.";
     int lines = (PV_Y + PV_H - 40 - (wy + 44)) / 21; if (lines > 0) ui_wrap(&F_SM, h, PV_X + 14, wy + 50, PV_W - 28, 21, C_TEXT2, 1, lines > 5 ? 5 : lines);
     if (lp_want != lp_idx) g_textb_c(&F_XS, cx, PV_Y + PV_H - 14, "READING THE CARD…", C_TEXT3, 32);
@@ -1430,7 +1430,7 @@ static void draw_detail(void)
       ui_button(x + 186, 354, 170, 56, "Fine-tune", 0, kf && dt_focus, pid == HT(T_DTBTN, 1));
       ui_hit(x - 6, 340, 182, 84, HT(T_DTBTN, 0), 0); ui_hit(x + 186 - 6, 340, SCR_W - (x + 180), 84, HT(T_DTBTN, 1), 0); }
     b[0] = 0; if (f > 0 && lutf) { s_cat(b, "3D LUT \""); s_cat(b, feat_film_var_name(f, dt_var(f))); s_cat(b, "\""); if (feat_film_nvar(f)) { s_cat(b, "  ·  "); fmt_int(t, feat_film_nvar(f)); s_cat(b, t); s_cat(b, tr(" variants in Fine-tune")); } }
-    else if (f > 0) { s_cat(b, "NOVA look \""); s_cat(b, look_get(f)->name); s_cat(b, "\"  ·  ‹ › previous / next film"); } else s_cat(b, tr("No film: whatever Photo Style the camera is set to"));
+    else if (f > 0) { s_cat(b, "Look \""); s_cat(b, look_get(f)->name); s_cat(b, "\"  ·  ‹ › previous / next film"); } else s_cat(b, tr("No film: whatever Photo Style the camera is set to"));
     g_textb_fit(&F_SM, x, HINTS_Y - 12, b, C_TEXT3, 0, SCR_W - x - 20);
     if (!touch_mode) { hint h[] = { { "<>", "Film", K_RIGHT }, { "^v", "Button", K_DOWN }, { "SET", dt_focus ? "Fine-tune" : !f ? "Off" : loaded ? "Unload" : "Load", K_MENU }, { "Fn2", "Back", K_FN2 } }; ui_hints(h, 4); }
 }
@@ -1450,7 +1450,7 @@ static void draw_peek(void)
     if (s == SC_SHELF) { int f = sh_n ? sh_list[sh_target] : 0; s_cat(lab, film_brand(f)); s_cat(val, film_name(f)); }
     else if (s == SC_LUT) { int k = L.n && lr_kind[L.sel] == LR_LUT ? lr_val[L.sel] : cfg.lut - 1; s_cat(lab, "LIVE LUT"); s_cat(val, k >= 0 ? lut_name[k] : "Off"); }
     else if (s == SC_PAGE && L.n) { upper(lab, vr[L.sel].it->label, sizeof lab); value_text(vr[L.sel].it, val); }
-    else { s_cat(lab, "NOVA"); s_cat(val, cfg.look ? film_name(cfg.look) : "Camera style"); }
+    else { s_cat(lab, "Film"); s_cat(val, cfg.look ? film_name(cfg.look) : "Camera style"); }
     int steps = s == SC_SHELF || s == SC_LUT || s == SC_PAGE;
     ui_hit(0, 0, SCR_W, SCR_H, HT(T_PEEK, 2), HK_MODAL | HK_NOPRESS);
     g_rrect(x0, y, w, h, 22, ALPHA(ui_gray(48), 236)); g_rrect(x0 + 1, y + 1, w - 2, h - 2, 21, ui_gray(20));

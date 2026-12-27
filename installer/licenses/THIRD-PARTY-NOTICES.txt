@@ -1,4 +1,4 @@
-NOVA Installer: third-party components
+SYSTEM 85 Installer (based on NOVA Installer)
 ======================================
 
 The NOVA licence (LICENSE.txt) covers NOVA and the NOVA Installer's own code. This package also carries the

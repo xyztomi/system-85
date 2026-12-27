@@ -5389,7 +5389,7 @@ LIB = [{'name': 'Vivid Slide',
  {'name': 'V-709',
   'inspired_by': 'Panasonic V-Log -> V-709 official LUT (VariCam 709 look)',
   'group': 'Lumix-style',
-  'desc': 'Panasonic VLog_to_V709 LUT on a V-Log encode',
+  'desc': 'VLog_to_V709 LUT applied to V-Log',
   'source': 'Panasonic VLog_to_V709_forV35_ver101.vlt (free download) + V-Log/V-Gamut formulas',
   'tone': [(0.0, 0.06154),
            (0.00049, 0.06505),
@@ -5565,7 +5565,7 @@ SHELF_DESC = {   # look descriptions (<= 70) for the looks.c desc field; M-Film'
     'Print 3513': 'Fuji Eterna-CP 3513 print film: cooler cinema print',
     'Doc Chrome': 'Fuji Classic Chrome: muted documentary colour',
     'Instant': 'Polaroid 600 (PX-680): soft instant colour',
-    'L.Monochrome D': "Panasonic's L.Monochrome D curve: bright, dynamic mono",
+    'L.Monochrome D': "L.Monochrome D curve for bright, dynamic mono",
 }
 LUMIX_STYLES = ['Standard', 'Vivid', 'Natural', 'Scenery', 'Portrait', 'Monochrome', 'L.Monochrome', 'Cinelike D', 'Cinelike V',
                 'Like709 BT709', 'HLG BT2100', 'V-709']   # + V-Log L, V-Log L (709 colour) from mklooks.MINE

@@ -1,8 +1,13 @@
 # Troubleshooting
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · [Features](features.md) · [Webcam](webcam.md) · **Troubleshooting**
+[Home](../README.md) · [First-time installation](installation-first-time.md) · [Card setup and updates](using-nova.md) · [Features](features.md) · [Webcam](webcam.md) · **Troubleshooting**
 
-## NOVA does not appear when I switch on
+SYSTEM 85 is a development preview. Camera startup and firmware steps below apply to upstream NOVA.
+For SYSTEM 85 Installer or Webcam on a Mac, see [launcher help](#macos-says-the-app-cannot-be-opened).
+
+<a id="nova-does-not-appear-when-i-switch-on"></a>
+
+## The menu does not appear at startup
 
 - Is `GX80LDR.BIN` at the **top level** of the card, next to `DCIM` – not inside a folder like `NOVA-1.0.0\`?
 - Is the name exactly `GX80LDR.BIN`? Some computers hide extensions, so it may really be `GX80LDR.BIN.bin`.
@@ -13,7 +18,9 @@
 - NOVA must match your camera's **firmware version** (MENU > Setup > Version Disp.). A NOVA built for another version
   stays switched off on purpose.
 
-## NOVA was skipped after a failed start
+<a id="nova-was-skipped-after-a-failed-start"></a>
+
+## The menu was skipped after a failed start
 
 If a start with NOVA does not finish – the camera froze, or the battery was pulled – the **next** start skips NOVA,
 so the camera starts normally. This is a safety feature.
@@ -22,7 +29,9 @@ so the camera starts normally. This is a safety feature.
 - If it keeps happening, reinstall with `nova_card.py install`, then reset the settings (delete `NOVA.CFG`).
 - Please report it, with the NOVA version (`nova_card.py status`) and what you did just before.
 
-## NOVA is in English although I chose another language
+<a id="nova-is-in-english-although-i-chose-another-language"></a>
+
+## The menu is in English although I chose another language
 
 - `NOVALANG.BIN` must be on the card (top level).
 - *Interface > Language* = *Auto* follows the camera. If the camera's language is not translated yet, NOVA shows
@@ -30,7 +39,7 @@ so the camera starts normally. This is a safety feature.
 
 ## A video mode will not switch on
 
-NOVA explains the reason in a short message. The usual ones:
+The menu displays a short explanation. Common causes include the following.
 
 - **Open gate** needs *Rec Quality* = 4K 24p and *Aspect Ratio* = 4:3, and does not work with 4K Photo.
 - **4K 24p** needs *Rec Quality* = 4K 24p first; the full-width variants need *Aspect Ratio* 16:9.
@@ -59,7 +68,9 @@ Point it at the card's top folder (`E:\`, `/Volumes/LUMIX`, …). On a brand-new
 To switch NOVA off for now, take the card out or delete `GX80LDR.BIN`. To put Panasonic's firmware back for good, open
 the installer and choose **Remove NOVA**: see [Removing NOVA](installation-first-time.md#removing-nova).
 
-## The installer or NOVA Webcam cannot find my camera
+<a id="the-installer-or-nova-webcam-cannot-find-my-camera"></a>
+
+## The installer or webcam app cannot find my camera
 
 - On a stock (non-region-unlocked) camera, Panasonic hides the `04da:2370` USB interface on normal starts. You must
   either:
@@ -89,7 +100,7 @@ the installer and choose **Remove NOVA**: see [Removing NOVA](installation-first
 
 ## The installer says it needs Panasonic's firmware file
 
-It builds the update files from Panasonic's own firmware, which I cannot distribute directly. Download the file for
+It builds the update files from Panasonic's own firmware, which is not included. Download the file for
 your version from [Panasonic's support page](http://panasonic.jp/support/global/cs/dsc/) (`GX80_V12.bin` for 1.2,
 `GX80_V13.bin` for 1.3; the 1.3 download is a `.zip` that works as it is), save it in **Downloads** and press
 *Choose the file…* (or drop it on the window). The installer checks that it is exactly Panasonic's file; a different
@@ -110,7 +121,7 @@ already installed it only finishes the card.
 
 ## macOS says the app cannot be opened
 
-For a build from this repository, keep **`Fix-macOS.command`** beside the extracted app and double-click
+SYSTEM 85 Installer and SYSTEM 85 Webcam retain their original app filenames. Keep **`Fix-macOS.command`** beside the extracted app and double-click
 the command once. A quarantine warning means removal could not be confirmed. The launcher still tries
 to sign and verify the app locally. If either step fails, stop and save the error message and exit code.
 

@@ -1,4 +1,4 @@
-> **About this file.** This is the developers' build-by-build notebook, kept as it was written during development
+> **About this file.** This is the original NOVA developers’ build-by-build notebook, kept as it was written during development
 > (newest first). It records memory maps, hook sites, test results and decisions. Paths such as `out/b3/`, `tmp/…`,
 > `map/…` or `live/…` refer to the original working tree and are not part of this repository. For an overview start
 > with [DEVELOPERS.md](../DEVELOPERS.md).

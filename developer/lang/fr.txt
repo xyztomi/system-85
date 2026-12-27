@@ -1,4 +1,4 @@
-# NOVA translation: Français
+# SYSTEM 85 translation: Français
 # French: written by the NOVA developers (machine-assisted); camera terms follow the GX80's own French menu (Style photo, Qualité enr., Format, Films créatifs). Review by a native speaker welcome.
 # Format: the English line exactly as in lang/en.txt, then "= translation" ("=? " = uncertain). Untranslated lines fall
 # back to English. Build: python3 gen/mklang.py (writes out/NOVALANG.BIN).
@@ -6,8 +6,8 @@
 @name Français
 @status draft
 
-NOVA settings reset
-= Réglages NOVA réinitialisés
+Settings reset
+= Réglages réinitialisés
 
 Custom tone
 = Courbe personnalisée
@@ -189,8 +189,8 @@ Standard
 High
 = Fort
 
-Lumix
-= Lumix
+Fine
+= Fin
 
 Rough
 = Brut
@@ -231,14 +231,14 @@ Grain and texture
 Grain (photos)
 = Grain (photos)
 
-JPEG photos only (RAW untouched), through the camera's Rough Monochrome grain stage; type Lumix replaces its output by NOVA's Lumix grain. Try single shots first: long bursts may drop it; Exif may say Rough Monochrome
-= Photos JPEG seulement (RAW intacts), via l'étage de grain de Monochrome brut de l'appareil ; le type Lumix remplace sa sortie par le grain Lumix de NOVA. Essayez d'abord des vues uniques : les longues rafales peuvent le perdre ; l'Exif peut indiquer Monochrome brut
+JPEG photos only (RAW untouched), through the camera's Rough Monochrome grain stage; Fine replaces its output with finer grain. Try single shots first: long bursts may drop it; Exif may say Rough Monochrome
+= JPEG uniquement. Fin remplace le grain grossier. Peut manquer en rafale. Exif peut indiquer Monochrome brut
 
 Grain type
 = Type de grain
 
-Lumix: Panasonic's Grain Effect computed by NOVA (fine, mid-tone grain, luma only), adds ~0.7-1.1 s per JPEG (estimate). Bursts and shots under 1.5 s apart get Rough instead. Not yet tried on the camera
-= Lumix : l'effet de grain de Panasonic calculé par NOVA (grain fin dans les tons moyens, luminance seule), ajoute ~0,7-1,1 s par JPEG (estimation). Les rafales et les vues à moins de 1,5 s d'écart reçoivent le grain brut. Pas encore essayé sur l'appareil
+Fine: simulated grain (fine, mid-tone grain, luma only), adds ~0.7-1.1 s per JPEG (estimate). Bursts and shots under 1.5 s apart get Rough instead. Not yet tried on the camera
+= Grain fin sur les tons moyens, luminance seule. Environ 0,7–1,1 s par JPEG. Grain grossier en rafale. À tester sur appareil
 
 Texture (video / live)
 = Texture (vidéo / direct)
@@ -249,8 +249,8 @@ Options
 L.Monochrome D in Photo Style
 = L.Monochrome D dans Style photo
 
-The camera's L.Monochrome gets Panasonic's L.Monochrome D curve; its name stays L.Monochrome
-= Le L.Monochrome de l'appareil reçoit la courbe L.Monochrome D de Panasonic ; son nom reste L.Monochrome
+The camera's L.Monochrome gets the L.Monochrome D curve; its name stays L.Monochrome
+= Le L.Monochrome de l'appareil reçoit la courbe L.Monochrome D ; son nom reste L.Monochrome
 
 Look colour
 = Couleurs du look
@@ -391,11 +391,11 @@ S9 colours
 Full S9 (rows)
 = S9 complet (lignes)
 
-Lumix yellow
-= Jaune Lumix
+Yellow
+= Jaune
 
-Leica red
-= Rouge Leica
+Red
+= Rouge
 
 Teal
 = Bleu canard
@@ -418,8 +418,8 @@ Screen
 LED + Screen
 = LED + écran
 
-Lumix S9
-= Lumix S9
+Classic
+= Classique
 
 OFF
 = OFF
@@ -436,14 +436,14 @@ Amber
 Language
 = Langue
 
-Auto follows the camera's language. Translations come from NOVALANG.BIN on the card; without it NOVA stays in English
-= Auto suit la langue de l'appareil. Les traductions viennent de NOVALANG.BIN sur la carte ; sans ce fichier, NOVA reste en anglais
+Auto follows the camera's language. Translations come from NOVALANG.BIN on the card; without it menus stay in English
+= Auto suit la langue de l’appareil. Sans NOVALANG.BIN sur la carte, les menus restent en anglais
 
 Menu style
 = Style de menu
 
-Lumix S9: a short MENU press opens one S9-style menu for camera settings and NOVA; holding MENU still opens this NOVA menu
-= Lumix S9 : un appui bref sur MENU ouvre un menu unique de style S9 pour l'appareil et NOVA ; MENU maintenu ouvre toujours ce menu NOVA
+S9: press MENU for camera settings and Extras. Hold MENU for the classic menu
+= S9 : appuyez sur MENU pour les réglages et Extras. Maintenez pour le menu classique
 
 S9 menu guide line
 = Ligne d'aide du menu S9
@@ -460,8 +460,8 @@ Yellow as in the S9 manual art (default) or the amber of the real S9 screen
 Accent colour
 = Couleur d'accent
 
-Open NOVA with
-= Ouvrir NOVA avec
+Open menu with
+= Ouvrir le menu avec
 
 A short press keeps its normal camera function
 = Un appui bref garde la fonction normale de l'appareil
@@ -475,14 +475,14 @@ Shows the active look while shooting
 Start-up indicator
 = Indicateur de démarrage
 
-Shows that NOVA is starting and when it is ready, then disappears by itself: a chip on the screen and / or the camera's lamp
-= Indique que NOVA démarre et quand il est prêt, puis disparaît tout seul : une pastille à l'écran et/ou le voyant de l'appareil
+Shows startup progress and readiness, then disappears by itself: a chip on the screen and / or the camera's lamp
+= Indique brièvement le démarrage et la disponibilité à l’écran ou par le voyant
 
 Touch control
 = Commande tactile
 
-On by default: tap any row, drag to scroll, swipe from the left edge to go back. Off: NOVA's menus ignore taps (the panel still never reaches the camera while a menu is open)
-= Activée par défaut : touchez une ligne, faites glisser pour défiler, balayez depuis le bord gauche pour revenir. Désactivée : les menus de NOVA ignorent les touchers (menu ouvert, l'écran n'atteint jamais l'appareil)
+On by default: tap any row, drag to scroll, swipe from the left edge to go back. Off: menus ignore taps (the panel still never reaches the camera while a menu is open)
+= Touchez, faites glisser pour défiler ou balayez depuis la gauche pour revenir. Désactivé, le menu ignore les gestes
 
 Camera UI
 = Interface de l'appareil
@@ -490,14 +490,14 @@ Camera UI
 Camera menu theme
 = Thème des menus de l'appareil
 
-Restyles the camera's own menus like recent Lumix bodies; each level adds one part
-= Redessine les menus de l'appareil comme les Lumix récents ; chaque niveau ajoute une partie
+Restyles the camera's own menus with a modern theme; each level adds one part
+= Modifie le style des menus par niveaux
 
 Red frame while recording
 = Cadre rouge en enregistrement
 
-As on recent Lumix bodies
-= Comme sur les Lumix récents
+Highlights the display edge during recording
+= Souligne le bord pendant l’enregistrement
 
 Screenshot
 = Capture d'écran
@@ -505,23 +505,23 @@ Screenshot
 Save the screen overlay to the card as a BMP
 = Enregistre l'affichage superposé sur la carte en BMP
 
-NOVA settings
-= Réglages NOVA
+Settings
+= Réglages
 
 Saved automatically to NOVA.CFG on the card (shortly after a change, once the menu is closed) and read at start-up
 = Enregistrés automatiquement dans NOVA.CFG sur la carte (peu après une modification, menu fermé) et lus au démarrage
 
-Reset NOVA settings
-= Réinitialiser les réglages NOVA
+Reset settings
+= Réinitialiser les réglages
 
-Every NOVA setting back to its default and switched off; deletes NOVA.CFG
-= Chaque réglage NOVA revient à sa valeur par défaut et est désactivé ; efface NOVA.CFG
+Every menu setting back to its default and switched off; deletes NOVA.CFG
+= Réinitialise les réglages du menu et supprime NOVA.CFG
 
 USB webcam
 = Webcam USB
 
-Runs from the SD card, in RAM only. Battery out = gone.
-= Fonctionne depuis la carte SD, en RAM seulement. Batterie retirée = disparu.
+Based on NOVA by frxncyyy. Runs from the SD card in RAM.
+= Basé sur NOVA de frxncyyy. De la carte SD en RAM.
 
 Firmware
 = Firmware
@@ -652,8 +652,8 @@ Rec / playback switch
 Operation lock
 = Verrouillage des commandes
 
-Open NOVA
-= Ouvrir NOVA
+Open menu
+= Ouvrir le menu
 
 firmware bytes differ (v1.2 only)
 = octets du firmware différents (v1.2 seulement)
@@ -718,23 +718,23 @@ On
 Set
 = Défini
 
-NOVA Fn: 
-= NOVA Fn : 
+Fn shortcuts:
+= Raccourcis Fn:
 
-NOVA Fn: Fn hook site differs
-= NOVA Fn : point d'accroche Fn différent
+Fn shortcuts: Fn hook site differs
+= Raccourcis Fn : point d'accroche Fn différent
 
-NOVA Fn: that button is already used by NOVA
-= NOVA Fn : cette touche est déjà utilisée par NOVA
+Fn shortcuts: that button is already assigned
+= Touche déjà affectée
 
-NOVA Fn: that button holds no camera function
-= NOVA Fn : cette touche n'a pas de fonction appareil
+Fn shortcuts: that button holds no camera function
+= Raccourcis Fn : cette touche n'a pas de fonction appareil
 
-NOVA Fn active (until power-off; camera Fn settings unchanged)
-= NOVA Fn actif (jusqu'à l'extinction ; réglages Fn de l'appareil inchangés)
+Fn active until power-off. Camera assignments unchanged
+= Raccourcis Fn actif (jusqu'à l'extinction ; réglages Fn de l'appareil inchangés)
 
-NOVA Fn: no button assigned
-= NOVA Fn : aucune touche affectée
+Fn shortcuts: no button assigned
+= Raccourcis Fn : aucune touche affectée
 
 Not applied
 = Non appliqué
@@ -754,11 +754,11 @@ Button map
 no button
 = aucune touche
 
-NOVA Fn B
-= NOVA Fn B
+Fn B
+= Fn B
 
-NOVA Fn A
-= NOVA Fn A
+Fn A
+= Fn A
 
 Camera Fn settings stay as
 = Les réglages Fn de l'appareil
@@ -793,8 +793,8 @@ Offset for spot metering
 Exposure offset adjust
 = Réglage de correction d'exposition
 
-Per metering mode, like newer Lumix cameras
-= Par mode de mesure, comme sur les Lumix récents
+Adjust each metering mode separately
+= Réglez chaque mode de mesure séparément
 
 Monitor in red
 = Écran en rouge
@@ -823,8 +823,8 @@ Brightness to red
 On: the whole picture as red brightness (blue and green stay visible). Off: red channel only
 = Oui : toute l'image en luminosité rouge (bleu et vert restent visibles). Non : canal rouge seulement
 
-Also as an Fn function (NOVA Fn)
-= Aussi comme fonction Fn (NOVA Fn)
+Also as an Fn function (Fn shortcuts)
+= Aussi comme fonction Fn (Raccourcis Fn)
 
 Camera (MF assist)
 = Appareil (Assistance MF)
@@ -868,26 +868,26 @@ Untested: opens the scope in AFS without half-press. Leave off for the first tes
 Works in MF, or AFS with AF+MF on while AF is locked
 = Fonctionne en MF, ou en AFS avec AF+MF quand l'AF est verrouillé
 
-NOVA Fn A: button
-= NOVA Fn A : touche
+Fn A: button
+= Fn A : touche
 
-Camera Fn button that runs function A (not the one that opens NOVA)
-= Touche Fn de l'appareil qui lance la fonction A (pas celle qui ouvre NOVA)
+Camera Fn button that runs function A (not the one that opens the menu)
+= Touche Fn pour la fonction A, distincte de celle du menu
 
-NOVA Fn A: function
-= NOVA Fn A : fonction
+Fn A: function
+= Fn A : fonction
 
-What that button does. Open NOVA = the NOVA menu (S9 style: its NOVA tab)
-= Ce que fait cette touche. Ouvrir NOVA = le menu NOVA (style S9 : son onglet NOVA)
+What that button does. Open menu shows the classic menu or the S9 Extras tab
+= Ouvrir le menu affiche le menu classique ou l’onglet Extras en mode S9
 
-NOVA Fn B: button
-= NOVA Fn B : touche
+Fn B: button
+= Fn B : touche
 
 A second button with its own function
 = Une seconde touche avec sa propre fonction
 
-NOVA Fn B: function
-= NOVA Fn B : fonction
+Fn B: function
+= Fn B : fonction
 
 State
 = État
@@ -922,11 +922,11 @@ WB / style while recording
 Allow the one-press WB and Photo Style functions during video recording
 = Autorise les fonctions ÉB et Style photo à un appui pendant l'enregistrement vidéo
 
-NOVA Fn
-= NOVA Fn
+Fn shortcuts
+= Raccourcis Fn
 
-Which camera Fn button runs which NOVA function
-= Quelle touche Fn de l'appareil lance quelle fonction NOVA
+Which camera Fn button runs which shortcut
+= Affectez les raccourcis aux touches Fn
 
 Saved 
 = Enregistré 
@@ -1018,14 +1018,14 @@ ISO Auto upper limit for video (Creative Video) (also moves the i.ISO ceiling). 
 Per metering mode, 1/6 EV steps up to +-1 EV, on top of exposure compensation
 = Par mode de mesure, pas de 1/6 EV jusqu'à ±1 EV, en plus de la compensation d'exposition
 
-Enlarges the AF area on an Fn press (MF, or AFS + AF+MF with AF locked). Assign it in Interface > NOVA Fn
-= Agrandit la zone AF sur appui d'une Fn (MF, ou AFS + AF+MF avec AF verrouillé). À affecter dans Interface > NOVA Fn
+Enlarges the AF area on an Fn press (MF, or AFS + AF+MF with AF locked). Assign it in Interface > Fn shortcuts
+= Agrandit la zone AF sur appui d'une Fn (MF, ou AFS + AF+MF avec AF verrouillé). À affecter dans Interface > Raccourcis Fn
 
 Monitor and viewfinder in red to keep your eyes dark-adapted; separate for monitor and LVF
 = Écran et viseur en rouge pour garder les yeux adaptés à l'obscurité ; séparément pour écran et LVF
 
-Put a NOVA function (one-press WB / style, AF scope, night mode, open NOVA ...) on a camera Fn button
-= Placer une fonction NOVA (ÉB / style à un appui, loupe AF, mode nuit, ouvrir NOVA ...) sur une touche Fn de l'appareil
+Put a shortcut (one-press WB / style, AF scope, night mode, open menu ...) on a camera Fn button
+= Affectez une fonction à une touche Fn
 
 Save / restore camera settings
 = Enregistrer / vérifier les réglages de l'appareil
@@ -1054,8 +1054,8 @@ Exposure in M, Auto ISO, AF point scope
 Frame guides and safe area
 = Cadres guides et zone de sécurité
 
-How NOVA looks, opens and behaves
-= L'apparence de NOVA, son ouverture et son comportement
+Menu appearance and controls
+= Aspect et commandes du menu
 
 Settings file, USB webcam, camera settings
 = Fichier de réglages, webcam USB, réglages de l'appareil
@@ -1201,8 +1201,8 @@ CAMERA COLOUR
 Switch the 3D LUT stage off: the camera's own colour
 = Désactiver l'étage LUT 3D : les couleurs propres de l'appareil
 
-V-Log L: NOVA sets the V-Log L curve and feeds the LUT V-Log, as Lumix Real Time LUTs
-= V-Log L : NOVA règle la courbe V-Log L et fournit du V-Log à la LUT, comme les LUT temps réel Lumix
+V-Log L: sets the V-Log L curve and feeds the LUT V-Log, for real-time preview
+= Applique V-Log L pour l’aperçu de la LUT
 
 Tap to load it into the camera's 9x9x9 colour table, tap again to switch it off
 = Touchez pour la charger dans la table couleur 9x9x9 de l'appareil, touchez encore pour la désactiver
@@ -1291,8 +1291,8 @@ Use camera
  variants in Fine-tune
 =  variantes dans Réglage fin
 
-NOVA look "
-= Look NOVA "
+Look "
+= Look "
 
 "  ·  ‹ › previous / next film
 = "  ·  ‹ › film précédent / suivant
@@ -1525,8 +1525,8 @@ Camera style restored
 Grain: firmware bytes differ, left off
 = Grain : octets du firmware différents, laissé désactivé
 
-Lumix grain: firmware bytes differ, Rough grain used
-= Grain Lumix : octets du firmware différents, grain brut utilisé
+Fine grain: firmware bytes differ, Rough grain used
+= Grain Fin : octets du firmware différents, grain brut utilisé
 
 Limit check not as expected: left alone
 = Contrôle de limite inattendu : laissé tel quel
@@ -1696,8 +1696,8 @@ Photo Style menu back to stock
 Touch hook site not as expected
 = Point d'accroche tactile inattendu
 
-NOVA ready
-= NOVA prêt
+Ready
+= Prêt
 
 Tone
 = Tons
@@ -1729,8 +1729,8 @@ Saved
 Up to date
 = À jour
 
-NOVA settings reset; NOVA.CFG removed
-= Réglages NOVA réinitialisés ; NOVA.CFG effacé
+Settings reset; NOVA.CFG removed
+= Réglages réinitialisés · NOVA.CFG
 
 : not restored (camera not set for it)
 =  : non restauré (appareil pas réglé pour cela)
@@ -1756,8 +1756,8 @@ Open gate off: Rec Quality was changed
 Open gate off: 4K Photo selected (shares the sensor window)
 = Open gate désactivé : PHOTO 4K choisi (même fenêtre capteur)
 
-NOVA skipped the last start: the one before did not finish
-= NOVA a sauté le dernier démarrage : le précédent ne s'était pas terminé
+Last startup skipped after an incomplete start
+= Démarrage ignoré après un démarrage incomplet
 
 Exposure aids
 = Aides à l'exposition
@@ -1786,8 +1786,8 @@ Fuji X-Trans
 Black & white
 = Noir et blanc
 
-NOVA recipes
-= Recettes NOVA
+Recipes
+= Recettes
 
 My LUTs
 = Mes LUT
@@ -1844,3 +1844,9 @@ WB tint
 
 Green (+) or magenta (-) white balance shift before the film LUT
 = Décalage vert (+) ou magenta (-) avant la LUT film
+
+Classic
+= Classique
+
+Home
+= Accueil

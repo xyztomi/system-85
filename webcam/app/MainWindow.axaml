@@ -3,7 +3,7 @@
         xmlns:vm="using:NovaWebcam.ViewModels"
         x:Class="NovaWebcam.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="NOVA Webcam"
+        Title="SYSTEM 85 Webcam"
         Width="880" Height="760" MinWidth="620" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Icon="/assets/icon.png"
@@ -14,7 +14,7 @@
       <StackPanel Orientation="Horizontal" Spacing="10">
         <Path Fill="{StaticResource StarBrush}" Width="26" Height="26" Stretch="Uniform"
               Data="M 0,-12 C 1.2,-4 4,-1.2 12,0 C 4,1.2 1.2,4 0,12 C -1.2,4 -4,1.2 -12,0 C -4,-1.2 -1.2,-4 0,-12 Z" />
-        <TextBlock Text="NOVA" FontSize="20" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
+        <TextBlock Text="SYSTEM 85" FontSize="20" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
         <TextBlock Text="Webcam" Classes="muted" FontSize="15" VerticalAlignment="Center" />
       </StackPanel>
       <Button Grid.Column="1" Classes="link" Content="Set up" Command="{Binding HelpCommand}" />
@@ -28,7 +28,7 @@
         <StackPanel IsVisible="{Binding !HasPreview}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="30">
           <TextBlock Text="Your camera's picture appears here" Foreground="#C9CFDD" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
           <TextBlock Foreground="#8E97AB" FontSize="13.5" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="460"
-                     Text="Camera on with NOVA running, in a recording mode, USB cable connected. Then press Start." />
+                     Text="Camera on with the webcam module running, in a recording mode, USB cable connected. Then press Start." />
         </StackPanel>
         <Border IsVisible="{Binding IsBusy}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Padding="10,5"
                 CornerRadius="8" Background="#99000000">

@@ -1,7 +1,7 @@
-/* PC simulator for the NOVA menu: same sources as the camera build, platform layer stubbed. Writes PPM screenshots.
+/* PC simulator for the SYSTEM 85 menu: same sources as the camera build, platform layer stubbed. Writes PPM screenshots.
  * usage: sim <outdir> <script>   script = keys separated by spaces: U D L R S(et) B(ack) H(alf) X(dial) P(DISP) w(ait frames) !name (save screenshot
  * after 12 frames) @name (save now) b<n> (n frames) Q (until nothing moves) K<hex> (any key mask) t<x>,<y> (tap) d<x0>,<y0>,<x1>,<y1>[,<ms>] (drag)
- * ? prints the selected row label. ?visible prints the centred shelf film. Zl<n> selects the language. require-lang=<n> exits with failure if that language
+ * ? prints the classic row label, ?s9 the S9 row. ?visible prints the centred shelf film. Zl<n> selects the language. require-lang=<n> exits with failure if that language
  * did not load. require-film exits with failure unless the current film detail shows its LUT preview.
  * %<n> (time n full frames, prints ms per frame)
  * touch pass: #1 / #0 draw the registered touch targets on saved screenshots (green >= 106 x 84, amber >= 60, red below) and
@@ -217,7 +217,7 @@ static void native_stub(void)
     g_rframe(40, 40, 640, 400, 10, 2, RGB(120,130,150));
     snprintf(b, sizeof b, "Firmware screen: %s", t); g_textb_c(&F_LG, 360, 200, b, RGB(230,230,230), 0);
     snprintf(b, sizeof b, "fn %#x  (nm_open_native, item %d)", nm_items[it].native_fn, it); g_textb_c(&F_MD, 360, 250, b, RGB(160,170,190), 0);
-    g_textb_c(&F_MD, 360, 300, "the camera owns keys and display; its exit returns to NOVA", RGB(160,170,190), 0);
+    g_textb_c(&F_MD, 360, 300, "the camera owns keys and display; its exit returns to the menu", RGB(160,170,190), 0);
 }
 static void frame(void)
 {
@@ -244,6 +244,12 @@ int main(int argc, char **argv)
         }
         if (!strncmp(t, "require-lang=", 13)) {
             if (i18n_lang() != atoi(t + 13)) { fputs("Requested language unavailable\n", stderr); return 1; }
+            continue;
+        }
+        if (!strcmp(t, "?s9")) {
+            char label[64];
+            s9_test_label(label);
+            printf("row: %s\n", label);
             continue;
         }
         if (t[0] == '?') {

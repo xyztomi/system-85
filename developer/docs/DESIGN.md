@@ -1,4 +1,6 @@
-# NOVA menu restyle: M-Film port (19 Nov 2026)
+# SYSTEM 85 menu design
+
+The simulator uses unbranded page titles and a progress indicator. About shows SYSTEM 85, the version and the NOVA credit. The following notes document the original M-Film port from 19 November 2026.
 
 Screenshots: `tmp/dayUI/shots/` (47 PNGs, including side-by-side comparisons `compare_*_mfilm_vs_nova.png`).
 Tested in the simulator only. Nothing has run on the camera yet.
@@ -8,13 +10,13 @@ Tested in the simulator only. Nothing has run on the camera yet.
 |---|---|---|
 | Colour tokens (fos_ui.h) and palette ramps (fos_gfx.c) | `ui.c` tokens, `can.c` ramp tables | Same values. 32-bit colour, so no Bayer dither |
 | Barlow / Barlow Condensed scale xs13 sm16 md20 mdb20 lg27 xl50 num84, label art lbig54 lname25 lsm13 | `gen/mkassets.py` → `assets.c` | Same faces and sizes. Same 4-bit RLE format. Kerning and advances in 1/16 px. The old names F_SMALL/F_BODY/F_BOLD/F_TITLE now point to Barlow sm/md/mdb/lg |
-| Status bar: aperture wordmark, title, battery, clock, roll pill | `ui_status_bar` | Same layout; "NOVA" replaces "M·FILM". The pill shows the loaded film and "+ LUT". Added a back button (left) and a close button (right) |
+| Status bar: page title, battery, clock, roll pill | `ui_status_bar` | SYSTEM 85 removes the wordmark and keeps the page title. The pill shows the loaded film and "+ LUT". Added a back button (left) and a close button (right) |
 | Keycap hint row (fos_ui.c) | `ui_hints` | Same. Each hint can also be tapped |
 | Settings page: title + subtitle, rows, gliding highlight with amber bar, toggle, ◂choice▸, ▸, slider, preview card, caption, help line | `menu.c` SC_PAGE | Same geometry, except rows are 56 px (M-Film: 46) for touch, so 5 rows show instead of 6. Section headers as letter-spaced caps |
 | Preview card | per item: icon, value, the choices around the current one / the range / the sub-page contents / the help text, plus a caption. A page's own `side` panel draws inside the card | M-Film draws a custom preview for each setting; NOVA builds one from the item data |
 | Home: left card with the turning canister, frame strip, list of big rows | SC_HOME | Same layout. The strip shows the film's strength (20 segments). 8 rows, so the list scrolls (5 visible) |
 | Film shelf: stage spotlight, floor pool, canisters (lit cylinder, steel caps, felt lip, perforated leader, floor reflection, contact shadow), spring carousel, shelf tabs, drop-in when the shelf changes, dots + marker, brand/name/description crossfade, chips, loading animation (leader pulled, others step aside, "Loaded") | `can.c` + SC_SHELF | Geometry, lighting profiles, label painting and the eight hand-painted labels are verbatim. Approximations: texture is 4-bit with a 16-ink palette per canister (anti-aliased text uses 3 blend steps; M-Film uses 16-bit). The reflection is recomputed from the canister model, not read back from the screen. Loading takes 1.15 s (M-Film 1.9 s) and returns to the shelf instead of leaving. The EXP chip became TYPE (Recipe / Model / Scan / Camera / Formula / LUT) |
-| Film catalogue labels (tools/catalog.py) | `gen/mkfilms.py` → `filmdb.c` | 116 looks mapped. M-Film's labels and descriptions are used for every film M-Film knows (≈80). New labels in the same style for Lumix styles, Vision3, Eterna, CineStill 50D, Classic Chrome/Neg, Aerochrome, recipes. "Off" is a plain steel CAMERA/OFF canister on the LUMIX shelf |
+| Film catalogue labels (tools/catalog.py) | `gen/mkfilms.py` → `filmdb.c` | 116 looks mapped. M-Film's labels and descriptions are used for every film M-Film knows (≈80). New labels in the same style for Lumix styles, Vision3, Eterna, CineStill 50D, Classic Chrome/Neg, Aerochrome, recipes. "Off" is a plain steel CAMERA/OFF canister on the CAMERA shelf |
 | Ratings grain/punch/colour/warmth | from data | M-Film's own numbers for its 8 built-in films. Otherwise: grain from ISO (M-Film rule), punch from the tone curve, colour from saturation, warmth from the sector gains |
 | Toast, bottom sheet, iris shutter on open, springs, ease | `ui.c` | Same timings, in fixed point. Screen change: a 220 ms fade-in of the new screen (M-Film: instant, or a 320 ms fade through black). A band renderer cannot keep a snapshot of the old screen |
 | Film detail (not a separate screen in M-Film) | SC_DETAIL | Built from M-Film parts (roll screen layout, ui_dots, cards): canister, tone curve against the camera's, ratings, Load / Fine-tune buttons |

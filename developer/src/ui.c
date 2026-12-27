@@ -55,13 +55,6 @@ int ease_in_out(int t)
     int u = 8192 - 2 * t; return 4096 - (((((u * u) >> 12) * u) >> 12) >> 1);
 }
 /* ---- status bar ---- */
-void ui_wordmark(int x, int cy)
-{
-    for (int i = 0; i < 6; i++) {
-        int a = i * 65536 / 6 + 3000, b = a + 65536 / 6;
-        g_line8(x * 256 + g_cos(a) * 7 / 16, cy * 256 + g_sin(a) * 7 / 16, x * 256 + g_cos(b) * 7 / 16, cy * 256 + g_sin(b) * 7 / 16, 400, C_ACCENT);
-    }
-}
 static int battery(int rx, int y)
 {
     int bars = p_battery_bars(); if (bars < 0) return 0;
@@ -74,9 +67,7 @@ void ui_status_bar(const char *title, int back, int close, const char *pill, int
 {
     int y = 24, x0 = 26;
     if (back) { g_rrect(8, 5, 40, 26, 13, C_PANEL); ui_chev(26, 18, 2, C_TEXT2); x0 = 70; }
-    ui_wordmark(x0, 18);
-    int x = g_textb(&F_XS, x0 + 16, y, "NOVA", C_TEXT2, 40) + x0 + 16;
-    if (title && *title) { g_fill(x + 12, 12, 1, 14, C_LINE); g_textb(&F_XS, x + 25, y, title, C_TEXT3, 40); }
+    if (title && *title) g_textb(&F_XS, x0, y, title, C_TEXT2, 40);
     char clock[24]; clock[0] = 0; p_state_text(5, clock);
     int rx = SCR_W - 24;
     if (close) { g_rrect(rx - 34, 5, 34, 26, 13, C_PANEL);
@@ -290,9 +281,10 @@ void ui_topbar(const char *title, int back, int slim, const char *pill, int pres
         glyph_chev(34, by + bh / 2, 8, 1, C_TEXT); g_textb_fit(&F_MDB, 48, by + bh / 2 + 7, "Back", C_TEXT, 0, w - 44);
         ui_hit(0, 0, w + 16, TOP_HIT, UI_BACK, 0); x0 = w + 28;
     }
-    if (slim) { ui_wordmark(x0 + 4, by + bh / 2); int x = g_textb(&F_XS, x0 + 20, by + bh / 2 + 6, "NOVA", C_TEXT2, 40) + x0 + 20;
-        if (title && *title) { g_fill(x + 12, by + bh / 2 - 7, 1, 14, C_LINE); g_textb(&F_XS, x + 25, by + bh / 2 + 6, title, C_TEXT3, 40); } }
-    else if (title && *title) { if (!back) { ui_wordmark(x0 + 2, by + bh / 2); x0 += 22; } g_textb_fit(&F_LG, x0, by + bh / 2 + 10, title, C_TEXT, 0, 424 - x0); }
+    if (title && *title) {
+        if (slim) g_textb_fit(&F_XS, x0, by + bh / 2 + 6, title, C_TEXT2, 40, 424 - x0);
+        else g_textb_fit(&F_LG, x0, by + bh / 2 + 10, title, C_TEXT, 0, 424 - x0);
+    }
     int rx = SCR_W - 12, cw = 56;
     g_rrect(rx - cw, by, cw, bh, bh / 2, pressed_id == UI_CLOSE ? C_PANEL_HI : C_PANEL); glyph_x(rx - cw / 2, by + bh / 2, 8, C_TEXT);
     ui_hit(SCR_W - 106, 0, 106, TOP_HIT, UI_CLOSE, 0); rx -= cw + 50;

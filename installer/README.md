@@ -1,6 +1,6 @@
-# NOVA Installer: engine
+# SYSTEM 85 Installer: engine
 
-The Python engine behind the NOVA Installer app (`../app`). Standard library only; each release package bundles its own
+The Python engine behind the SYSTEM 85 Installer app (`../app`). Standard library only; each release package bundles its own
 Python 3.12 and libusb.
 
 - `gx80inst/` the engine · `data/targets.json` supported firmware versions · `project/` the files it runs (USB tools,

@@ -1,4 +1,4 @@
-# NOVA translation: Suomi
+# SYSTEM 85 translation: Suomi
 # Finnish: PARTIAL (labels, choices, titles, short messages; help lines stay English) and NEEDS REVIEW by a native speaker.
 # Format: the English line exactly as in lang/en.txt, then "= translation" ("=? " = uncertain). Untranslated lines fall
 # back to English. Build: python3 gen/mklang.py (writes out/NOVALANG.BIN).
@@ -6,8 +6,8 @@
 @name Suomi
 @status partial
 
-NOVA settings reset
-= NOVAn asetukset palautettu
+Settings reset
+= Asetukset palautettu
 
 Custom tone
 = Oma sävykäyrä
@@ -129,8 +129,8 @@ Standard
 High
 = Voimakas
 
-Lumix
-= Lumix
+Fine
+= Hieno
 
 Rough
 = Karkea
@@ -258,11 +258,11 @@ S9 colours
 Full S9 (rows)
 = Täysi S9 (rivit)
 
-Lumix yellow
-= Lumix-keltainen
+Yellow
+= Keltainen
 
-Leica red
-= Leica-punainen
+Red
+= Punainen
 
 Teal
 = Sinivihreä
@@ -306,8 +306,8 @@ S9 selection colour
 Accent colour
 = Korostusväri
 
-Open NOVA with
-= Avaa NOVA
+Open menu with
+= Avaa valikko painamalla
 
 Status chip in live view
 = Tilamerkki live-näkymässä
@@ -330,11 +330,11 @@ Red frame while recording
 Screenshot
 = Kuvakaappaus
 
-NOVA settings
-= NOVAn asetukset
+Settings
+= Asetukset
 
-Reset NOVA settings
-= Palauta NOVAn asetukset
+Reset settings
+= Palauta asetukset
 
 USB webcam
 = USB-verkkokamera
@@ -450,8 +450,8 @@ Rec / playback switch
 Operation lock
 = Käyttölukitus
 
-Open NOVA
-= Avaa NOVA
+Open menu
+= Avaa valikko
 
 Night mode off
 = Yötila pois
@@ -474,11 +474,11 @@ Button map
 no button
 = ei painiketta
 
-NOVA Fn B
-= NOVA Fn B
+Fn B
+= Fn B
 
-NOVA Fn A
-= NOVA Fn A
+Fn A
+= Fn A
 
 Multi metering
 = Monialuemittaus
@@ -534,17 +534,17 @@ Display
 Also in AFS without AF lock
 = Myös AFS ilman AF-lukitusta
 
-NOVA Fn A: button
-= NOVA Fn A: painike
+Fn A: button
+= Fn A: painike
 
-NOVA Fn A: function
-= NOVA Fn A: toiminto
+Fn A: function
+= Fn A: toiminto
 
-NOVA Fn B: button
-= NOVA Fn B: painike
+Fn B: button
+= Fn B: painike
 
-NOVA Fn B: function
-= NOVA Fn B: toiminto
+Fn B: function
+= Fn B: toiminto
 
 State
 = Tila
@@ -564,8 +564,8 @@ Lock DISP.
 WB / style while recording
 = VT / tyyli tallennettaessa
 
-NOVA Fn
-= NOVA Fn
+Fn shortcuts
+= Fn-pikavalinnat
 
 File OK
 = Tiedosto OK
@@ -897,8 +897,8 @@ Synchro Scan off
 Camera theme off
 = Kameran teema pois
 
-NOVA ready
-= NOVA valmis
+Ready
+= Valmis
 
 Tone
 = Sävy
@@ -942,8 +942,8 @@ Fuji X-Trans
 Black & white
 = Mustavalkoinen
 
-NOVA recipes
-= NOVA-reseptit
+Recipes
+= Reseptit
 
 My LUTs
 = Omat LUTit
@@ -955,3 +955,9 @@ Auto (camera)
 
 Webcam: camera HUD (experimental)
 = Webcam: kameran HUD (kokeellinen)
+
+Classic
+= Perinteinen
+
+Home
+= Alku

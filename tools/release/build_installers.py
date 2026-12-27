@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the NOVA Installer app for Linux, Windows and macOS. Run it on Linux:
+"""Builds the SYSTEM 85 Installer app for Linux, Windows and macOS. Run it on Linux:
 
     python3 dist/build_installers.py                  # all targets
     python3 dist/build_installers.py --only linux-x64
@@ -298,13 +298,13 @@ def dotnet_publish(rid: str, out: Path) -> None:
 
 # ------------------------------------------------------------------------------------------------ packaging
 
-README_COMMON = """NOVA Installer {ver}
+README_COMMON = """SYSTEM 85 Installer {ver}
 
 Unofficial community project. No warranty. Not made, endorsed or supported by Panasonic.
-Licence: see LICENSE.txt (NOVA and this installer: MIT with the Commons Clause, free to use and share, not for
+Licence: see LICENSE.txt (SYSTEM 85 and this installer, based on NOVA: MIT with the Commons Clause, free to use and share, not for
 sale). Third-party components: see THIRD-PARTY-NOTICES.txt.
 
-Prepares a Lumix DMC-GX80 / GX85 / GX7 Mark II for NOVA. You need: the camera with a fully charged battery, its USB
+Prepares a Lumix DMC-GX80 / GX85 / GX7 Mark II for SYSTEM 85. You need: the camera with a fully charged battery, its USB
 cable, its SD card (formatted in the camera, one photo taken) and a card reader. The installer asks for Panasonic's
 official firmware file when it needs it. Full guide: {docs}/INSTALL-FIRST-TIME.md
 """
@@ -368,8 +368,8 @@ def write_macos_launcher(app: Path) -> None:
 INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>NOVA Installer</string>
-  <key>CFBundleDisplayName</key><string>NOVA Installer</string>
+  <key>CFBundleName</key><string>SYSTEM 85 Installer</string>
+  <key>CFBundleDisplayName</key><string>SYSTEM 85 Installer</string>
   <key>CFBundleIdentifier</key><string>org.nova-project.installer</string>
   <key>CFBundleExecutable</key><string>NOVA-Installer</string>
   <key>CFBundleIconFile</key><string>icon</string>

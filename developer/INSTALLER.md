@@ -1,6 +1,6 @@
-# The NOVA Installer, for developers
+# SYSTEM 85 Installer for developers
 
-How the installer is built, what it does to a camera, the rules that keep that safe, and how to rebuild and test it.
+SYSTEM 85 Installer uses the original NOVA bundle filenames, data directories and protocol identifiers. Keep these stable so existing installations can resume and find their backups.
 The user guide is [docs/installation-first-time.md](../docs/installation-first-time.md); the rest of the developer
 documentation is [DEVELOPERS.md](DEVELOPERS.md).
 
@@ -21,7 +21,7 @@ documentation is [DEVELOPERS.md](DEVELOPERS.md).
 9. [The update files: built on the user's computer](#9-the-update-files-built-on-the-users-computer)
 10. [The calibration copy](#10-the-calibration-copy)
 11. [The SD card](#11-the-sd-card)
-12. [Remove NOVA, repair and resume](#12-remove-nova-repair-and-resume)
+12. [Remove SYSTEM 85, repair and resume](#12-remove-system-85-repair-and-resume)
 13. [Building the installers](#13-building-the-installers)
 14. [Tests](#14-tests)
 15. [Releasing the installers](#15-releasing-the-installers)
@@ -34,7 +34,7 @@ documentation is [DEVELOPERS.md](DEVELOPERS.md).
 
 ```
  ┌─────────────────────────┐   JSON lines on stdin/stdout    ┌──────────────────────────────────────────┐
- │ NOVA Installer (app)    │ ◄─────────────────────────────► │ engine: python -m gx80inst engine         │
+ │ SYSTEM 85 Installer     │ ◄─────────────────────────────► │ engine: python -m gx80inst engine         │
  │ C# / Avalonia, native   │   screens, questions, progress  │ Python 3.12, standard library only        │
  │ one window per OS       │                                 │ (python-build-standalone, bundled)        │
  └─────────────────────────┘                                 │   flow.py     the guided installation     │
@@ -91,7 +91,7 @@ installer/
 app/                     the native app: App.axaml, MainWindow.axaml, ViewModels/, Engine/EngineClient.cs, assets/
 tools/release/
   build_installers.py    builds the four packages (section 13)
-  nova_card.py           the card tool the engine imports to put NOVA on the card
+  nova_card.py           the card tool the engine imports to put the menu files on the card
 ```
 
 `installer/project/` holds what the engine runs at run time, laid out as the engine expects it (`engine/project/` in
@@ -110,7 +110,7 @@ Everything before the first confirmation only **reads**.
 | 2 | Back up | copies the 49 152-byte settings/calibration area to the user's computer ([10](#10-the-calibration-copy)) | none |
 | 3 | Update 1 | builds the update files from Panasonic's file ([9](#9-the-update-files-built-on-the-users-computer)); prepares the card ([11](#11-the-sd-card)); the user opens the camera's update question; after the user's confirmation the engine writes the **project public key into RAM** over USB, the user chooses *Yes* on the camera and the camera flashes `key` (the official firmware plus the project key) | RAM (volatile), flash (by the camera) |
 | 4 | Update 2 | same, without USB: the camera flashes `loader6` (official + key + SD loader hook) | flash (by the camera) |
-| 5 | Finish | cold restart; checks the camera reads `installed`, the SD loader test passes; puts NOVA on the card; checks the card after flush | card |
+| 5 | Finish | cold restart; checks the camera reads `installed`, the SD loader test passes; puts the menu files on the card; checks the card after flush | card |
 
 The camera's own updater does the flashing, from a file on the SD card, after the user chose *Yes* on the camera.
 The installer's part is: the update files, the card, the RAM key, and the checks before and after.
@@ -128,7 +128,7 @@ key is in flash, so update 2 needs no RAM key.
 |---|---|---|
 | `key` | official + project public key at the key location | update 1 |
 | `loader6` | official + project key + SD loader (blob at `0x3f000`, hook at one `bl`) | update 2 |
-| `identical` | official firmware unchanged | **Remove NOVA** (and tests) |
+| `identical` | official firmware unchanged | **Remove SYSTEM 85** (and tests) |
 
 All three have the header version raised by one (see [8](#8-the-updates-version-check-and-what-it-means-for-going-back)) and are signed with the project key.
 
@@ -156,7 +156,7 @@ These are enforced in code and, where marked, by a test. Break one only with a r
 10. **Logs never leave the machine**; the log folder is opened by the user to send it.
 11. **The project key is public on purpose.** One shared key means one package set for everyone, and the project is open
     source. After installation the camera accepts anything signed with that key; the guide says so, and
-    [Remove NOVA](#12-remove-nova-repair-and-resume) closes it again. The installer checks the key file against the
+    [Remove SYSTEM 85](#12-remove-system-85-repair-and-resume) closes it again. The installer checks the key file against the
     public key in `targets.json` before use and never creates a key (`gx80_sign.keyfile` would; `check_project_key`
     refuses a missing file).
 12. **Nothing is written outside the user's data folder and the chosen card** (logs, the calibration copy and the built
@@ -175,7 +175,7 @@ its streams to UTF-8 itself, whatever the console's code page). The full specifi
 | message | meaning |
 |---|---|
 | `hello` | `{"version","protocol":1}` |
-| `phases` | `{"names":[…],"index":i}`: the stages along the top, and the current one (`Connect, Back up, Update 1, Update 2, Finish`; for Remove NOVA `Connect, Prepare card, Remove, Finish`) |
+| `phases` | `{"names":[…],"index":i}`: the stages along the top, and the current one (`Connect, Back up, Update 1, Update 2, Finish`; for Remove SYSTEM 85 `Connect, Prepare card, Remove, Finish`) |
 | `step` | `{"n","total","title"}`: the engine's own step counter (for the log) |
 | `working` | `{"headline","body"}`: busy, in plain words |
 | `progress` | `{"done","total"}`: determinate progress (the calibration copy only) |
@@ -235,7 +235,7 @@ A firmware version is one entry in `data/targets.json`; adding one needs no code
 | `header_bump` | the two bytes of the header version that are raised by one |
 | `card_name` | the file name the camera looks for on the card (`GX80_V12.bin`, `GX80_V13.bin`) |
 | `calibration_ram` | where the settings area sits in RAM (`0x49000`, 49 152 bytes) |
-| `restore_package` | the package that removes NOVA (`identical`) |
+| `restore_package` | the package that removes the add-on (`identical`) |
 | `routes` | the order of the packages (`tested`: key, loader6) |
 
 Every address was verified against the firmware image; the v1.3 values come from the verified rewrite described in
@@ -259,7 +259,7 @@ Consequences:
 - This is why every project package has its header version raised by one (`0x121` for 1.2, `0x131` for 1.3): it is
   newer than the installed version of its own series. The camera's reported version is unaffected: it comes from the
   program's content, which stays Panasonic's.
-- **Remove NOVA** (`identical`) works for both versions for the same reason, and brings the camera back to the **same**
+- **Remove SYSTEM 85** (`identical`) works for both versions for the same reason, and brings the camera back to the **same**
   version.
 - **Going from 1.3 back to 1.2 is not offered.** A 1.2 package with header `0x131` *is* accepted by the 1.3 updater in
   the full orchestrator emulation (23 flash calls, like a real update), so a way back exists in principle, but it has
@@ -323,7 +323,7 @@ as `GX80_V12.bin` / `GX80_V13.bin`, and for the second update the SD loader's te
 `nova_card.write_file`: data written to a temporary name, **fsynced**, renamed, and **the directory fsynced** too.
 
 **Settling** (`card.settle_card`). On Linux: `sync`, `udisksctl unmount`, `udisksctl mount`, hash every expected file again
-(and run `nova_card status` after the NOVA install), check that no `*.novatmp` remains, then unmount and power off the
+(and run `nova_card status` after the card install), check that no `*.novatmp` remains, then unmount and power off the
 reader. A mismatch stops the installer with a message and the card is not used. macOS: `sync` + `diskutil eject`;
 Windows: the Shell "Eject" verb (both written, **not yet run** on those systems). The screens then say "the card was
 ejected" instead of asking the user to eject it.
@@ -334,9 +334,11 @@ SD loader could not open it (`open_rc = 0x8000000F`, which is what a missing fil
 post-update check failed, although the firmware was installed correctly. The file's content was correct; only the
 rename had not reached the card. See [17](#17-lessons-from-the-first-real-runs).
 
-## 12. Remove NOVA, repair and resume
+<a id="12-remove-nova-repair-and-resume"></a>
 
-**Remove NOVA** (`Flow.uninstall`, `--mode uninstall`): connect and check; if the state is `stock` there is nothing to
+## 12. Remove SYSTEM 85, repair and resume
+
+**Remove SYSTEM 85** (`Flow.uninstall`, `--mode uninstall`): connect and check; if the state is `stock` there is nothing to
 do; otherwise prepare the card with the `identical` package of the camera's own version (`restore`, which moves every
 file in the card root to `GX80HOLD`), the user opens the update question and confirms, the camera flashes Panasonic's
 firmware back, and the check requires state `stock`. No RAM key is needed: the project key is in flash, and the
@@ -348,7 +350,7 @@ needs repair, and before the final restart `_repair_loader_card` writes the test
 decides.
 
 **Resume.** On a camera that is already `installed` the installer skips the updates and finishes what is left: it
-repairs the loader test if needed, restarts the camera only when something was repaired, and puts NOVA on the card.
+repairs the loader test if needed, restarts the camera only when something was repaired, and puts the menu files on the card.
 
 ## 13. Building the installers
 
@@ -398,8 +400,8 @@ The packages are **not claimed to be byte-reproducible** (zip metadata, the .NET
 |---|---|
 | `cd installer/tests && python3 -m unittest discover -s . -t .` | everything below (~1½ min) |
 | `test_core.py` | the target data, the packages of both versions, the v1.3 derivation, the decision for every region and model; **the rebuild is bit-identical** (needs Panasonic's files: `GX80_OFFICIAL_V12` / `GX80_OFFICIAL_V13` or the workspace) |
-| `test_flow.py` | the whole flow against a simulated camera for both versions: dry run, every confirmation, every "idiot-proof" situation, resume, the RAM-key step, the quick calibration copy, the card choice, loader repair, Remove NOVA |
-| `test_engine.py` | the protocol: a real engine process in demo mode, answered like a user; stdout is only JSON (also with a legacy console encoding); stages in order; screens structured; the update confirmation needs a tick and locks the window; declining writes nothing; Remove NOVA |
+| `test_flow.py` | the whole flow against a simulated camera for both versions: dry run, every confirmation, every "idiot-proof" situation, resume, the RAM-key step, the quick calibration copy, the card choice, loader repair, Remove SYSTEM 85 |
+| `test_engine.py` | the protocol: a real engine process in demo mode, answered like a user; stdout is only JSON (also with a legacy console encoding); stages in order; screens structured; the update confirmation needs a tick and locks the window; declining writes nothing; Remove SYSTEM 85 |
 | `test_card_platform.py` | card finding per system, the libusb lookup, USB hints, the card drop-down and its filters, `settle_card` against fake `udisksctl`/`findmnt` (including "never unmount a non-card") |
 | `test_cli.py` | command line, one-line results, byte-compilation under every interpreter on the machine, Python 3.8 syntax, the standard-library-only audit |
 | `test_aes5.py` | the codec's known-answer vectors, the UPD parser |
@@ -408,7 +410,7 @@ Tests that need Panasonic's firmware or the RAM dumps skip when they are missing
 `decrypted_v12/`, `dumps/` and the like, as for the other developer tests).
 
 **App and demo.** `python -m gx80inst --log-dir /tmp/l engine --demo` runs the real screens against a simulated camera.
-`app/run-dev.sh demo` shows them in the real window. `--mode uninstall --simulate installed` runs Remove NOVA.
+`app/run-dev.sh demo` shows them in the real window. `--mode uninstall --simulate installed` runs Remove SYSTEM 85.
 
 **Windows without Windows.** Under Wine the Windows package's engine runs the whole demo, rebuilds the update files
 bit-identically, and the app starts and shows its window. This caught a real defect (the engine wrote the console's code
@@ -416,20 +418,20 @@ page instead of UTF-8). It proves nothing about drivers, Windows' USB stack, Sma
 
 ## 15. Releasing the installers
 
-After the NOVA release ([tools/release/RELEASING.md](../tools/release/RELEASING.md)):
+After the SYSTEM 85 release ([tools/release/RELEASING.md](../tools/release/RELEASING.md)):
 
 - [ ] Copy `NOVA-X.Y.Z.zip` and its `.sha256` into `installer/data/nova/` (only that one).
 - [ ] `python3 tools/release/build_installers.py`; every line ends with `[build] done`.
 - [ ] `sha256sum -c SHA256SUMS` in `tools/release/out/installers/`.
 - [ ] Unpack the Linux package in an empty folder and run `engine/python/bin/python3 -m gx80inst selftest` (READY) and
       the package rebuild check with Panasonic's file.
-- [ ] Try the Windows package on Windows and the macOS package on a Mac, with a camera that already has NOVA (the safest
-      run: it only reads, then puts NOVA on the card), **before** anyone installs with it.
+- [ ] Try the Windows package on Windows and the macOS package on a Mac, with a camera that already has the loader (the safest
+      run: it only reads, then puts the menu files on the card), **before** anyone installs with it.
 - [ ] Publish the four archives and `SHA256SUMS` with the release notes; put the SHA-256 of each in the notes.
 
 ## 16. What has been tested
 
-On the developer's camera (DMC-GX80, region EG), the only camera so far:
+These results are from upstream NOVA on the author’s DMC-GX80 (EG). SYSTEM 85 changes still require hardware testing.
 
 | | Firmware 1.2 | Firmware 1.3 |
 |---|---|---|

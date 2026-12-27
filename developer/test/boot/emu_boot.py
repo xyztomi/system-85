@@ -13,7 +13,7 @@ image, no NOVA task) and copies the file again. Scenarios:
   F video options at start-up only with their preconditions (open gate refused + note, 4K bitrate applied)
   G crash-loop breaker (NOVA.RUN "starting" from the previous start): start skipped, nothing patched, next start normal
   H safe start: DISP. held while NOVA waits (and at the entry)
-  I Reset NOVA settings: files removed, defaults, nothing re-written
+  I Reset settings: files removed, defaults, nothing re-written
 usage (from mod/): ../.venv/bin/python test/boot/emu_boot.py [NOVA.BIN instead of the payload: --bin]"""
 import os, sys, struct
 HERE = os.path.dirname(os.path.abspath(__file__)); MOD = os.path.abspath(HERE + '/../..')
@@ -156,10 +156,10 @@ scan(0, 10); fresh_boot(ready=False); secs(0.3); scan(K['DISP'], 30); scan(0, 10
 check('H: a short DISP. press while waiting (0.3 s) does not count (stage %d)' % st, st == 4)
 secs(10.5)
 
-# ---------------- I: Reset NOVA settings
+# ---------------- I: Reset settings
 setcfg('guides', 2); secs(4); has = 'a:\\NOVA.CFG' in files; log.clear()
 call(SYM['feat_reset_all'], stack=0x30060000); secs(5)
-check('I: Reset NOVA settings: NOVA.CFG removed (was %s), defaults (guides %d), not written again (%d)' % (has, cfgv('guides'), writes('a:\\NOVA.CFG')),
+check('I: Reset settings: NOVA.CFG removed (was %s), defaults (guides %d), not written again (%d)' % (has, cfgv('guides'), writes('a:\\NOVA.CFG')),
       has and 'a:\\NOVA.CFG' not in files and cfgv('guides') == 0 and writes('a:\\NOVA.CFG') == 0)
 
 # ---------------- J (phase 3): start-up indicator Off / LED / Screen / LED + Screen
@@ -193,9 +193,9 @@ def utf8(a):
 def tr8(en):
     E.mu.mem_write(STR, en.encode() + b'\0'); r = call(SYM['tr'], STR, stack=0x30060000); return utf8(r) if r != STR else None
 files.pop('a:\\NOVALANG.BIN', None); setcfg('lang', 2); secs(1.2)
-check('K: Italian chosen but no NOVALANG.BIN: English stays (tr -> %s, loaded %d)' % (tr('Open NOVA with'), call(SYM['i18n_lang'])), tr('Open NOVA with') is None and call(SYM['i18n_lang']) == 1)
+check('K: Italian chosen but no NOVALANG.BIN: English stays (tr -> %s, loaded %d)' % (tr('Open menu with'), call(SYM['i18n_lang'])), tr('Open menu with') is None and call(SYM['i18n_lang']) == 1)
 files['a:\\NOVALANG.BIN'] = LANGBIN; setcfg('lang', 3); secs(1.2)
-check('K: Language Deutsch: "Open NOVA with" -> "%s", untranslated text unchanged' % tr8('Open NOVA with'), tr8('Open NOVA with') == 'NOVA öffnen mit' and tr('Kodak Portra 400') is None and call(SYM['i18n_lang']) == 3)
+check('K: Language Deutsch: "Open menu with" -> "%s", untranslated text unchanged' % tr8('Open menu with'), tr8('Open menu with') == 'Menü öffnen mit' and tr('Kodak Portra 400') is None and call(SYM['i18n_lang']) == 3)
 arena = u32(SYM['i18n_stats'] + 12); setcfg('lang', 17); secs(1.2); ru = tr8('Language')
 fr = SYM['F_ROW']; gl = call(SYM['i18n_glyph'], fr, ord('Я'), 0x30220000, stack=0x30060000)
 check('K: Russian (Cyrillic glyph packs, block %d B in %d B of free RAM): "Language" -> "%s", glyph Я in F_ROW from the pack (%#x)' % (u32(SYM['i18n_stats'] + 16), arena, ru, gl),

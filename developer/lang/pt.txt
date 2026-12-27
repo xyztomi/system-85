@@ -1,4 +1,4 @@
-# NOVA translation: Português
+# SYSTEM 85 translation: Português
 # Portuguese (Portugal): PARTIAL (labels, choices, titles, short messages; help lines stay English) and NEEDS REVIEW by a native speaker. Camera terms follow the GX80's own Portuguese menu where it has the concept.
 # Format: the English line exactly as in lang/en.txt, then "= translation" ("=? " = uncertain). Untranslated lines fall
 # back to English. Build: python3 gen/mklang.py (writes out/NOVALANG.BIN).
@@ -6,8 +6,8 @@
 @name Português
 @status partial
 
-NOVA settings reset
-= Definições do NOVA repostas
+Settings reset
+= Definições repostas
 
 Custom tone
 = Curva própria
@@ -129,8 +129,8 @@ Standard
 High
 = Alto
 
-Lumix
-= Lumix
+Fine
+= Fino
 
 Rough
 = Áspero
@@ -258,11 +258,11 @@ S9 colours
 Full S9 (rows)
 = S9 completo (linhas)
 
-Lumix yellow
-= Amarelo Lumix
+Yellow
+= Amarelo
 
-Leica red
-= Vermelho Leica
+Red
+= Vermelho
 
 Teal
 = Verde-azulado
@@ -306,8 +306,8 @@ S9 selection colour
 Accent colour
 = Cor de destaque
 
-Open NOVA with
-= Abrir o NOVA com
+Open menu with
+= Abrir menu com
 
 Status chip in live view
 = Etiqueta de estado
@@ -330,11 +330,11 @@ Red frame while recording
 Screenshot
 = Captura de ecrã
 
-NOVA settings
-= Definições do NOVA
+Settings
+= Definições
 
-Reset NOVA settings
-= Repor definições do NOVA
+Reset settings
+= Repor definições
 
 USB webcam
 = Webcam USB
@@ -450,8 +450,8 @@ Rec / playback switch
 Operation lock
 = Bloqueio de comandos
 
-Open NOVA
-= Abrir o NOVA
+Open menu
+= Abrir menu
 
 Night mode off
 = Modo noturno desl.
@@ -474,11 +474,11 @@ Button map
 no button
 = nenhum botão
 
-NOVA Fn B
-= NOVA Fn B
+Fn B
+= Fn B
 
-NOVA Fn A
-= NOVA Fn A
+Fn A
+= Fn A
 
 Multi metering
 = Medição multi
@@ -534,17 +534,17 @@ Display
 Also in AFS without AF lock
 = Também em AFS sem bloqueio AF
 
-NOVA Fn A: button
-= NOVA Fn A: botão
+Fn A: button
+= Fn A: botão
 
-NOVA Fn A: function
-= NOVA Fn A: função
+Fn A: function
+= Fn A: função
 
-NOVA Fn B: button
-= NOVA Fn B: botão
+Fn B: button
+= Fn B: botão
 
-NOVA Fn B: function
-= NOVA Fn B: função
+Fn B: function
+= Fn B: função
 
 State
 = Estado
@@ -564,8 +564,8 @@ Lock DISP.
 WB / style while recording
 = EB / estilo ao gravar
 
-NOVA Fn
-= NOVA Fn
+Fn shortcuts
+= Atalhos Fn
 
 File OK
 = Ficheiro OK
@@ -897,8 +897,8 @@ Synchro Scan off
 Camera theme off
 = Tema da câmara desl.
 
-NOVA ready
-= NOVA pronto
+Ready
+= Pronto
 
 Tone
 = Tons
@@ -942,8 +942,8 @@ Fuji X-Trans
 Black & white
 = Preto e branco
 
-NOVA recipes
-= Receitas NOVA
+Recipes
+= Receitas
 
 My LUTs
 = As minhas LUT
@@ -955,3 +955,9 @@ Auto (camera)
 
 Webcam: camera HUD (experimental)
 = Webcam: HUD da câmara (experimental)
+
+Classic
+= Clássico
+
+Home
+= Início
