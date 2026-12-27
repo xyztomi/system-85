@@ -289,6 +289,14 @@ are git-ignored there. `emu.py` and the tests look in `GX80_ROOT` first, then wa
 
 ### 6.2 Test list
 
+Run `make test-display` from the Git root to check menu close and reopen without firmware.
+The host drives the LCD swap hooks and timeout poll in four orders. A present can finish during the
+wait or after its 300 one-tick sleeps. If no present arrives, the task clears its frame after 1.5 s.
+A suppressed swap has no completion callback, so a later poll finishes the timeout once the GUI exits.
+This assumes the GUI eventually exits and polling continues. The host substitutes the clock, memory,
+cache and display hardware. Actual tick duration, GPU completion, memory ordering and visibility at
+vsync still need hardware verification.
+
 | Command (from `developer/`) | What | Needs | Time |
 |---|---|---|---|
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |

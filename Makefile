@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: check doctor finish simulator screenshot visual test test-packaging test-release typecheck
+.PHONY: check doctor finish simulator screenshot visual test test-display test-packaging test-release typecheck
 
 check: test visual
 	git diff --check HEAD
@@ -16,7 +16,15 @@ typecheck:
 test-packaging:
 	cd tools/release && python3 -m unittest
 
-test: test-packaging
+test-display:
+	mkdir -p developer/out
+	$(CC) -O2 -DDISP_HOST -Ideveloper/src -Wno-int-to-pointer-cast developer/src/disp.c developer/test/disp/handoff.c -o developer/out/handoff
+	developer/out/handoff gui-first
+	developer/out/handoff timeout
+	developer/out/handoff busy
+	developer/out/handoff suppressed
+
+test: test-display test-packaging
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:

@@ -37,7 +37,8 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. |
 | `make typecheck` | Runs pinned ty on the release tools and doctor. The first run may download ty. |
 | `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
-| `make test` | Runs release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
+| `make test-display` | Exercises display release and reopen with controlled GUI timing on the host. |
+| `make test` | Runs display, release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
 | `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
 | `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. |
 
