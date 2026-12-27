@@ -3,8 +3,8 @@
 SYSTEM 85 builds on [NOVA](https://github.com/frxncyyy/nova). Start with the [simulator](#4-the-pc-simulator) for a camera-free preview. The original filenames, settings keys, binary identifiers and loader API remain compatible.
 
 > The menu runs code inside someone's camera. Keep the project's rules: **never write flash or EEPROM, check the original
-> bytes before every patch, refuse rather than guess**, and keep the user able to get a stock camera by removing the
-> card.
+> bytes before every patch, refuse rather than guess**, and keep the user able to use the stock interface without the card.
+> [Removing the card leaves firmware changes in place](../docs/safety.md).
 
 ---
 
@@ -388,12 +388,12 @@ vsync still need hardware verification.
 
 | Command (from `developer/`) | What | Needs | Time |
 |---|---|---|---|
-| `make -C .. check-arm` | compile v1.2 camera objects in `out/arm` without linking or generating v1.3 sources | Clang with ARM support | seconds |
+| `make -C .. check-arm` | compile both firmware configurations under `out/arm/12` and `out/arm/13` without linking or generating relocated sources | Clang with ARM support | seconds |
 | `make -C .. test-sanitize` | run display and spring cases and compare simulator frames under ASan and UBSan, writing to `out/screens-sanitized` | host sanitizer runtimes | seconds |
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |
 | `python3 test/lut/vlog_check.py` | V-Log base composition of `cube.c` | numpy | seconds |
 | `cd ../tools/release && python3 -m unittest` | release archive and card helper | – | seconds |
-| `cd ../installer/tests && python3 -m unittest discover -s . -t .` | installer engine: flow, protocol, card handling, Remove SYSTEM 85, codec (simulated camera; 150+ tests) | Panasonic's firmware / workspace for the package tests (`GX80_REPO`), otherwise those skip | ~1½ min |
+| `make -C .. check-offline` | isolated guided flow and demo protocol tests with simulated devices | macOS sandbox and Python | seconds |
 | `sh test/hud/build.sh && python3 test/hud/emu_hud.py` | the HUD compositor alone | workspace | minutes |
 | `python3 test/boot/emu_boot.py [--bin]` | SD-boot start-up, crash-loop breaker, safe start, autosave, indicator, languages | workspace | minutes |
 | `python3 test/natm/test_natcommit.py`, `test_s9handover.py` | native settings commit / hand-over | workspace | minutes |

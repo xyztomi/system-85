@@ -4,7 +4,11 @@ Open the Git root, originally `~/code/lumix-gx85/nova`. The directory kept its o
 
 ## Pick a task
 
-Read [spec #1](https://github.com/xyztomi/system-85/issues/1) and use the [live tracker](issue-tracker.md) to select one open child without open blockers. The [adoption review](adoption-review.md) records upstream candidates at specific commits. Follow [GitHub Flow](../../CONTRIBUTING.md#github-flow).
+For off-camera verification, read [spec #31](https://github.com/xyztomi/system-85/issues/31), [safety boundaries](../safety.md) and [evidence requirements](../verification.md). Prioritize this milestone over new features. Keep the personal camera off-limits and the installation mechanism frozen. Review hardware access paths before running unfamiliar checks.
+
+For the earlier menu and macOS work, see [spec #1](https://github.com/xyztomi/system-85/issues/1). Use the [live tracker](issue-tracker.md) to select one open child of the relevant spec without open blockers. The [adoption review](adoption-review.md) records upstream candidates at specific commits. Follow [GitHub Flow](../../CONTRIBUTING.md#github-flow).
+
+Run [isolated installer checks](../verification.md#isolated-installer-checks) on macOS. A nested sandbox may refuse to start. Never fall back to unisolated discovery. See the [baseline audit](offline-audit.md) for historical gaps.
 
 ## Development baseline
 
@@ -14,7 +18,7 @@ Use the [UI development map](../../developer/docs/DESIGN.md#ui-development-map) 
 - [Issue #2](https://github.com/xyztomi/system-85/issues/2) tracked six missing simulator symbols. The host build now supplies camera substitutes. See [verification](../../CONTRIBUTING.md#verification) for the clean checkout checks and [simulator commands](../../developer/DEVELOPERS.md#4-the-pc-simulator) for custom previews.
 - [Issue #3](https://github.com/xyztomi/system-85/issues/3) added a shared macOS launcher for Installer and Webcam in [PR #12](https://github.com/xyztomi/system-85/pull/12). Run `make test-packaging` to check both architectures. The tests check the packaged README and run the extracted scripts with simulated signing and quarantine tools. App launch and USB access still need real Mac testing.
 - [Issue #4](https://github.com/xyztomi/system-85/issues/4) covers [installer USB selection](../../developer/INSTALLER.md#usb-library-selection). The offline tests exercise readiness and transport construction. Loading a shipped dylib and connecting a camera remain unverified. Webcam has a separate lookup.
-- [Issue #5](https://github.com/xyztomi/system-85/issues/5) added `make test-display` to the host checks. macOS CI also compiles the v1.2 camera sources with `make check-arm` and runs display, spring and simulator tests with `make test-sanitize`. See the [test list](../../developer/DEVELOPERS.md#62-test-list) for the simulated release orders and remaining hardware assumptions.
+- [Issue #5](https://github.com/xyztomi/system-85/issues/5) added `make test-display` to the host checks. macOS CI also compiles both shared-source firmware configurations with `make check-arm` and runs display, spring and simulator tests with `make test-sanitize`. See the [test list](../../developer/DEVELOPERS.md#62-test-list) for the simulated release orders and remaining hardware assumptions.
 - [Issue #6](https://github.com/xyztomi/system-85/issues/6) covers the shared Live LUT spring. Run `make test-spring` for jumps and reversals. Upstream #29 and #33 include an older version of this fix. Keep the local spring when adapting favourites.
 - [Issue #7](https://github.com/xyztomi/system-85/issues/7) adds a separate Live LUT favourites view. See [simulated restarts and settings budget](../../developer/DEVELOPERS.md#live-lut-favourites) before extending settings for films. The host tests use synthetic packs, GX3 files and CUB replacements. Camera directory enumeration and scan time still need hardware verification.
 - [Issue #8](https://github.com/xyztomi/system-85/issues/8) adds the FAV film shelf. See [film favourites](../../developer/DEVELOPERS.md#film-favourites) for card identities, the settings budget and offline label regeneration. `make check-films` verifies generated data offline. Camera button mapping, card access and save timing need hardware verification.

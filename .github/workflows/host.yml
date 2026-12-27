@@ -41,6 +41,7 @@ jobs:
       - run: make typecheck
       - run: make -j2 check
       - run: make check-arm
+      - run: make check-offline
       - run: make test-sanitize
       - if: github.event_name == 'pull_request'
         run: git diff --check HEAD^1 HEAD

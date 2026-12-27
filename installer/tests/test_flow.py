@@ -614,6 +614,7 @@ class TestUninstall(FlowBase):
         flow.prepare_card = lambda prof, purpose: (self.prep.append(purpose), ui.say(f"(card {purpose})"))[1]
         return flow, ui
 
+    @unittest.skipIf(os.getenv("SYSTEM85_HOST_ONLY") == "1", "requires restore package")
     def test_removes_nova_from_an_installed_camera(self):
         cam = FakeCamera(T, "installed")
         order = []
