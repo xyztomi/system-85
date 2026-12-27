@@ -13,9 +13,7 @@ MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..'); os.ch
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath('../docs/images/screens')
 FILT = sys.argv[2] if len(sys.argv) > 2 else ''
 PPM = 'out/sim/readme'; os.makedirs(PPM, exist_ok=True); os.makedirs(OUT, exist_ok=True)
-SRC = ('host/sim.c host/nm_mock.c src/gfx.c src/menu.c src/pages.c src/feat.c src/looks.c src/assets.c src/lut3d.c src/cube.c '
-       'src/opengate.c src/ui.c src/can.c src/filmdb.c src/lutc.c src/g9menu.c src/s9menu.c src/i18n.c').split()
-subprocess.run(['cc', '-O2', '-w', '-DCUBE_HOST', '-o', 'host/sim'] + SRC, check=True)
+subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 
 S9 = 'E1 H O '                      # S9 menu option on, leave NOVA's own menu (open at start), short MENU press
 FT = 'S b30 K100 b10 D S'           # film shelf -> film detail -> Fine-tune

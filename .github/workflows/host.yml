@@ -1,0 +1,39 @@
+name: Host checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: make -j2 check
+      - if: github.event_name == 'pull_request'
+        run: git diff --check HEAD^1 HEAD
+      - name: Prepare UI evidence
+        if: always()
+        run: |
+          mkdir -p developer/out/evidence
+          for frame in developer/out/screens/*.ppm; do
+            [ -f "$frame" ] || continue
+            sips -s format png "$frame" --out "developer/out/evidence/$(basename "$frame" .ppm).png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-simulator
+          path: developer/out/evidence/*.png
+          if-no-files-found: warn

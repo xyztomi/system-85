@@ -368,8 +368,7 @@ out/      NOVA.BIN (+ nova.sym), GX80LDR_nova.BIN (standalone payload), NOVALUTS
           emu/ (emulator screenshots), emu_last.txt, sim/, hw_1300/ (the build that last ran on the camera: keep)
 ```
 
-Build: `./build.sh` (clang, ld.lld). Simulator: `cc -O2 -w -DCUBE_HOST -o host/sim host/sim.c src/gfx.c src/menu.c
-src/pages.c src/feat.c src/looks.c src/assets.c src/lut3d.c src/cube.c src/opengate.c src/ui.c src/can.c src/filmdb.c src/lutc.c src/g9menu.c host/nm_mock.c src/s9menu.c src/i18n.c` (s4: + i18n.c; `host/bootshots.py` = start-up indicator shots, `host/langshots.py <codes>` = language contact sheets, sim commands `Zl<n>` language, `Zi/Zp<n>/Zr` indicator stages) (G9P: g9menu.c; the g9_*.c modules are stubbed on the PC; S9: natmenu mocked by host/nm_mock.c; `python3 host/s9shots.py` builds it and writes `out/b3_shots/`),
+Build: `./build.sh` (clang, ld.lld). Run `make simulator` at the repository root (s4: + i18n.c; `host/bootshots.py` = start-up indicator shots, `host/langshots.py <codes>` = language contact sheets, sim commands `Zl<n>` language, `Zi/Zp<n>/Zr` indicator stages) (G9P: g9menu.c; the g9_*.c modules are stubbed on the PC; S9: natmenu mocked by host/nm_mock.c; `python3 host/s9shots.py` builds it and writes `out/b3_shots/`),
 then `host/sim out/sim "<keys>"` (U D L R S B H X P, `!name` saves a screenshot). Emulator: `emu.py [outdir]`
 (build 3: about 70 minutes under load; `--s9`, `--grain`, `--g9p` run start-up + one build-3 block; `--build2` runs only start-up, the menu sequence and the build-2 block, ~15 minutes, for development). HUD test: `test/hud/build.sh && test/hud/emu_hud.py`. s2+: `test/boot/emu_boot.py` = SD-boot payload start-up, crash-loop breaker, safe start, NOVA.CFG autosave, indicator, languages (`--bin` = NOVA.BIN); `emu.py --payload` runs the whole scenario on the payload.
 

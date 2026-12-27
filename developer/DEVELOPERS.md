@@ -107,13 +107,7 @@ build.
 `host/sim.c` runs NOVA's real menu code (menu, pages, features, S9 menu, renderer, films, LUT maths, i18n) on the PC
 with the camera side stubbed (`host/nm_mock.c` stands in for the camera's native menu). It writes PPM screenshots.
 
-Build (from `developer/`):
-
-```sh
-cc -O2 -w -DCUBE_HOST -o host/sim host/sim.c host/nm_mock.c src/gfx.c src/menu.c src/pages.c src/feat.c \
-   src/looks.c src/assets.c src/lut3d.c src/cube.c src/opengate.c src/ui.c src/can.c src/filmdb.c src/lutc.c \
-   src/g9menu.c src/s9menu.c src/i18n.c
-```
+From the repository root, run `make simulator`. The root Makefile owns the source list shared with the four screenshot tools. Use `make screenshot` for the standard previews or run a custom script from `developer/` after creating the output directory.
 
 Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 `host/sim out/sim "T1 M1 !video"` (Video page, touch mode, save `video.ppm`). The most useful tokens

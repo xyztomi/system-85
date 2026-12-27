@@ -15,11 +15,31 @@ Use **SYSTEM 85** on GitHub and in the camera's About screen. These guidelines d
 
 Keep `main` ready to use. Each change goes through a short-lived branch and a pull request on [SYSTEM 85](https://github.com/xyztomi/system-85). The `upstream` remote points to the original NOVA project.
 
-1. Pick an unblocked [ticket](https://github.com/xyztomi/system-85/issues). Read its parent spec and acceptance criteria. Check the working tree for unrelated edits.
+1. Pick an unblocked [ticket](https://github.com/xyztomi/system-85/issues). Read its parent spec and acceptance criteria. Run `make doctor` and preserve unrelated edits.
 2. Fetch the latest main branch and branch from it. For example, for issue #2 run `git fetch origin main` followed by `git switch --no-track -c fix/2-macos-simulator origin/main`.
-3. Make focused commits and run the [relevant checks](AGENTS.md#verification). For camera UI changes, include before and after simulator frames when available. Identify anything that still needs hardware verification.
+3. Make focused commits and run the [relevant checks](#verification). For UI changes, attach before and after frames or link the corresponding CI artifacts. Identify anything that still needs hardware verification.
 4. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
 5. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
-6. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`.
+6. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
 
 For changes inspired by upstream PRs, consult the [adoption review](docs/agents/adoption-review.md) and recheck the exact revision before porting.
+
+## Verification
+
+Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. Legacy screenshot scripts additionally use Pillow.
+
+| Command | What it checks |
+| --- | --- |
+| `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, signed-in GitHub account and permission. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
+| `make simulator` | Builds the menu simulator with host substitutes. |
+| `make screenshot` | Renders seven 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
+| `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. |
+| `make test` | Runs release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
+| `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
+| `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. |
+
+Review changed frames before accepting a new baseline. Run `make simulator` then `python3 developer/host/screens.py --update` for intentional changes. Review the JSON diff and rerun `make check`. CI uploads PNGs even when comparisons fail. The HUD preview covers the simulated chip only. No host check verifies camera timing.
+
+### Optional integration checks
+
+Use `make test-release` to require the packaged NOVA ZIP. For the full installer suite run `python3 -m unittest discover -s . -t .` from `installer/tests/` with libusb, the release archive and applicable firmware fixtures available. See [developer prerequisites](developer/DEVELOPERS.md). Report skipped or unavailable checks separately. Keep private files and generated builds out of Git.

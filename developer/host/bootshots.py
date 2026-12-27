@@ -5,8 +5,7 @@ import os, sys, subprocess
 from PIL import Image
 MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..'); os.chdir(MOD)
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out/s3/shots'; os.makedirs(OUT, exist_ok=True); TMP = 'out/sim/bootshots'; os.makedirs(TMP, exist_ok=True)
-SRC = 'host/sim.c src/gfx.c src/menu.c src/pages.c src/feat.c src/looks.c src/assets.c src/lut3d.c src/cube.c src/opengate.c src/ui.c src/can.c src/filmdb.c src/lutc.c src/g9menu.c host/nm_mock.c src/s9menu.c src/i18n.c'.split()
-subprocess.run(['cc', '-O2', '-w', '-DCUBE_HOST', '-o', 'host/sim'] + SRC, check=True)
+subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 def run(script): subprocess.run(['host/sim', TMP, script], check=True, stdout=subprocess.DEVNULL)
 # themes: Interface > Accent colour is cfg.theme (0 Lumix yellow, 1 Leica red, 2 Teal, 3 Mono) -- driven through the menu keys is long;
 # the sim script language has no direct setter, so only the default theme is rendered in sequence, plus each stage once.

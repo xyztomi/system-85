@@ -8,8 +8,7 @@
  * S9 menu (pass eveS9UI): E1/E0 option on/off, V1/V0 guide line, i / e Italian / English camera language, Zt,s,r,f jump
  * (tab, sub-tab, row, focus 0 tabs 1 sub-tabs 2 list), Y<key> add a My Menu key, N end the firmware screen of a hand-over,
  * r1/r0 recording, G<item>,<page>,<state> force a native row state, W write NOVA.CFG (printed).
- * Build: cc -O2 -w -DCUBE_HOST -o host/sim host/sim.c host/nm_mock.c src/s9menu.c src/gfx.c src/menu.c src/pages.c src/feat.c
- *        src/looks.c src/assets.c src/lut3d.c src/cube.c src/opengate.c src/ui.c src/can.c src/filmdb.c */
+ * Build from the repository root with make simulator. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,6 +54,13 @@ void p_key_inject(u32 m) { (void)m; }
 void p_block_flip(int on) { (void)on; }
 int p_ip_hook(int on) { return on; }
 int p_file_remove(const char *p) { printf("remove %s\n", p); return 0; }
+/* No camera settings slots or media events in the host simulation. */
+int c24_fix_extra;
+volatile u32 nova_card_events;
+int nova_fs_ok(void) { return 1; }
+u32 g9cs_file_crc(int slot) { return 0; }
+int g9cs_current_crc(int with_slots, u32 *crc) { return -1; }
+int g9cs_restore(int slot, int with_slots) { return -1; }
 int nova_running(void) { return 1; }
 void ovl_tick(u32 now) { (void)now; }
 int p_ui_call(u32 f, u32 a, u32 b, u32 c, u32 d) { return (int)p_call(f, a, b, c, d) + 1; }
@@ -168,7 +174,7 @@ int main(int argc, char **argv)
         if (t[0] == '@') { save(dir, t + 1, 1); continue; }
         if (t[0] == '#') { overlay = atoi(t + 1); continue; }
         if (t[0] == 'M') { menu_set_touch_mode(atoi(t + 1)); continue; }
-        if (t[0] == 'Z' && t[1] >= 'a' && t[1] <= 'z') { if (t[1] == 'i') boot_led(NB_INIT); else if (t[1] == 'p') boot_progress(atoi(t + 2)); else if (t[1] == 'r') boot_led(NB_RUNNING); else if (t[1] == 's') cfg.splash = atoi(t + 2); else if (t[1] == 'l') { cfg.lang = atoi(t + 2); i18n_tick(); pages_lang_names(); } continue; }   /* Zl<n>: NOVA language (i18n.c LANGS[])   /* phase 3: start-up indicator */
+        if (t[0] == 'Z' && t[1] >= 'a' && t[1] <= 'z') { if (t[1] == 'i') boot_led(NB_INIT); else if (t[1] == 'p') boot_progress(atoi(t + 2)); else if (t[1] == 'r') boot_led(NB_RUNNING); else if (t[1] == 's') cfg.splash = atoi(t + 2); else if (t[1] == 'l') { cfg.lang = atoi(t + 2); i18n_tick(); pages_lang_names(); } continue; }   /* Zl<n>: NOVA language (i18n.c LANGS[])   phase 3: start-up indicator */
         if (t[0] == 'h' && t[1] >= '0' && t[1] <= '9') { int x, y, ms = 600; sscanf(t + 1, "%d,%d,%d", &x, &y, &ms); menu_touch(x, y, 1); for (int i = 0; i < ms / 33; i++) { now_ms += 33; menu_tick(now_ms); frame(); } menu_touch(x, y, 2); for (int i = 0; i < 3; i++) { now_ms += 33; menu_tick(now_ms); frame(); } continue; }
         if ((t[0] == 'p' || t[0] == 'u' || t[0] == 'v') && t[1] >= '0' && t[1] <= '9') { int x, y; sscanf(t + 1, "%d,%d", &x, &y); menu_touch(x, y, t[0] == 'p' ? 1 : t[0] == 'u' ? 2 : 3); for (int i = 0; i < 2; i++) { now_ms += 16; menu_tick(now_ms); frame(); } continue; }
         /* S9: */
