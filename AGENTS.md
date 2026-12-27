@@ -8,6 +8,7 @@ Read the [camera identity guidelines](CONTRIBUTING.md#camera-identity) before ch
 
 ## Start a session
 
+- Read the [session handoff](docs/agents/handoff.md) for the initial baseline and suggested first task. Use live GitHub issues for current status.
 - Read the ticket, parent spec and blocking issues. Check git status and preserve unrelated work.
 - origin is xyztomi/system-85. upstream is frxncyyy/nova. Qualify GitHub operations explicitly. Review the exact upstream commit before taking a change. See docs/agents/adoption-review.md for the initial comparison.
 - Keep host simulations separate from camera testing. Do not install firmware, modify a camera or SD card, or change Mac security settings without an explicit request.
