@@ -29,7 +29,7 @@ finish:
 	python3 tools/doctor.py --finish
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest
@@ -64,6 +64,7 @@ developer/out/spring developer/out/spring-sanitized: developer/test/ui/spring.c 
 
 .PHONY: check-offline check-arm-12 check-arm-13
 check-offline:
+	python3 -I tools/test_offline.py
 	python3 -I tools/offline.py
 
 # Compile the shared tree only. The release relocation step needs private inputs.
