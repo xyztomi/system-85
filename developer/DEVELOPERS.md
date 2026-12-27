@@ -429,6 +429,11 @@ t3mujinpack styles in `gen/films_src/`).
 5. If a letter is missing from the fonts: `python3 gen/mkassets.py` (Latin) – Cyrillic/Greek packs are generated
    automatically.
 
+From the Git root run `make check-strings` for coverage without Pillow or fonts. Use
+`python3 developer/gen/mkstrings.py --check --details` to list missing keys. Stale translations
+are ignored and missing text stays English. A stale template or a mismatch between the keys
+generated and the keys read by the language builder fails the check.
+
 After changing UI strings in `src/`, run `python3 gen/mkstrings.py` to refresh `lang/en.txt`. Each comment identifies the first source file. Search that file for the English text to find its current line. Full rules:
 [lang/README.txt](lang/README.txt).
 

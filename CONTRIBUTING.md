@@ -43,7 +43,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make check-ui` | Pre-review UI checks. Compares generated film data and English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
 | `make test-films` | Builds the simulator and runs the film favourites and RECENT interactions. |
 | `make check-films` | Compares filmdb.c and filmdb.h against [offline generation](developer/DEVELOPERS.md#film-favourites) with cached ratings. Runs in `make check` and macOS CI without writing files. |
-| `make check-strings` | Checks the generated English template without editing it. Also runs in `make check` and macOS CI. |
+| `make check-strings` | Compares the generated English keys with the language pack reader and reports missing and stale translations without Pillow or fonts. Runs in `make check` and macOS CI. |
 | `make docs-shots SHOTS=lut` | Regenerates matching documentation PNGs and website WebPs using uv, Python 3.13 and pinned Pillow. Review the resulting image diff. |
 | `make simulator` | Builds the menu simulator with host substitutes. |
 | `make screenshot` | Renders fifteen 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |

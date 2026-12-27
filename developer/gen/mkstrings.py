@@ -31,6 +31,7 @@ def looks_like_text(s):
     if re.fullmatch(r'[A-Z0-9_./:\\-]+', s) and len(s) <= 4: return False          # tokens: "MP4", "OFF"... kept below
     if re.fullmatch(r'[a-z0-9_]+', s): return False                                # identifiers, cfg keys
     if ' ' not in s and re.search(r'\.(BIN|CFG|CUB|GX3|GXL|JPG|MP4|BMP|RUN|NEW)\b', s): return False   # file names
+    if s.startswith('# NOVA settings ') or s in ('lutname=', 'end\n'): return False
     if s.startswith(('s9.', 'lutbase', 'lutstar=', 'filmstar=', 'recent=', 'lookid=', '%', '  ')): return False
     if re.search(r'\.word|\b(ldr|movs|bx|dsb)\b|b\.w|^\w+:\n|^\d+: ', s): return False   # inline assembly
     if s in ('starting\n', 'ready\n', 'skipped\n', '0123456789ABCDEF'): return False      # NOVA.RUN markers, hex digits
@@ -64,7 +65,10 @@ def esc(s): return s.replace('\\', '\\\\').replace('\n', '\\n')
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='fail on a stale template without writing')
+    parser.add_argument('--details', action='store_true', help='list missing translations with --check')
     args = parser.parse_args()
+    if args.details and not args.check:
+        parser.error('--details requires --check')
     S = collect(); ids = {}
     for s in S:
         h = fnv(s.encode('utf-8'))
@@ -80,6 +84,8 @@ if __name__ == '__main__':
     if args.check:
         if not target.is_file() or target.read_bytes() != expected:
             sys.exit('Stale developer/lang/en.txt. Run python3 developer/gen/mkstrings.py')
+        from mklang import check_coverage
+        check_coverage(S, args.details)
         print('English menu template is current')
         sys.exit(0)
     target.parent.mkdir(parents=True, exist_ok=True)
