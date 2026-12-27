@@ -2,11 +2,11 @@
 card discovery on Windows (drive letters), macOS (/Volumes) and Linux (/media, /run/media), case-insensitive names,
 spaces and non-ASCII characters in paths, Windows path strings, read-only and full cards, libusb lookup."""
 import ctypes.util
-import sys
 import hashlib
 import json
 import os
 import shutil
+import sys
 import unittest
 import zipfile
 from pathlib import Path, PureWindowsPath
@@ -215,10 +215,13 @@ class TestLibusbLookup(unittest.TestCase):
         self.assertEqual(usbshim.libusb_available(), str(self.bundle))
         self.assertIs(LibUSB().lib, library)
 
-    def test_no_library_stops_transport_without_guessing_a_filename(self):
+    def assert_libusb_unavailable(self):
         self.assertIsNone(usbshim.libusb_available())
         with self.assertRaisesRegex(OSError, "libusb"):
             LibUSB()
+
+    def test_no_library_stops_transport_without_guessing_a_filename(self):
+        self.assert_libusb_unavailable()
         self.load.assert_not_called()
 
     def test_missing_or_null_version_is_unavailable(self):
@@ -228,9 +231,7 @@ class TestLibusbLookup(unittest.TestCase):
         for library in (object(), null):
             with self.subTest(library=library):
                 self.libraries["broken.dylib"] = library
-                self.assertIsNone(usbshim.libusb_available())
-                with self.assertRaisesRegex(OSError, "libusb"):
-                    LibUSB()
+                self.assert_libusb_unavailable()
 
     def test_library_lost_after_preflight_is_an_installer_error(self):
         from gx80inst import camera
@@ -258,9 +259,7 @@ class TestLibusbLookup(unittest.TestCase):
         empty.touch()
         os.environ["GX80_LIBUSB"] = str(empty)
         self.load.side_effect = self.real_loader
-        self.assertIsNone(usbshim.libusb_available())
-        with self.assertRaisesRegex(OSError, "libusb"):
-            LibUSB()
+        self.assert_libusb_unavailable()
 
     def test_override_works_when_system_lookup_raises(self):
         self.system.side_effect = OSError("lookup failed")
@@ -278,6 +277,16 @@ class TestLibusbLookup(unittest.TestCase):
         usbshim.install()
         self.assertEqual(ctypes.util.find_library("m"), "libm.so.6")
         self.load.assert_not_called()
+
+    def test_inaccessible_override_does_not_hide_bundle(self):
+        os.environ["GX80_LIBUSB"] = "inaccessible.dylib"
+        self.bundle.parent.mkdir()
+        self.bundle.touch()
+        library = mock.Mock(spec=["libusb_get_version"])
+        self.libraries[str(self.bundle)] = library
+        with mock.patch.object(Path, "exists", side_effect=PermissionError):
+            self.assertEqual(usbshim.libusb_available(), str(self.bundle))
+            self.assertIs(LibUSB().lib, library)
 
     def test_missing_libusb_reported_in_plain_words(self):
         from gx80inst import cli

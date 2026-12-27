@@ -12,8 +12,11 @@ _installed = False
 
 def _fallbacks():
     env = os.environ.get("GX80_LIBUSB")
-    if env and Path(env).exists():
-        yield env
+    try:
+        if env and Path(env).exists():
+            yield env
+    except OSError:
+        pass  # An inaccessible override must not prevent searching the app bundle.
     # the app ships the library next to the engine: <engine>/libusb/libusb-1.0.{dll,dylib,so*}
     here = paths.INSTALLER_DIR / "libusb"
     if here.is_dir():
@@ -45,7 +48,7 @@ def install() -> None:
         return
     original = ctypes.util.find_library
 
-    def find_library(name):
+    def find_library(name: str) -> str | None:
         try:
             found = original(name)
         except Exception:      # e.g. Windows without PATH in the environment (seen under Wine)
@@ -56,7 +59,8 @@ def install() -> None:
             return found
         return next((path for path in _fallbacks() if _usable(path)), None)
 
-    ctypes.util.find_library = find_library
+    # Project scripts use ctypes directly. ty treats the original function as non-reassignable.
+    ctypes.util.find_library = find_library  # ty: ignore[invalid-assignment]
     _installed = True
 
 
