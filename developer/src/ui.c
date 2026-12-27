@@ -24,10 +24,21 @@ int spring_step(spring *s, int target, int dt, int hz100, int zeta100)
 {
     int w = 6434 * hz100 / 100;                             /* 2 pi hz, 1/1024 */
     long long w2 = (long long)w * w; int dmp = 2 * zeta100 * w / 100;   /* 1/2^20, 1/1024 */
+    /* A Live LUT wrap can span 28,000 px. Animate only the last 2,048 px
+     * so the required speed fits in 16.16, discarding momentum on a cut. */
+    const int limit = Q16(2048);
+    long long gap = (long long)target - s->x;
+    if (gap > limit || gap < -limit) {
+        s->x = gap > 0 ? target - limit : target + limit;
+        s->v = 0;
+    }
     while (dt > 0) {
         int h = dt > 8 ? 8 : dt, hk = h * 65536 / 1000;      /* step in seconds, 1/65536 */
         long long a = ((w2 * (long long)(target - s->x)) >> 20) - (((long long)dmp * s->v) >> 10);
-        s->v += (int)((a * hk) >> 16);
+        /* Bound the resulting speed, including momentum from the previous target. */
+        long long v = s->v + ((a * hk) >> 16);
+        const int speed = Q16(32767);
+        s->v = v > speed ? speed : v < -speed ? -speed : (int)v;
         s->x += (int)(((long long)s->v * hk) >> 16);
         dt -= 8;
     }

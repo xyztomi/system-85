@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-packaging test-release typecheck
+.PHONY: check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
 check: test visual
 	git diff --check HEAD
@@ -22,16 +22,27 @@ DISPLAY_CASES := gui-first before-timeout timeout busy suppressed
 SANITIZERS := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 
 test-display: developer/out/handoff
-test-sanitize: developer/out/handoff-sanitized visual-sanitize
+test-sanitize: developer/out/handoff-sanitized spring-sanitize visual-sanitize
 test-display test-sanitize:
 	@set -e; for scenario in $(DISPLAY_CASES); do $< "$$scenario"; done
 
-developer/out/handoff-sanitized developer/out/sim-sanitized: HOST_FLAGS := $(SANITIZERS)
+developer/out/handoff-sanitized developer/out/spring-sanitized developer/out/sim-sanitized: HOST_FLAGS := $(SANITIZERS)
 HOST_FLAGS := -O2
 
 developer/out/handoff developer/out/handoff-sanitized: $(DISPLAY_SRC) developer/src/disp.h developer/src/hud.h developer/src/plat.h Makefile
 	mkdir -p developer/out
 	$(CC) $(HOST_FLAGS) $(DISPLAY_FLAGS) $(DISPLAY_SRC) -o $@
+
+# Link the real spring without pulling in the renderer and its camera dependencies.
+SPRING_LD := -Wl,$(if $(filter Darwin,$(shell uname -s)),-dead_strip,--gc-sections)
+test-spring: developer/out/spring
+	$<
+spring-sanitize: developer/out/spring-sanitized
+	$<
+
+developer/out/spring developer/out/spring-sanitized: developer/test/ui/spring.c developer/src/ui.c $(wildcard developer/src/*.h) Makefile
+	mkdir -p developer/out
+	$(CC) $(HOST_FLAGS) -Ideveloper/src -ffunction-sections -fdata-sections $(filter %.c,$^) $(SPRING_LD) -o $@
 
 # Compile the v1.2 camera sources without linking or reading firmware images.
 check-arm:
@@ -41,7 +52,7 @@ check-arm:
 		-fno-pic -mno-unaligned-access -ffunction-sections -fdata-sections -I../../sdk -I../../src \
 		-DNOVA_FW=12 -c ../../src/*.c ../../src/tramp.S
 
-test: test-display test-packaging
+test: test-display test-spring test-packaging
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:

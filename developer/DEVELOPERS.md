@@ -289,6 +289,13 @@ are git-ignored there. `emu.py` and the tests look in `GX80_ROOT` first, then wa
 
 ### 6.2 Test list
 
+Run `make test-spring` from the Git root with a host C compiler. The check calls
+`spring_step` from `src/ui.c` at the list and highlight settings. It allows 60 px of
+overshoot on jumps of 300, 2,049, 28,000 and 32,000 px in either direction and
+reverses a 28,000 px jump after 64 ms. Each run must stop exactly at the latest
+target within three seconds. Single rows and picker sheets also have a per-frame
+travel limit of one quarter of the move. This checks simulated time, not camera frame rates.
+
 Run `make test-display` from the Git root to check menu close and reopen without firmware.
 The host drives the LCD swap hooks and timeout poll in five orders. A present can finish between
 the timeout decision and the state write, during the wait or after its 300 one-tick sleeps.
