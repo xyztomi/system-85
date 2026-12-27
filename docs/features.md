@@ -19,13 +19,18 @@ passed simulator tests and still need camera verification, including button mapp
 
 ## Film simulations
 
-Open the shelf from the home screen and browse films like rolls on a shelf: **Colour, Slide, B&W, Cine, Camera,
+Open **Film** on Home to compare stocks by category. **Colour, Slide, B&W, Cine, Camera,
 Creative**. There are **82 film stocks** and **14 Lumix looks**. Each film is a real 3D colour table applied by the
 camera's own colour hardware, on a neutral base.
 
+On the SYSTEM 85 shelf, the centre card is the film you are browsing. **Loaded** marks the active film.
+Tap a side card or press ◀/▶ to browse. Tap the centre card or press **SET** to load it.
+The bars below the cards rate punch, colour and grain on a five-point scale. A dash means no rating.
+Tap the description or press **PLAY** for details, including the film canister.
+
 ### SYSTEM 85 film favourites and RECENT
 
-Press **Fn1** or tap the star beside the film name to add or remove a favourite. An accent-coloured star
+Press **Fn1** or tap the star beside the film description to add or remove a favourite. An accent-coloured star
 means the film is saved. Tap **FAV** or use ▲/▼ to browse your favourites. **SET** still loads or unloads
 the selected film. **PLAY** opens details and **DISP** tries films live. Camera style turns the film off
 and has no star.
@@ -84,7 +89,7 @@ The menu calls this feature **Live LUT**. It supports built-in LUTs and files on
 ### SYSTEM 85 browsing and favourites
 
 - **Browsing:** Press Up at the first row or Down at the last to wrap around. You can reverse direction while the list is moving. The highlight settles on your latest selection.
-- **Favourites** — Highlight a LUT and press **PLAY**, or tap its star. You can also tap the PLAY hint while it is visible. A favourite uses your chosen accent colour (amber by default). SET or tapping the name still applies the LUT or switches it off. Open **Favourites** below Off to browse your stars. Select **All LUTs** to return, even when the last star is removed.
+- **Favourites** — Highlight a LUT and press **PLAY**, or tap its star. You can also tap the PLAY hint while it is visible. A favourite uses your chosen accent colour (lime by default). SET or tapping the name still applies the LUT or switches it off. Open **Favourites** below Off to browse your stars. Select **All LUTs** to return, even when the last star is removed.
 - Close the menu to let settings save. Up to 48 stars are stored. **Favourites full** means the existing stars are unchanged. Missing LUTs keep their slots and reappear when restored. Replacing a `.CUB` under the same name leaves the new look unstarred. Restoring the original file brings the star back.
 
 ### LUT sources and controls
@@ -216,7 +221,7 @@ row.
 
 - **Language** – *Auto* follows the camera's language. See [Languages](languages.md).
 - **Menu style** – Classic or S9; **S9 menu guide line**; **S9 selection colour** (yellow or amber).
-- **Accent colour** – Yellow, Red, Teal, Mono.
+- **Accent colour** – Lime is the default for new settings. Saved Yellow, Red, Teal and Mono choices are preserved.
 - **Open menu with** – hold MENU, DISP. or Fn1 (a short press keeps its normal function).
 - **Status chip in live view**, **Start-up indicator** (Off / LED / Screen / LED + Screen), **Touch control**.
 - **Camera menu theme** – restyles the camera's own menus like recent Lumix bodies, in five steps

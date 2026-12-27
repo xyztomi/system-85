@@ -1069,9 +1069,6 @@ Fine-tune
 Strength, tone and colour on top of the film
 = Intensité, tons et couleur par-dessus le film
 
-Formula
-= Formule
-
 Opacity
 = Opacité
 
@@ -1141,26 +1138,8 @@ Back
 Peek
 = Aperçu
 
- loaded
-=  chargé
-
- films on the shelf
-=  films sur l'étagère
-
-Off  ·  
-= Non  ·  
-
- LUTs
-=  LUT
-
-No film
-= Aucun film
-
 Camera colour
 = Couleurs de l'appareil
-
-Tap to load a film
-= Touchez pour charger un film
 
 IN CAMERA
 = DANS L'APPAREIL
@@ -1203,9 +1182,6 @@ Switch the 3D LUT stage off: the camera's own colour
 
 V-Log L: sets the V-Log L curve and feeds the LUT V-Log, for real-time preview
 = Applique V-Log L pour l’aperçu de la LUT
-
-Tap to load it into the camera's 9x9x9 colour table, tap again to switch it off
-= Touchez pour la charger dans la table couleur 9x9x9 de l'appareil, touchez encore pour la désactiver
 
 READING THE CARD…
 = LECTURE DE LA CARTE…
@@ -1850,3 +1826,6 @@ Classic
 
 Home
 = Accueil
+
+Lime
+= Vert citron

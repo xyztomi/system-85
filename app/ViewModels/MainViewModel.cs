@@ -304,7 +304,7 @@ public sealed class MainViewModel : Observable
         Headline = headline; Body = body; Button = button; Secondary = secondary; CheckboxLabel = checkbox;
         IsDanger = style == "danger";
         _lock = m.Bool("lock") || _kind == "update";
-        var tint = style switch { "danger" => "#E5484D", "warn" => "#E08A00", _ => "#4F7CFF" };
+        var tint = style switch { "danger" => "#E5484D", "warn" => "#E08A00", _ => "#68A12E" };
         IconBrush = new SolidColorBrush(Color.Parse(tint));
         var c = Color.Parse(tint);
         IconBack = new SolidColorBrush(Color.FromArgb(0x26, c.R, c.G, c.B));

@@ -663,9 +663,6 @@ Back
 Peek
 = Podgląd
 
-No film
-= Bez filmu
-
 Camera colour
 = Kolory aparatu
 
@@ -961,3 +958,6 @@ Classic
 
 Home
 = Start
+
+Lime
+= Limonkowy

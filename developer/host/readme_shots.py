@@ -34,7 +34,7 @@ languages = {"it": 2, "de": 3}
 SHOTS = [
     # the classic menu
     ('home',            'M1 b2'),
-    ('film-shelf',      'S b30'),
+    ('film-shelf',      'S R b30'),
     ('film-detail',     'S b30 K100 b10'),
     ('film-finetune',   FT),
     ('tone-tuner',      FT + ' D D S'),
@@ -51,7 +51,7 @@ SHOTS = [
     ('exposure-picker', 'T2 M1 b2 t240,215 b10'),
     ('overlays',        'T4 M1'),
     ('frame-guides',    'T4 M1 S b10'),
-    ('interface',       'T5 M1 b2 d240,420,240,150,400 b40'),
+    ('interface',       'T5 D D D D D D b40'),
     ('tools',           'T6 M1'),
     ('about',           'T7 M1'),
     # Lumix S9-style menu (short MENU press when enabled)

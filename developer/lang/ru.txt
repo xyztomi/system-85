@@ -663,9 +663,6 @@ Back
 Peek
 = Просмотр
 
-No film
-= Без плёнки
-
 Camera colour
 = Цвета камеры
 
@@ -961,3 +958,6 @@ Classic
 
 Home
 = Главная
+
+Lime
+= Лайм

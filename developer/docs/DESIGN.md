@@ -1,6 +1,14 @@
 # SYSTEM 85 menu design
 
-The simulator uses unbranded page titles and a progress indicator. About shows SYSTEM 85, the version and the NOVA credit. The following notes document the original M-Film port from 19 November 2026.
+The simulator uses unbranded page titles and a progress indicator. About shows SYSTEM 85, the version and the NOVA credit. The current classic layout uses a 720 × 480 canvas. Home has three columns of 224 × 112 tiles with 8 px gaps. Both hit testing and arrow navigation use `home_rect`. The separate Fine-tune slot keeps Down from Film intact. The dial still follows the original section order.
+
+The default accent is Lime (settings index 4). Indices 0–3 retain their original meanings. The alternate S9 menu keeps its own selection colour. Interface draws help inside a full-width setting row. Pages with diagrams retain the preview column.
+
+The film shelf uses the existing spring and swipe sensitivity. Tap a side card to move, the centre card to load or unload, or the description for details. Ratings come from `filmdb.c`. Canister rendering remains in the loading animation and detail view.
+
+## Historical design notes
+
+The following notes document the original M-Film port from 19 November 2026.
 
 Screenshots: `tmp/dayUI/shots/` (47 PNGs, including side-by-side comparisons `compare_*_mfilm_vs_nova.png`).
 Tested in the simulator only. Nothing has run on the camera yet.

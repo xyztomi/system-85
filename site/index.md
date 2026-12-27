@@ -1,7 +1,12 @@
 # SYSTEM 85 handbook
 
 An independent menu project for the **Lumix GX85**, based on [NOVA](https://github.com/frxncyyy/nova).
-Explore the menus on your computer, save favourite looks and see how film history works.
+Explore the nine Home tiles, compare film stocks and try the controls on your computer.
+
+<div class="menu-preview">
+  <img src="assets/screens/home.webp" alt="Classic Home with nine touch targets and current settings">
+  <img src="assets/screens/film-shelf.webp" alt="Colour shelf with Punch, Colour and Grain ratings">
+</div>
 
 !!! info "Simulator preview"
     SYSTEM 85 has no camera release yet. Its menu changes have been tested in the simulator and still need camera verification.

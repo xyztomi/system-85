@@ -7,7 +7,7 @@ MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..'); os.ch
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out/s3/shots'; os.makedirs(OUT, exist_ok=True); TMP = 'out/sim/bootshots'; os.makedirs(TMP, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 def run(script): subprocess.run(['host/sim', TMP, script], check=True, stdout=subprocess.DEVNULL)
-# themes: Interface > Accent colour is cfg.theme (0 Lumix yellow, 1 Leica red, 2 Teal, 3 Mono) -- driven through the menu keys is long;
+# themes: Interface > Accent colour is cfg.theme (0 Yellow, 1 Red, 2 Teal, 3 Mono, 4 Lime) -- driven through the menu keys is long;
 # the sim script language has no direct setter, so only the default theme is rendered in sequence, plus each stage once.
 run('H b3 Zi Zp1 b2 !p1 Zp2 b1 !p2 Zp3 b1 !p3 Zr b30 @r1 b49 @f1 b6 @f2 b20 @gone')
 names = [('p1', 'starting, settings loaded'), ('p2', 'hooks in'), ('p3', 'features applied'), ('r1', 'ready'), ('f1', 'fading (2.6 s)'), ('f2', 'fading (2.8 s)'), ('gone', 'gone (3.5 s)')]

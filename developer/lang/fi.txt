@@ -663,9 +663,6 @@ Back
 Peek
 = Esikatselu
 
-No film
-= Ei filmiä
-
 Camera colour
 = Kameran värit
 
@@ -961,3 +958,6 @@ Classic
 
 Home
 = Alku
+
+Lime
+= Limenvihreä

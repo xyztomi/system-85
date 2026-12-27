@@ -663,9 +663,6 @@ Back
 Peek
 = Voorbeeld
 
-No film
-= Geen film
-
 Camera colour
 = Camerakleuren
 
@@ -961,3 +958,6 @@ Classic
 
 Home
 = Start
+
+Lime
+= Limoengroen
