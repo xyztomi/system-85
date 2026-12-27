@@ -2,7 +2,17 @@
 
 SYSTEM 85 is an independent GX85 interface project based on NOVA. Development starts with a camera-free preview on Apple Silicon. See the [session handoff](docs/agents/handoff.md), [contributor guide](CONTRIBUTING.md) and [project spec](https://github.com/xyztomi/system-85/issues/1).
 
-The material below describes upstream NOVA. Its downloads and installation instructions belong to that project. SYSTEM 85 has not released a camera build.
+**SYSTEM 85 has no camera release yet.** The simulator includes [film favourites and RECENT](docs/features.md#film-simulations)
+and [Live LUT favourites and scrolling changes](docs/features.md#real-time-luts). Press **Fn1** or tap the star
+to save a film to **FAV**. **RECENT** remembers the last eight distinct films loaded, newest first.
+Live previews leave that order unchanged. Host tests also exercise returning the display to the camera on menu close.
+These changes still need camera testing.
+
+## Upstream NOVA
+
+The downloads, installation instructions and first-person hardware reports below belong to upstream NOVA.
+Some simulator screenshots show the newer SYSTEM 85 controls. Mac packages built from this repository
+have [separate launcher instructions](docs/installation-first-time.md#macos). Local tests simulate signing and quarantine removal.
 
 ---
 
@@ -74,9 +84,7 @@ More screens: [docs/features.md](docs/features.md) and [docs/images/screens](doc
 ### Looks for photographers
 
 - **Film simulations** – 82 film stocks on a shelf of film canisters (colour negative, slide, black & white,
-  cinema, creative) plus 14 Lumix looks. Press **Fn1** or tap the star to save a film to **FAV**.
-  **RECENT** remembers the last eight films you loaded, newest first. Live previews leave the order unchanged.
-  Each film uses a 3D colour table. Set its strength, choose other scans
+  cinema, creative) plus 14 Lumix looks. Each film uses a 3D colour table. Set its strength, choose other scans
   of the same stock, and see its tone curve and a colour chart before you load it.
 - **Film WB** – applies each film's characteristic white-balance shift (for example warm golden tones on Gold 200 or
   cool tungsten balance on CineStill 800T) before the LUT so Auto WB does not wash it out, with manual **WB warmth**
@@ -116,11 +124,10 @@ More screens: [docs/features.md](docs/features.md) and [docs/images/screens](doc
 ### Menus
 
 - **NOVA's own touch menu** – large tiles, big buttons, drag to scroll, swipe from the left edge to go back,
-  *Peek* (DISP.) to see the picture while you adjust. Closing the menu returns the display to the camera automatically.
+  *Peek* (DISP.) to see the picture while you adjust.
 - **Lumix S9-style menu** – one modern menu for all 145 camera settings and NOVA, with **My Menu**.
 - **Camera menu theme** – gives the camera's own menus the look of recent Lumix cameras.
-- **Languages** – English built in; Italian, German, French and Spanish complete; Finnish, Polish, Russian,
-  Portuguese and Dutch partly translated. [More](docs/languages.md)
+- **Languages** – English is built in. See [translation coverage and English fallback](docs/languages.md).
 - **Start-up indicator** – a small chip and/or the camera's lamp shows that NOVA is starting and when it is ready.
 - **Settings are saved automatically** on the card.
 - **Shutter count** in *About*.

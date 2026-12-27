@@ -57,9 +57,9 @@ language and only the current one is read, into the free RAM above NOVA's image.
 camera's language byte) / English / … (19 entries). Latin-1, Latin Extended-A and Romanian are drawn by the built-in fonts
 (accented letters composed from base letter + mark: +29 KB); Cyrillic / Greek glyphs come per language from the card
 (Russian block 74 KB: fits the SD-boot build, not the PC-loaded NOVA.BIN, which then stays English for Russian).
-Shipped: Italian, German, French, Spanish (draft, complete), Finnish, Polish, Russian (partial: labels / choices / titles,
+Upstream s4 coverage: Italian, German, French, Spanish (drafts), Finnish, Polish, Russian (partial: labels / choices / titles,
 needs review). CJK / Thai / Arabic / Persian / Hindi / Vietnamese: out of scope (no glyphs). Contact sheets
-`out/s4/shots/`. How to translate: `lang/README.txt`.
+`out/s4/shots/`. See [current translation coverage](../../docs/languages.md) and `lang/README.txt`.
 
 ### Card layout (end users, s2+)
 | File | |

@@ -2,8 +2,9 @@
 
 [Home](../README.md) · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · **Features** · [Webcam](webcam.md) · [Languages](languages.md) · [Troubleshooting](troubleshooting.md)
 
-All screenshots come from NOVA's PC simulator, which runs the same menu code as the camera. All features listed below
-have been tested on my **Lumix GX80 (region EG)** running firmware **1.2 and 1.3**.
+The upstream NOVA author reported testing on a Lumix GX80 (region EG) with firmware 1.2 and 1.3.
+Screenshots come from the PC simulator. **SYSTEM 85 is unreleased.** Its menu changes below have
+passed simulator tests and still need camera verification, including button mapping and card saves.
 
 ---
 
@@ -22,6 +23,8 @@ Open the shelf from the home screen and browse films like rolls on a shelf: **Co
 Creative**. There are **82 film stocks** and **14 Lumix looks**. Each film is a real 3D colour table applied by the
 camera's own colour hardware, on a neutral base.
 
+### SYSTEM 85 film favourites and RECENT
+
 Press **Fn1** or tap the star beside the film name to add or remove a favourite. An accent-coloured star
 means the film is saved. Tap **FAV** or use ▲/▼ to browse your favourites. **SET** still loads or unloads
 the selected film. **PLAY** opens details and **DISP** tries films live. Camera style turns the film off
@@ -37,6 +40,8 @@ You can save up to **48 films**, separately from Live LUT favourites. Close the 
 before powering off. Card looks keep their stars when you move a file between LOOK01.GXL and LOOK12.GXL.
 Missing looks still occupy a slot. Restore the original file to see or remove its star. If you see
 **Favourites full**, remove a star before adding another.
+
+### Film details
 
 The detail screen shows the film's **tone curve** compared with the camera and a **24-patch colour chart** computed
 from the film itself. **Fine-tune** sets the **strength** (0 = plain camera, 100 = full film), lets you pick
@@ -74,11 +79,16 @@ camera's own. **Colour mixer:** saturation and hue for eight colour bands.
 
 ## Real-Time LUTs
 
-Like the Real-Time LUTs of newer Lumix cameras (called **Live LUT** in NOVA's menu):
+The menu calls this feature **Live LUT**. It supports built-in LUTs and files on the card.
+
+### SYSTEM 85 browsing and favourites
 
 - **Browsing:** Press Up at the first row or Down at the last to wrap around. You can reverse direction while the list is moving. The highlight settles on your latest selection.
 - **Favourites** — Highlight a LUT and press **PLAY**, or tap its star. You can also tap the PLAY hint while it is visible. A favourite uses your chosen accent colour (amber by default). SET or tapping the name still applies the LUT or switches it off. Open **Favourites** below Off to browse your stars. Select **All LUTs** to return, even when the last star is removed.
 - Close the menu to let settings save. Up to 48 stars are stored. **Favourites full** means the existing stars are unchanged. Missing LUTs keep their slots and reappear when restored. Replacing a `.CUB` under the same name leaves the new look unstarred. Restoring the original file brings the star back.
+
+### LUT sources and controls
+
 - **300+ built-in LUTs** (film stocks, looks, false colour) plus two built-in V-Log LUTs.
 - **Your own LUTs:** standard `.cube` files (2 to 65 points) from a `LUTS` folder on the card, converted by the camera.
 - **Base:** *Camera style* (the LUT goes on top of your Photo Style or film) or *V-Log L* (for LUTs made for V-Log).
@@ -220,7 +230,7 @@ row.
 - **NOVA settings** – shows that settings are saved automatically (`NOVA.CFG`).
 - **Reset NOVA settings** – everything back to default (asks first).
 - **USB webcam (1080p, 30 fps)** – streams crisp 1920×1080 MJPEG over the camera's USB cable (virtual HDMI path,
-  no capture card needed) using the standalone **NOVA Webcam** app for Windows, macOS and Linux. Tested on my Lumix
+  no capture card needed) using the standalone **NOVA Webcam** app for Windows, macOS and Linux. The upstream author tested this on a Lumix
   GX80 (region EG) on Linux and Windows (firmware 1.2 and 1.3). Optional **Camera HUD** overlay *(experimental, off by
   default)*. Full guide: **[docs/webcam.md](webcam.md)**.
 - **Save / restore camera settings** – save the camera's settings to the card (`NOVACSnn.BIN`), check or delete a saved

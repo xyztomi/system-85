@@ -110,8 +110,13 @@ already installed it only finishes the card.
 
 ## macOS says the app cannot be opened
 
-The app is not signed by Apple. Double-click **`Fix-macOS.command`** next to it once (it removes the download
-quarantine and signs the app on your Mac), or right-click the app and choose *Open*.
+For a build from this repository, keep **`Fix-macOS.command`** beside the extracted app and double-click
+the command once. A quarantine warning means removal could not be confirmed. The launcher still tries
+to sign and verify the app locally. If either step fails, stop and save the error message and exit code.
+
+Look for `Signed and verified NOVA Installer.app.` or `Signed and verified NOVA Webcam.app.` before opening
+the app. If prompted, press Enter to close the launcher. See the [Installer](installation-first-time.md#macos)
+or [Webcam](webcam.md#macos) guide. Upstream NOVA downloads may use different messages or omit verification.
 
 ## My photos have a strong green, blue or orange cast
 

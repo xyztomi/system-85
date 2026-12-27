@@ -5,7 +5,7 @@
 Turn your Lumix DMC-GX80 / GX85 / GX7 Mark II running NOVA into a **1920×1080, 30 fps USB webcam** using only the
 camera's USB cable – no HDMI cable and no capture card needed.
 
-**Tested on hardware:** I tested this on my **Lumix GX80 (region EG)** running firmware **1.2 and 1.3** on both
+The upstream NOVA author tested this on a **Lumix GX80 (region EG)** running firmware **1.2 and 1.3** on both
 **Linux** and **Windows** (1080p 30 fps, low latency, direct OBS Virtual Camera on Windows). The **macOS** package is
 built from the same sources. The launcher was tested on macOS with simulated signing and quarantine tools.
 App launch and video capture on macOS remain unverified.

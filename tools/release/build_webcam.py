@@ -136,7 +136,7 @@ Third-party components: see THIRD-PARTY-NOTICES.txt.
 
 Turns a Lumix DMC-GX80 / GX85 / GX7 Mark II that runs NOVA into a webcam (1080p over the USB cable).
 Every time: NOVA running on the camera, recording mode, USB cable connected, then press Start in the app.
-Full guide: docs/WEBCAM.md
+Full guide: {docs}/WEBCAM.md
 """
 README_PLATFORM = {
     "linux-x64": "Start: run NOVA-Webcam. For a virtual camera other apps can pick you need v4l2loopback and USB\n"
@@ -144,10 +144,6 @@ README_PLATFORM = {
     "win-x64": "Start: double-click NOVA-Webcam.exe. Needs the WinUSB driver for the camera (Zadig, once) and OBS Studio\n"
                "to turn the picture into a webcam; the Set up button explains both.\n"
                "If Windows SmartScreen warns about an unknown publisher: More info > Run anyway.\n",
-    "osx-arm64": "Start: first double-click Fix-macOS.command once (removes the download quarantine and signs the app on\n"
-                 "this Mac), then open 'NOVA Webcam.app'. OBS Studio turns the picture into a webcam (Set up button).\n",
-    "osx-x64": "Start: first double-click Fix-macOS.command once (removes the download quarantine and signs the app on\n"
-               "this Mac), then open 'NOVA Webcam.app'. OBS Studio turns the picture into a webcam (Set up button).\n",
 }
 INFO_PLIST = bi.INFO_PLIST.replace("NOVA Installer", "NOVA Webcam").replace("org.nova-project.installer", "org.nova-project.webcam") \
     .replace("NOVA-Installer", "NOVA-Webcam")
@@ -160,7 +156,6 @@ def package(key: str, ver: str) -> Path:
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    text = README_COMMON.format(ver=ver) + "\n" + README_PLATFORM[key]
     icon = APP / "assets"
     if key.startswith("osx-"):
         app = stage / "NOVA Webcam.app"
@@ -172,7 +167,10 @@ def package(key: str, ver: str) -> Path:
         eng = build_engine(key, stage / "_engine")
         shutil.move(str(eng), str(res / "engine"))
         shutil.rmtree(stage / "_engine")
-        (stage / "README.txt").write_text(text)
+        text = README_COMMON.format(ver=ver, docs=f"{app.name}/Contents/Resources/engine/docs") + "\n"
+        (stage / "README.txt").write_text(
+            text + bi.macos_instructions(app) + "OBS Studio turns the picture into a webcam (Set up button).\n"
+        )
         for name, src in LICENSES.items():
             shutil.copy2(src, stage / name)
             shutil.copy2(src, res / name)
@@ -186,7 +184,8 @@ def package(key: str, ver: str) -> Path:
         shutil.move(str(eng), str(top / "engine"))
         shutil.rmtree(stage / "_engine")
         shutil.copy2(icon / "icon.png", top / "icon.png")
-        (top / "README.txt").write_text(text)
+        text = README_COMMON.format(ver=ver, docs="docs") + "\n"
+        (top / "README.txt").write_text(text + README_PLATFORM[key])
         for name, src in LICENSES.items():
             shutil.copy2(src, top / name)
         (top / "docs").mkdir(exist_ok=True)

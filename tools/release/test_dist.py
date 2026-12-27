@@ -336,7 +336,9 @@ class TestAppPackaging(unittest.TestCase):
         # Stub the two toolchains but exercise the real staging and ZIP writers.
         def engine(key, stage):
             folder = stage / "engine"
-            folder.mkdir(parents=True)
+            (folder / "docs").mkdir(parents=True)
+            for filename, source in builder.DOC_SOURCES.items():
+                shutil.copy2(source, folder / "docs" / filename)
             return folder
 
         # Reproduce the Windows default for text output even on a POSIX test host.
@@ -363,6 +365,13 @@ class TestAppPackaging(unittest.TestCase):
                         info = z.getinfo("Fix-macOS.command")
                         self.assertEqual((info.external_attr >> 16) & 0o777, 0o755)
                         script = z.read(info)
+                        readme = z.read("README.txt").decode()
+                        guide = readme.split("Full guide: ")[1].splitlines()[0]
+                        self.assertIn(guide, z.namelist())
+                    self.assertIn("Fix-macOS.command", readme)
+                    self.assertIn(f"Signed and verified {name}.app.", readme)
+                    self.assertIn("could not confirm removal of the download quarantine", readme)
+                    self.assertIn("If signing or verification fails, stop and save the error message and exit code.", readme)
                     self.assertEqual(info.create_system, 3)  # Unix permissions
                     self.assertTrue(script.startswith(b"#!/bin/sh\n"))
                     self.assertNotIn(b"\r", script)
@@ -379,6 +388,7 @@ class TestAppPackaging(unittest.TestCase):
                 archive = self.package(builder, target, Path(td))
                 # Python extractall discards the executable bit.
                 subprocess.run(["unzip", "-q", archive, "-d", root], check=True)
+                readme = (root / "README.txt").read_text()
                 cmd = root / "Fix-macOS.command"
                 self.assertTrue(os.access(cmd, os.X_OK))
                 (root / "xattr").write_bytes(b'#!/bin/sh\nexit "$ATTR_RC"\n')
@@ -406,6 +416,10 @@ class TestAppPackaging(unittest.TestCase):
                     self.assertEqual(calls, expected)
                     if sign or verify:
                         self.assertIn(f"failed for {app} (exit {sign or verify})", result.stderr)
+                    else:
+                        self.assertIn(f"Signed and verified {app}.", result.stdout)
+                    if attr:
+                        self.assertIn(result.stderr.strip(), readme)
                     self.assertEqual("Signed and verified" in result.stdout, not (sign or verify))
                     self.assertEqual("Warning" in result.stderr, bool(attr))
                     self.assertNotIn("Press Enter", result.stdout)

@@ -184,6 +184,9 @@ To only switch NOVA off for now, you do not need this: take the card out, or del
 
 ## What has been tested
 
+The hardware reports in this guide describe upstream NOVA. They do not cover SYSTEM 85 development
+features. The macOS launcher entry describes simulated tests of the scripts in this repository.
+
 | | Status |
 |---|---|
 | Firmware 1.2, Lumix GX80 (region EG) | installed from Panasonic's stock firmware, all NOVA features tested from the card, and removed back to stock several times on my GX80 |
