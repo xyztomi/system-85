@@ -610,14 +610,14 @@ int feat_lut_starred(int idx)
     if (idx >= first_cube && !cube_verified[idx - first_cube]) return 0;
     return star_index(lut_ids[idx]) >= 0;
 }
-int feat_lut_toggle_star(int idx)
+star_result feat_lut_toggle_star(int idx)
 {
-    if (idx >= first_cube && !verify_cube(idx)) return -2;
+    if (idx >= first_cube && !verify_cube(idx)) return STAR_READ_FAILED;
     int i = star_index(lut_ids[idx]);
-    if (i >= 0) { stars[i] = stars[--n_stars]; return 0; }
-    if (n_stars == MAX_STARS) return -1;
+    if (i >= 0) { stars[i] = stars[--n_stars]; return STAR_REMOVED; }
+    if (n_stars == MAX_STARS) return STAR_FULL;
     stars[n_stars++] = lut_ids[idx];
-    return 1;
+    return STAR_ADDED;
 }
 static lut_id fingerprint(char source, const u8 *bytes, int n)
 {

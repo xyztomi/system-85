@@ -103,7 +103,7 @@ static int pick_cols, pick_chip_w, pick_list, pick_pend = -1, conf_focus;
 static spring sh_scroll; static int sh_scroll_to, sh_fling;  /* long picker list: scroll in px (spring + fling) */
 /* touch */
 enum { M_NONE, M_SCROLL, M_SHELF, M_SHELFV, M_EDGE, M_SWIPE, M_SCRUB, M_SLIDER, M_SHEET };
-static struct { int down, drag, axis, x0, y0, x, y, lx, ly, start, mode, id, kind, sval, repeated, nrep; u32 t0, lt, tn, next; int vel; } tc;
+static struct { int down, drag, axis, x0, y0, x, y, lx, ly, start, mode, id, kind, sval, repeated, nrep; u32 t0, lt, tn, next, hint_key; int vel; } tc;
 static int touch_mode;                               /* 1 after a touch, 0 after a key: decides whether the key hints show */
 static u32 tap_t; static int tap_x = -1, tap_y;           /* last tap that changed the screen (two quick taps must not fall through) */
 static int list_bot(void) { return touch_mode ? LIST_BOT_TOUCH : LIST_BOT_KEYS; }
@@ -493,8 +493,11 @@ static void key_page(u32 k)
 }
 static void toggle_star(int row)
 {
-    int result = feat_lut_toggle_star(lr_val[row]);
-    if (result < 0) { menu_toast(result == -2 ? "Could not read that LUT" : "Favourites full", 1500); return; }
+    switch (feat_lut_toggle_star(lr_val[row])) {
+    case STAR_READ_FAILED: menu_toast("Could not read that LUT", 1500); return;
+    case STAR_FULL: menu_toast("Favourites full", 1500); return;
+    case STAR_ADDED: case STAR_REMOVED: break;
+    }
     build_lut();
     if (favourites) {
         L.sel = clampi(row, 0, nlr - 1);
@@ -770,16 +773,27 @@ void menu_touch(int x, int y, int state)
     if (!g_open) return;
     u32 t = p_ticks();
     if (state == 1) {
-        touch_mode = 1;
+        /* Keep the hint row visible until release so the touch cannot hit a list row underneath. */
+        tc.hint_key = 0;
+        if (!touch_mode && stk[sp].scr == SC_LUT && !compact && !picker && !confirm && !adj)
+            ui_hint_hit(x, y, &tc.hint_key);
+        touch_mode = !tc.hint_key;
         if (tap_x >= 0 && now - tap_t < 300 && ABS(x - tap_x) < 50 && ABS(y - tap_y) < 50) { tc.down = 0; return; }   /* the second of two quick taps after a screen change */
         tc.down = 1; tc.drag = 0; tc.axis = 0; tc.x0 = tc.lx = tc.x = x; tc.y0 = tc.ly = tc.y = y; tc.t0 = tc.lt = t; tc.tn = now; tc.next = now + 380;
         tc.vel = 0; tc.mode = M_NONE; tc.repeated = 0; tc.nrep = 0; tc.kind = 0;
+        if (tc.hint_key) { tc.id = -1; return; }
         tc.id = ui_hit_find(x, y, TOUCH_SLOP, &tc.kind);
         if ((L.fling > 300 || L.fling < -300) && in_list(x, y)) tc.id = -1;   /* a touch that catches a moving list only stops it */
         L.fling = 0; if (sh_fling > 300 || sh_fling < -300) tc.id = -1; sh_fling = 0;
         if (tc.kind & HK_SLIDER) { tc.mode = M_SLIDER; adj_from_x(x); }
         return; }
     if (!tc.down) return;
+    if (tc.hint_key) {
+        u32 key;
+        if (!ui_hint_hit(x, y, &key) || key != tc.hint_key) tc.down = 0;
+        else if (state == 2) { tc.down = 0; menu_key(key, key); }
+        return;
+    }
     if (state == 3) {
         int dx = x - tc.x0, dy = y - tc.y0;
         if (!tc.drag && (ABS(dx) > DRAG_TH || ABS(dy) > DRAG_TH)) {
