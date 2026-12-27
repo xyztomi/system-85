@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: check-docs test-films check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
+.PHONY: handbook check-docs test-films check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
 check-ui: check-strings check-films visual check-arm test-sanitize
 
@@ -12,6 +12,9 @@ check-strings:
 docs-shots:
 	@test -n "$(SHOTS)" || { echo "Choose a screenshot filter, e.g. make docs-shots SHOTS=lut"; exit 2; }
 	uv run --no-project --python 3.13 --with pillow==13.0.0 developer/host/readme_shots.py --both "$(SHOTS)"
+
+handbook:
+	uv run --no-project --python 3.13 --with zensical==0.1.8 tools/build_handbook.py
 
 check-docs:
 	python3 tools/check_docs.py
@@ -26,7 +29,7 @@ finish:
 	python3 tools/doctor.py --finish
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/test_check_docs.py tools/test_languages.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest

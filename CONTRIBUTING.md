@@ -40,6 +40,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | --- | --- |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional [language fonts](developer/DEVELOPERS.md#language-pack-fonts), release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
+| `make handbook` | Builds the searchable Pages guides with uv and Zensical. Checks rendered links, screenshots and search coverage. Runs in CI. |
 | `make check-ui` | Pre-review UI checks. Compares generated film data and English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
 | `make test-films` | Builds the simulator and runs the film favourites and RECENT interactions. |
 | `make check-films` | Compares filmdb.c and filmdb.h against [offline generation](developer/DEVELOPERS.md#film-favourites) with cached ratings. Runs in `make check` and macOS CI without writing files. |

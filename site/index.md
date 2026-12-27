@@ -1,0 +1,44 @@
+# SYSTEM 85 handbook
+
+An independent menu project for the **Lumix GX85**, based on [NOVA](https://github.com/frxncyyy/nova).
+Explore the menus on your computer, save favourite looks and see how film history works.
+
+!!! info "Simulator preview"
+    SYSTEM 85 has no camera release yet. Its menu changes have been tested in the simulator and still need camera verification.
+
+<div class="grid cards" markdown>
+
+-   **Run the simulator**
+
+    Build a preview and render your first menu screens without a camera.
+
+    [Get started →](simulator.md)
+
+-   **Film favourites and RECENT**
+
+    Pin up to 48 films and return to the last eight you loaded.
+
+    [Browse the film shelf →](../docs/features.md#system-85-film-favourites-and-recent)
+
+-   **Live LUTs**
+
+    Choose a base style, preview the effect and star LUTs for quick access.
+
+    [Explore Live LUTs →](../docs/features.md#real-time-luts)
+
+-   **Languages**
+
+    Choose a menu language and see which translations are still in progress.
+
+    [Check coverage →](../docs/languages.md)
+
+</div>
+
+## Already using NOVA?
+
+The original [NOVA releases](https://github.com/frxncyyy/nova/releases) cover the GX80, GX85 and GX7 Mark II.
+Start with the [installation risks](../docs/installation-first-time.md#the-risks-plainly), [update an existing installation](../docs/using-nova.md#updating)
+or [troubleshoot a problem](../docs/troubleshooting.md).
+
+NOVA and the installer are distributed under the [MIT licence with the Commons Clause](../LICENSE).
+[NOVA Webcam](../docs/webcam.md#licence) has a separate licence.

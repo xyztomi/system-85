@@ -1,0 +1,62 @@
+site_name: SYSTEM 85
+site_description: GX85 simulator handbook and upstream NOVA camera guides
+site_url: https://xyztomi.github.io/system-85/
+repo_url: https://github.com/xyztomi/system-85
+repo_name: xyztomi/system-85
+use_directory_urls: false
+copyright: SYSTEM 85 is an independent project based on NOVA by frxncyyy. Neither project is affiliated with Panasonic.
+theme:
+  name: material
+  logo: assets/icon.svg
+  favicon: assets/icon.svg
+  font: false
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Use dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Use light mode
+extra_css: [assets/handbook.css]
+plugins: [search]
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+validation:
+  links:
+    anchors: warn
+nav:
+  - Start here: index.md
+  - SYSTEM 85:
+      - Simulator quickstart: simulator.md
+      - Features and controls: features.md
+      - Languages: languages.md
+  - Upstream NOVA:
+      - First installation: install.md
+      - Using and updating NOVA: update.md
+      - Region unlock: region-unlock.md
+      - USB webcam: webcam.md
+      - Troubleshooting: faq.md
+  - Project:
+      - Developer guide: https://github.com/xyztomi/system-85/blob/main/developer/DEVELOPERS.md
+      - Report an issue: https://github.com/xyztomi/system-85/issues
+      - Licence: https://github.com/xyztomi/system-85/blob/main/LICENSE
