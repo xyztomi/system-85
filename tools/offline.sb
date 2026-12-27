@@ -1,13 +1,15 @@
 (version 1)
 (deny default)
 (import "dyld-support.sb")
+(deny iokit-open-service iokit-open-user-client mach-lookup network-outbound)
+(deny file-read* file-write* (subpath "/Volumes") (regex #"^/dev/r?disk"))
 (allow signal (target self))
 (allow process-fork sysctl-read)
 (allow process-exec (literal (param "PYTHON")) (literal (param "APP")))
 (allow file-read* file-map-executable
     (subpath "/System/Library") (subpath "/usr/lib")
-    (subpath (param "RUNTIME")) (literal (param "PYTHON"))
-    (subpath (param "INSTALLER")))
+    (subpath (param "RUNTIME")) (literal (param "PYTHON")))
+(allow file-read* (subpath (param "INSTALLER")))
 (allow file-read* file-write* (subpath (param "WORK")))
 (allow file-read* (literal "/dev/urandom") (literal "/dev/random"))
 (allow file-read-metadata file-test-existence

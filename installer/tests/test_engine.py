@@ -15,8 +15,7 @@ INSTALLER = Path(helpers.__file__).resolve().parent.parent
 
 def engine_args():
     if os.environ.get("SYSTEM85_HOST_ONLY") == "1":
-        # Demo still checks real USB readiness before entering the scripted flow.
-        return ["-c", "from gx80inst import cli; cli.selftest = lambda *a, **kw: 0; raise SystemExit(cli.main())"]
+        return [str(INSTALLER / "tests/offline_engine.py")]
     return ["-m", "gx80inst"]
 
 

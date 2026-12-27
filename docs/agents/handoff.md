@@ -8,7 +8,7 @@ For off-camera verification, read [spec #31](https://github.com/xyztomi/system-8
 
 For the earlier menu and macOS work, see [spec #1](https://github.com/xyztomi/system-85/issues/1). Use the [live tracker](issue-tracker.md) to select one open child of the relevant spec without open blockers. The [adoption review](adoption-review.md) records upstream candidates at specific commits. Follow [GitHub Flow](../../CONTRIBUTING.md#github-flow).
 
-Run [isolated installer checks](../verification.md#isolated-installer-checks) on macOS. A nested sandbox may refuse to start. Never fall back to unisolated discovery. See the [baseline audit](offline-audit.md) for historical gaps.
+Run [isolated installer checks](../verification.md#isolated-installer-checks) on macOS. Review the [isolation controls](offline-isolation.md) before adding scenarios. A nested sandbox may refuse to start. Never fall back to unisolated discovery. See the [baseline audit](offline-audit.md) for historical gaps.
 
 ## Development baseline
 
