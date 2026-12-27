@@ -88,7 +88,7 @@ static void node_rgb(int i, int rgb[3])
 {
     int icr = i % 9, icb = (i / 9) % 9, iy = i / 81;
     int y = iy * 32 > 255 ? 255 : iy * 32, cb = (icb * 32 > 255 ? 255 : icb * 32) - 128, cr = (icr * 32 > 255 ? 255 : icr * 32) - 128;
-    int yq = y << 16, cbq = cb << 16, crq = cr << 16;          /* Q16 8-bit units */
+    int yq = y << 16, cbq = cb * 65536, crq = cr * 65536;          /* Q16 8-bit units */
     if (g_lift) { yq = (32 << 16) + y * 57344; cbq = cb * 57344; crq = cr * 57344; }   /* v = 32/255 + 0.875 y, chroma x 0.875 */
     rgb[0] = yq + (int)(((s64)crq * 91881) >> 16);                                       /* 1.402    */
     rgb[1] = yq - (int)(((s64)cbq * 22553) >> 16) - (int)(((s64)crq * 46802) >> 16);    /* 0.344136, 0.714136 */
