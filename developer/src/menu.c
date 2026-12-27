@@ -89,7 +89,6 @@ static unsigned char lr_kind[MAXR]; static short lr_val[MAXR]; static int nlr; s
 /* shelf */
 static int sh_list[160], sh_n, sh_group, sh_target, sh_group_at[SH_COUNT], sh_nudge, sh_loading; static u32 sh_load_t0;
 static spring sh_pos, sh_drop; static int sh_drop_dir;
-static int recent[8], nrecent;
 static int chip_w[3], chip_x[3], chip_vx[3];
 /* detail */
 static int dt_film, dt_focus; static spring dt_spin;
@@ -299,7 +298,11 @@ static int shelf_of(int f) { if (f > n_looks) return SH_CARD; if (f == 0) return
 static int shelf_fill(int g, int want)
 {
     int at = 0; sh_group = g; sh_n = 0;
-    if (g == SH_RECENT) { for (int i = 0; i < nrecent; i++) { if (recent[i] == want) at = sh_n; sh_list[sh_n++] = recent[i]; } return at; }
+    if (g == SH_RECENT) {
+        sh_n = feat_recent_films(sh_list);
+        for (int i = 0; i < sh_n; i++) if (sh_list[i] == want) return i;
+        return 0;
+    }
     if (g == SH_LUMIX) { if (want == 0) at = 0; sh_list[sh_n++] = 0; }
     for (int f = 1; f <= look_count() && sh_n < 160; f++) if (g == SH_FAV ? feat_film_starred(f) : shelf_of(f) == g) sh_list[sh_n++] = f;
     for (int i = 1; i < sh_n; i++) { int v = sh_list[i], j = i; while (j > 0 && film_cmp(sh_list[j - 1], v) > 0) { sh_list[j] = sh_list[j - 1]; j--; } sh_list[j] = v; }
@@ -318,7 +321,7 @@ static int film_cmp(int a, int b)                 /* shelf order: brand as M-Fil
     const char *p = x->stock, *q = y->stock; while (*p && *p == *q) p++, q++; if (*p != *q) return (u8)*p - (u8)*q;
     return a - b;
 }
-static int shelf_visible(int g) { if (g == SH_RECENT) return nrecent > 0; if (g == SH_CARD) return look_count() > n_looks; return 1; }
+static int shelf_visible(int g) { if (g == SH_CARD) return look_count() > n_looks; return 1; }
 static void chips_layout(void)
 {
     static const char *lab[3] = { "ISO", "PROCESS", "TYPE" }; const char *wide[3] = { "3200", "ECN-2", "Formula" }; int total = 0;
@@ -328,8 +331,8 @@ static void chips_layout(void)
 static void shelf_enter(void)
 {
     int f = cfg.look; if (f < 0 || f > look_count()) f = 0;
-    sh_target = nrecent ? shelf_fill(SH_RECENT, f) : 0;
-    if (!nrecent || sh_list[sh_target] != f) sh_target = shelf_fill(f || nrecent ? shelf_of(f) : SH_COLOUR, f);
+    sh_target = shelf_fill(SH_RECENT, f);
+    if (!sh_n || sh_list[sh_target] != f) sh_target = shelf_fill(f || sh_n ? shelf_of(f) : SH_COLOUR, f);
     sh_pos.x = (sh_target << 16) - Q16(6) / 10; sh_pos.v = 0; sh_drop.x = sh_drop.v = 0; sh_nudge = 0; sh_loading = 0; chips_layout();
 }
 static void shelf_switch(int dir)
@@ -340,10 +343,20 @@ static void shelf_switch(int dir)
     sh_target = sh_group_at[g] >= 0 && sh_group_at[g] < sh_n ? sh_group_at[g] : at;
     sh_pos.x = sh_target << 16; sh_pos.v = 0; sh_drop.x = Q16(1); sh_drop.v = 0; sh_drop_dir = dir;
 }
-static void load_film(int f)
+static void preview_film(int f)
 {
     feat_film_loading(); cfg.look = f; feat_apply_look();
-    if (f > 0) { int k = 0; for (int i = 0; i < nrecent; i++) if (recent[i] != f && k < 7) recent[k++] = recent[i]; for (int i = k; i > 0; i--) recent[i] = recent[i - 1]; recent[0] = f; nrecent = k + 1; }
+}
+static void load_film(int f)
+{
+    preview_film(f);
+    if (!f) return;
+    feat_record_film(f);
+    sh_group_at[SH_RECENT] = 0;
+    if (sh_group == SH_RECENT) {
+        sh_target = shelf_fill(SH_RECENT, f);
+        sh_pos.x = sh_pos.v = 0;
+    }
 }
 /* screen entry; fresh = 1 when pushed (not returning) */
 static void enter(int fresh)
@@ -622,7 +635,7 @@ static void key_adjust(u32 k)
     if (k & (K_RIGHT | K_UP | K_DIAL)) change(adj, 1);
     if (k & (K_MENU | K_FN2 | K_HALF)) adj = 0;
 }
-static int peek_film_step(int d) { shelf_step(d); if (sh_n) { load_film(sh_list[sh_target]); } return 1; }
+static int peek_film_step(int d) { shelf_step(d); if (sh_n) { preview_film(sh_list[sh_target]); } return 1; }
 static void key_peek(u32 k)
 {
     int s = stk[sp].scr;
@@ -1331,15 +1344,15 @@ static void draw_loading(void)
         b[0] = 0; s_cat(b, film_name(f)); s_cat(b, "  ·  "); s_cat(b, look_get(f)->name);
         g_textb_cfit(&F_SM, 360, DESC_Y + 8, b, ALPHA(C_TEXT2, a), 0, 680); }
 }
-static const char empty_favourites[] = "No favourites yet";
+static const char *empty_shelf(void) { return sh_group == SH_RECENT ? "No recent films" : "No favourites yet"; }
 static void draw_shelf(void)
 {
     can_stage(FLOOR_Y, 150); status_slim("Film", 0);
     if (sh_loading) { draw_loading(); return; }
     draw_static(255);
     if (!sh_n) {
-        g_textb_cfit(&F_XL, 360, 216, empty_favourites, C_TEXT, 0, 680);
-        g_textb_cfit(&F_SM, 360, 252, "Choose a film and tap its star or press Fn1.", C_TEXT2, 0, 680);
+        g_textb_cfit(&F_XL, 360, 216, empty_shelf(), C_TEXT, 0, 680);
+        g_textb_cfit(&F_SM, 360, 252, sh_group == SH_RECENT ? "Load a film to see it here." : "Choose a film and tap its star or press Fn1.", C_TEXT2, 0, 680);
         if (!touch_mode) {
             hint h[] = { { "^v", "Shelf", K_DOWN }, { "Fn2", "Back", K_FN2 } };
             ui_hints(h, 2);
@@ -1545,12 +1558,12 @@ int menu_test_film_preview(void)
 const char *menu_test_visible_film(void)
 {
     if (!g_open || compact || stk[sp].scr != SC_SHELF || sh_loading) return 0;
-    return sh_n ? film_name(sh_list[visible_slot()]) : empty_favourites;
+    return sh_n ? film_name(sh_list[visible_slot()]) : empty_shelf();
 }
 #endif
 const char *menu_test_label(void)
 {
-    if (g_open && stk[sp].scr == SC_SHELF) return sh_n ? film_name(sh_list[sh_target]) : empty_favourites;
+    if (g_open && stk[sp].scr == SC_SHELF) return sh_n ? film_name(sh_list[sh_target]) : empty_shelf();
     return g_open && L.sel >= 0 && L.sel < L.n ? test_label(L.sel) : 0;
 }
 int menu_test_select(const char *w)

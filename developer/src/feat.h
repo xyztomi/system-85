@@ -67,6 +67,9 @@ void feat_webcam_toggle(void); const char *feat_webcam_text(void); int feat_webc
 #define MAXLUT 340
 int feat_lut_starred(int idx);
 typedef enum { STAR_ADDED, STAR_REMOVED, STAR_FULL, STAR_READ_FAILED } star_result;
+#define MAX_RECENT 8
+int feat_recent_films(int films[MAX_RECENT]);
+void feat_record_film(int film);
 int feat_film_starred(int film);
 star_result feat_film_toggle_star(int film);
 star_result feat_lut_toggle_star(int idx);

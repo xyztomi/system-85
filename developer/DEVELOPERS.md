@@ -145,25 +145,31 @@ Trace the classic shelf in [menu.c](src/menu.c). From `developer/`, run
 `host/sim out "S Q d650,180,60,180,100 @moving ?visible ? Q ?visible ?"`.
 During the swipe the centred film is Portra 400 and the destination is Portra 400VC.
 After settling, both report Portra 400VC. The host query `?visible` uses the renderer’s
-nearest slot. It returns the empty message on empty FAV and `-` outside the shelf, during
+nearest slot. It returns the empty message on empty FAV or RECENT and `-` outside the shelf, during
 loading or in live preview. Use a frame for actual text visibility during fades.
 
 | Action | Current effect |
 |---|---|
 | Browse with arrows, swipes or detail navigation | `sh_target` selects the destination. `visible_slot()` follows the carousel. Browsing leaves the applied film and history alone. |
 | Fn1 or star | `stop_on_visible_film()` stops the carousel on the centred film. `toggle_film_star()` changes favourites independently of film application. |
-| SET or centre tap on the shelf, or Load in detail | `shelf_load()` or `key_detail()` calls `load_film()`. It updates `cfg.look`, calls `feat_apply_look()` and moves positive film IDs to the front of the eight-entry RAM history. Unload and Camera style use zero. |
-| DISP or Try live, then step | `peek_film_step()` also calls `load_film()`. Exiting with DISP, Fn2 or SET leaves the previewed look in place. Today these steps also update RAM history. |
-| Reopen the shelf | `shelf_enter()` prefers RECENT when it contains the applied film. A process restart clears RECENT. |
+| SET or centre tap on the shelf, or Load in detail | `shelf_load()` or `key_detail()` calls `load_film()`. It updates `cfg.look`, calls `feat_apply_look()` and moves positive film IDs to the front of the eight-entry history. Unload and Camera style use zero. |
+| DISP or Try live, then step | `peek_film_step()` calls `preview_film()`. Exiting with DISP, Fn2 or SET leaves the previewed look in place. History stays unchanged. |
+| Reopen the shelf | `shelf_enter()` prefers RECENT when it contains the applied film. |
 
-[Issue #9](https://github.com/xyztomi/system-85/issues/9) requires separating explicit application
-from preview before persisting history. Use the simulator to check browsing, cancellation and live
-steps independently. When extending settings, keep `test_full_settings_round_trip` in
-[the shelf suite](host/test_film_favourites.py) covering both sets of 48 stars and all 32 LUT bases.
+From `developer/`, run `host/sim out "S U !empty D S b60 R S b60 U !loaded R S b60 !reordered"`.
+Elite Color 200 leads the populated shelf. Reloading Ektar 100 moves it to the front.
+See [restart and preview tests](host/test_recent_films.py).
+
+The v2 file stores up to eight optional `recent=x` lines (200 bytes) in display order and a
+`lookid=x` line (25 bytes) for the active film, using the same identities as film stars.
+Missing records stay in history until displaced. A missing active film falls back to Camera style.
+Older files start with empty history and use the existing numeric look index.
+Keep `test_full_settings_round_trip` in [the shelf suite](host/test_film_favourites.py)
+covering all eight entries, both sets of 48 stars and all 32 LUT bases.
 
 ### Film favourites
 
-From `developer/`, try `host/sim out "S !plain K80000 U !starred t654,336 !empty"`. Fn1 is `K80000`.
+From `developer/`, try `host/sim out "S !plain K80000 U U !starred t654,336 !empty"`. Fn1 is `K80000`.
 The simulator prints the selected film or empty message with `?`. The [shelf tests](host/test_film_favourites.py)
 exercise button and touch input, settings restarts, a full shelf and temporary LOOK01.GXL through LOOK12.GXL files.
 Run `make docs-shots SHOTS=shelf` from the Git root to refresh the English and German examples.
@@ -182,7 +188,7 @@ and matching `out/NOVALUTS.BIN` to recompute the ratings and commit the updated 
 
 ### Live LUT favourites
 
-From the repository root, `make visual` runs `developer/host/interactions.py` and compares twelve rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
+From the repository root, `make visual` runs `developer/host/interactions.py` and compares fifteen rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
 
 The tests use `SIM_CARD=1` in a temporary working directory. This enables GX3 reads and real autosaves to `out/NOVA.NEW` and `out/NOVA.CFG` on menu close. Leave it unset for ordinary screenshots. The host directory stub lists uppercase short `.CUB` names in `out/LUTS/`.
 

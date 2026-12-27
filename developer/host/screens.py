@@ -13,8 +13,11 @@ BASELINE = HOST / "screens.json"
 SCENES = {
     "home": "M1 b2",
     "film-shelf": "S b30",
-    "film-favourites": "S K80000 U b30",
-    "film-empty": "S U b30",
+    "film-favourites": "S K80000 U U b30",
+    "film-empty": "S U U b30",
+    "recent-empty": "S U b30",
+    "recent-loaded": "S S b60 R S b60 U b30",
+    "recent-reordered": "S S b60 R S b60 U R S b60",
     "live-lut": "R S b20",
     "lut-star": "R S R K100 b30",
     "lut-favourites": "R S R K100 B S D S b30",
