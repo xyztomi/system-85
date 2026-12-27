@@ -1,3 +1,11 @@
+# SYSTEM 85
+
+SYSTEM 85 is an independent GX85 interface project based on NOVA. Development starts with a camera-free preview on Apple Silicon. See the [session handoff](docs/agents/handoff.md), [contributor guide](CONTRIBUTING.md) and [project spec](https://github.com/xyztomi/system-85/issues/1).
+
+The material below describes upstream NOVA. Its downloads and installation instructions belong to that project. SYSTEM 85 has not released a camera build.
+
+---
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
