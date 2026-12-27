@@ -42,7 +42,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
 | `make handbook` | Builds the searchable Pages guides with uv and Zensical. Checks rendered links, screenshots and search coverage. Runs in CI. |
 | `make verify-pages` | Rebuilds the handbook and checks the live root, pages, linked assets, search workers and search index with curl. Run after deployment. Retries stale or failed responses with fresh query strings after 2, 4 and 8 seconds. |
-| `make check-desktop` | Builds Installer and Webcam with the .NET 8 SDK and runs headless Avalonia layout checks at minimum and default sizes. Covers welcome, firmware selection, recovery, webcam ready and error states. No device required. |
+| `make check-desktop` | Builds Installer and Webcam with the .NET 8 SDK and runs headless Avalonia layout checks in light and dark themes at minimum and default sizes. Covers welcome, firmware selection, recovery, webcam ready and error states. No device required. |
 | `make visual-review` | Renders a trusted Git revision and the working tree with uv and Pillow. Open `developer/out/visual-review/index.html` for before, after and changed pixels. Leaves baselines untouched. |
 | `make check-ui` | Pre-review UI checks. Compares generated film data and English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
 | `make test-films` | Builds the simulator and runs the film favourites and RECENT interactions. |

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -45,13 +46,16 @@ static void Check(Window window, string screen, params string[] labels)
 {
     var original = new Size(window.Width, window.Height);
     if (!window.IsVisible) window.Show();
+    foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
     foreach (var size in new[] { new Size(window.MinWidth, window.MinHeight), original })
     {
+        window.RequestedThemeVariant = theme;
         window.Width = size.Width;
         window.Height = size.Height;
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
-        var context = $"{window.Title} {screen} at {size}";
+        var context = $"{window.Title} {screen} {theme} at {size}";
+        if (window.ActualThemeVariant != theme) throw new Exception($"{context} got {window.ActualThemeVariant}");
         if (window.ClientSize != size) throw new Exception($"{context} got {window.ClientSize}");
         var visible = window.GetVisualDescendants().Where(v => v.IsEffectivelyVisible).ToList();
         var actions = visible.OfType<Button>().Where(b => labels.Contains(b.Content as string)).ToList();
