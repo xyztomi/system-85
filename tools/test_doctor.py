@@ -2,8 +2,11 @@
 import contextlib
 import io
 import json
+import os
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import doctor
@@ -58,3 +61,12 @@ class FinishTests(unittest.TestCase):
 
     def test_preflight_does_not_require_a_run(self):
         self.invoke([])
+
+    def test_optional_language_fonts(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, SYSTEM85_NOTO_DIR=directory):
+            medium = Path(directory) / "NotoSans-Medium.ttf"
+            medium.touch()
+            output = self.invoke([])
+            self.assertIn(f"{medium} found", output)
+            self.assertIn("NotoSansSymbols2-Regular.ttf missing", output)
+            self.assertIn("SYSTEM85_NOTO_DIR", output)

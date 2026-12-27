@@ -64,7 +64,7 @@ Everything in `developer/` is run **from `developer/`**.
 |---|---|
 | building NOVA | `clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm` (LLVM 15 or newer; target `armv7a-none-eabi`), `sh` |
 | the PC simulator | a C compiler (`cc`), Python 3 with **Pillow** for the screenshot scripts |
-| generators | Python 3 with **Pillow** and **numpy**; Noto Sans and Material Symbols fonts for `gen/mkassets.py` (paths at its top) |
+| generators | Python 3 with **Pillow** and **numpy**; [Noto fonts](#language-pack-fonts) for language packs and assets, plus Material Symbols for `gen/mkassets.py` |
 | emulator tests | Python 3 with **unicorn** (2.x), **capstone**, **numpy**, **Pillow**, and a [firmware workspace](#61-the-firmware-workspace-bring-your-own) |
 | installer engine / release tools | Python 3.8+, standard library only (the packages bundle their own Python 3.12 and libusb) |
 | building the installer packages | Python 3.12+, the **.NET 8 SDK**, internet (NuGet, python-build-standalone, libusb wheels): `tools/release/build_installers.py`, all four targets from Linux |
@@ -419,18 +419,43 @@ t3mujinpack styles in `gen/films_src/`).
 
 ## 8. Adding or improving a language
 
+Run the following steps from `developer/`.
+
 1. Copy `lang/it.txt` to `lang/<code>.txt` (codes: `it de fr es pt nl sv da nb fi pl cs hu ro tr ru uk el`, see
    `LANGS[]` in `src/i18n.c`) and set `@code`, `@name`, `@status`.
 2. Translate: each English line is followed by `= translation`. Keep the camera's own terms, keep it short.
 3. `python3 gen/mklang.py` → `out/NOVALANG.BIN`. Check the translated string counts and stale entries.
-   Missing translations fall back to English. For scripts such as Cyrillic, check that the Noto Sans
-   font paths in `gen/fontlib.py` exist on the build host.
+   Missing translations fall back to English. See [language pack fonts](#language-pack-fonts) for the full build.
 4. Look at it: `python3 host/langshots.py <code>` → contact sheets in `out/s4/shots/`.
 5. If a letter is missing from the fonts: `python3 gen/mkassets.py` (Latin) – Cyrillic/Greek packs are generated
    automatically.
 
-After changing UI strings in `src/`, run `python3 gen/mkstrings.py` to refresh `lang/en.txt`. Each comment identifies the first source file. Search that file for the English text to find its current line. Full rules:
+From the Git root run `make check-strings` for coverage without Pillow or fonts. Use
+`python3 developer/gen/mkstrings.py --check --details` to list missing keys. Stale translations
+are ignored and missing text stays English. A stale template or a mismatch between the keys
+generated and the keys read by the language builder fails the check.
+
+After changing UI strings in `developer/src/`, run `python3 developer/gen/mkstrings.py` from the Git root to refresh `developer/lang/en.txt`. Each comment identifies the first source file. Search that file for the English text to find its current line. Full rules:
 [lang/README.txt](lang/README.txt).
+
+### Language pack fonts
+
+For the full pack, put `NotoSans-Medium.ttf` and `NotoSansSymbols2-Regular.ttf` in one directory.
+Use the static TrueType files from [Noto Sans](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSans)
+and [Noto Sans Symbols 2](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSansSymbols2).
+From the Git root, replace the example path with that directory and run
+
+```sh
+export SYSTEM85_NOTO_DIR="/path/to/noto"
+make doctor
+mkdir -p developer/out
+uv run --no-project --python 3.13 --with pillow==13.0.0 developer/gen/mklang.py developer/out/NOVALANG.BIN
+```
+
+The override applies to both files. Without it, [font_paths.py](gen/font_paths.py) searches common
+Linux and macOS font directories. `make doctor` reports file presence only. The builder loads fonts
+when a glyph needs them, so missing Noto fonts do not block coverage checks or English screenshots.
+The asset generator shares this lookup and also needs the Material Symbols file specified in `gen/mkassets.py`.
 
 ## 9. Making a release
 

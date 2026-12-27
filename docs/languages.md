@@ -33,6 +33,9 @@ been translated yet.
 
 ## Help translate
 
+To see which lines still need translation, run `python3 developer/gen/mkstrings.py --check --details`
+from the repository root. This reads the language files without building a pack.
+
 Each language is one plain text file in [`developer/lang/`](../developer/lang/) – the English line, then the
 translation:
 

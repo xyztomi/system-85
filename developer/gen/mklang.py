@@ -15,7 +15,6 @@ u16 cp[n] (sorted, padded to 4), glyph[n] (gfx glyph struct, 12 bytes), blob (4-
 usage: python3 gen/mklang.py [out/NOVALANG.BIN]"""
 import os, sys, struct, json
 HERE = os.path.dirname(os.path.abspath(__file__)); MOD = os.path.abspath(HERE + '/..'); sys.path.insert(0, HERE)
-import fontlib
 LANGS = ['it', 'de', 'fr', 'es', 'pt', 'nl', 'sv', 'da', 'nb', 'fi', 'pl', 'cs', 'hu', 'ro', 'tr', 'ru', 'uk', 'el']
 def fnv(b):
     h = 0x811c9dc5
@@ -44,15 +43,38 @@ def english():
         if line and not line.startswith('#'): out.append(unesc(line))
     return out
 def pad4(b): return b + b'\0' * ((-len(b)) % 4)
-def build(out, languages):
-    res = json.load(open(os.path.join(HERE, 'resident.json'), encoding='utf-8'))        # written by mkassets.py
-    EN = english(); ens = set(EN); blocks = []
-    fonts = [(n, 'barlow', f, sz) for n, f, sz in fontlib.TEXT_FONTS] + [('F_S9L', 's9', fontlib.S9L, 0)]
+def translations(languages):
     for code in languages:
         p = os.path.join(MOD, 'lang', code + '.txt')
         if not os.path.exists(p): continue
         meta, tr, unsure = parse(p)
         if meta.get('code') != code: sys.exit('%s: @code %r' % (p, meta.get('code')))
+        yield code, meta, tr, unsure
+
+
+def check_coverage(expected, details=False):
+    """Read exactly the same keys as the pack builder without loading Pillow."""
+    keys = english()
+    if keys != list(expected):
+        changed = sorted(set(expected) ^ set(keys))
+        sys.exit(f'Language reader and generator disagree on English keys or order: {changed[:3]!r}')
+    for code, _, tr, _ in translations(LANGS):
+        missing = expected.keys() - tr.keys()
+        stale = tr.keys() - expected.keys()
+        print(f'{code}: {len(keys) - len(missing)}/{len(keys)} translated, '
+              f'{len(missing)} missing, {len(stale)} stale')
+        if stale:
+            print('  stale:', sorted(stale))
+        if details and missing:
+            print('  missing:', sorted(missing))
+
+
+def build(out, languages):
+    import fontlib
+    res = json.load(open(os.path.join(HERE, 'resident.json'), encoding='utf-8'))        # written by mkassets.py
+    EN = english(); ens = set(EN); blocks = []
+    fonts = [(n, 'barlow', f, sz) for n, f, sz in fontlib.TEXT_FONTS] + [('F_S9L', 's9', fontlib.S9L, 0)]
+    for code, meta, tr, unsure in translations(languages):
         stale = [k for k in tr if k not in ens]
         ents = sorted((fnv(k.encode()), v.encode()) for k, v in tr.items() if k in ens)
         ids = [e[0] for e in ents]

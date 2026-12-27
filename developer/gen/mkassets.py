@@ -18,7 +18,7 @@ import os, sys
 import fontlib
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'src')
 BARLOW = os.path.join(HERE, 'fonts')   # copied from the M-Film clone (ml-dev/filmos/fonts), SIL OFL 1.1
-NOTO = '/usr/share/fonts/noto/NotoSans-Medium.ttf'; SYM2 = '/usr/share/fonts/noto/NotoSansSymbols2-Regular.ttf'
+NOTO, SYM2 = fontlib.NOTO, fontlib.SYM2
 MAT = '/usr/share/fonts/TTF/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf'
 ASCII = ''.join(chr(c) for c in range(32, 127))
 EXTRAS = '·°×–—’…•‹›±µ½→←↑↓▲▼◀▶✓'
@@ -84,7 +84,7 @@ def build_font(name, file, size, chars, kerning, comp=False):
     if comp: chars = chars + ''.join(ch for ch in REAL_LATIN if ch not in chars)
     path = os.path.join(BARLOW, file)
     f0 = ImageFont.truetype(path, size); big = ImageFont.truetype(path, 512); scale = size / 512
-    fn = ImageFont.truetype(NOTO, size); fs = ImageFont.truetype(SYM2, max(8, size - 2))
+    fn = fontlib.font(NOTO, size); fs = fontlib.font(SYM2, max(8, size - 2))
     asc, desc = f0.getmetrics()
     chars = list(dict.fromkeys(chars))
     rows = []
@@ -181,7 +181,7 @@ for tag, size in ISIZES:
 # without the S9 menu drops it entirely (--gc-sections). Noto Sans faces measured against the S9 manual art, Latin-1 complete (English, Italian and
 # the other Western European languages), condensed variant for values / long labels, firmware value pictograms, tab icons.
 def s9_font(name, file, size, xscale, track16, extra='…–—‘’“”•→←↑↓▲▼◀▶✓×±°↩›‹', latin1=True):
-    f0 = ImageFont.truetype(file, size); big = ImageFont.truetype(file, size * 4); fs = ImageFont.truetype(SYM2, size * 4)
+    f0 = fontlib.font(file, size); big = fontlib.font(file, size * 4); fs = fontlib.font(SYM2, size * 4)
     asc, desc = f0.getmetrics()
     chars = [chr(c) for c in range(32, 256)] + [ch for ch in extra]      # index = cp - 32 for Latin-1: O(1) lookup in gfx.c find()
     chars += sorted(ch for ch in LANGCH if 0x100 <= ord(ch) < 0x370 and ch not in chars)   # phase 4: Latin letters the translations use (Polish, Czech, ...)
@@ -243,11 +243,10 @@ def s9_picto(name):
     h.append('extern const font %s;' % name); h.append('#define S9_NPICTO %d' % len(chars)); h.append('extern const unsigned short s9_picto_code[S9_NPICTO];   /* firmware glyph code of F_S9P code point 0xE000+i */')
 
 
-NOTO_M = '/usr/share/fonts/noto/NotoSans-Medium.ttf'; NOTO_R = '/usr/share/fonts/noto/NotoSans-Regular.ttf'
 blob9 = bytearray()
 # one master face; s9menu.c draws the condensed (values, long labels: x 0.80) and header (x/y 0.87) variants by scaling these
 # glyphs at run time, which saves ~55 KB of glyph data
-s9_font('F_S9L', NOTO_M, 30, 1.0, 16)        # menu rows, titles, help: cap 22 px (S9 art 22 px), +1 px tracking (S9 is wider)
+s9_font('F_S9L', NOTO, 30, 1.0, 16)        # menu rows, titles, help: cap 22 px (S9 art 22 px), +1 px tracking (S9 is wider)
 s9_picto('F_S9P')
 import s9icons
 S9TABS = ['photo', 'video', 'custom', 'setup', 'mymenu', 'playback', 'nova']

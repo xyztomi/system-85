@@ -19,12 +19,18 @@ Keep `main` ready to use. Each change goes through a short-lived branch and a pu
 2. Fetch the latest main branch and branch from it. For example, for issue #2 run `git fetch origin main` followed by `git switch --no-track -c fix/2-macos-simulator origin/main`.
 3. Make focused commits and run the [relevant checks](#verification). Before UI review, run `make check-ui`. For UI changes, attach before and after frames or link the corresponding CI artifacts. Identify anything that still needs hardware verification.
 4. After implementing the ticket, update the affected user guides and developer instructions in the same PR. Check commands, messages and links against the implementation. Update the [session handoff](docs/agents/handoff.md) when future work depends on a new workflow or limitation. Keep issue status on GitHub.
-5. Have independent reviewers check the same commit against the spec and the repository standards. Separate defects from optional refactors. For a defect, give the failing journey or documented rule and its location. Group related findings from both reviews into one fix, rerun the affected checks and review the updated range. Record why you defer a suggestion. A style preference alone need not trigger another commit.
+5. Follow the [documentation review](#documentation-review) checks. Have independent reviewers check the same commit against the spec and the repository standards. Separate defects from optional refactors. For a defect, give the failing journey or documented rule and its location. Group related findings from both reviews into one fix, rerun the affected checks and review the updated range. Record why you defer a suggestion. A style preference alone need not trigger another commit.
 6. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
 7. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
 8. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
 
 For changes inspired by upstream PRs, consult the [adoption review](docs/agents/adoption-review.md) and recheck the exact revision before porting.
+
+## Documentation review
+
+- Identify which controls and downloads belong to upstream NOVA and which require a SYSTEM 85 build. Check the surrounding headings and introductory claims as well as the edited paragraph.
+- Match each testing claim to the evidence. Name the simulator or stubbed tools when used. For hardware reports, identify the device, firmware or platform tested and what remains unverified.
+- Follow the same task through the user guide, troubleshooting, website and packaged instructions where applicable. Check that names, success messages and recovery steps agree with the implementation.
 
 ## Verification
 
@@ -32,16 +38,17 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 
 | Command | What it checks |
 | --- | --- |
-| `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
+| `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional [language fonts](developer/DEVELOPERS.md#language-pack-fonts), release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
+| `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
 | `make check-ui` | Pre-review UI checks. Compares generated film data and English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
 | `make test-films` | Builds the simulator and runs the film favourites and RECENT interactions. |
 | `make check-films` | Compares filmdb.c and filmdb.h against [offline generation](developer/DEVELOPERS.md#film-favourites) with cached ratings. Runs in `make check` and macOS CI without writing files. |
-| `make check-strings` | Checks the generated English template without editing it. Also runs in `make check` and macOS CI. |
+| `make check-strings` | Compares the generated English keys with the language pack reader and reports missing and stale translations without Pillow or fonts. Runs in `make check` and macOS CI. |
 | `make docs-shots SHOTS=lut` | Regenerates matching documentation PNGs and website WebPs using uv, Python 3.13 and pinned Pillow. Review the resulting image diff. |
 | `make simulator` | Builds the menu simulator with host substitutes. |
 | `make screenshot` | Renders fifteen 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. Checks empty, populated and reordered RECENT frames. Checks the unstarred, starred and empty film shelves and exercises film and LUT favourites through simulated card restarts and a 340-entry library. |
-| `make typecheck` | Runs pinned ty on the release tools and doctor. The first run may download ty. |
+| `make typecheck` | Runs pinned ty on release tools, maintainer checks and their tests. The first run may download ty. |
 | `make check-arm` | Compiles v1.2 camera C and assembly sources for Cortex-A7 without linking or reading private firmware. |
 | `make test-sanitize` | Runs display handoffs, spring checks and all simulator checks with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
 | `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
@@ -50,6 +57,8 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make test` | Runs display, spring, maintainer preflight and finish, release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
 | `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
 | `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. Requires the latest Host checks push run for that exact main commit to succeed. If the run is missing or pending, wait for it to finish and rerun `make finish`. |
+
+Run `make check-docs` from the Git root. It scans Markdown inline links, ATX headings (starting with `#`), embedded HTML, site HTML and CSS URLs. It checks literal root Makefile targets in inline code and fenced examples, plus simple `make` commands in plain-text READMEs. External URLs and dynamically generated references need separate review.
 
 Review changed frames before accepting a new baseline. Run `make simulator` then `python3 developer/host/screens.py --update` for intentional changes. Review the JSON diff and rerun `make check`. CI uploads PNGs even when comparisons fail. The HUD preview covers the simulated chip only. No host check verifies camera timing.
 

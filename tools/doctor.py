@@ -7,7 +7,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "installer"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "installer"))
+sys.path.insert(0, str(ROOT / "developer/gen"))
+from font_paths import noto_paths
 from gx80inst import package, paths
 
 REPO = "xyztomi/system-85"
@@ -24,6 +27,8 @@ def require(condition, message):
 
 def report_fixtures():
     print("unzip:", shutil.which("unzip") or "missing (launcher execution test will skip)")
+    for font in noto_paths():
+        print("Optional language font", font, "found" if font.is_file() else "missing (set SYSTEM85_NOTO_DIR)")
     release = paths.bundled_nova()
     print("Optional NOVA ZIP:", "found" if release and release.is_file() else "missing (make test-release)")
     targets = json.loads(paths.targets_file().read_text())
