@@ -1,4 +1,4 @@
-# NOVA translation: Nederlands
+# SYSTEM 85 translation: Nederlands
 # Dutch: PARTIAL (labels, choices, titles, short messages; help lines stay English) and NEEDS REVIEW by a native speaker. Camera terms follow the GX80's own Dutch menu where it has the concept.
 # Format: the English line exactly as in lang/en.txt, then "= translation" ("=? " = uncertain). Untranslated lines fall
 # back to English. Build: python3 gen/mklang.py (writes out/NOVALANG.BIN).
@@ -6,8 +6,8 @@
 @name Nederlands
 @status partial
 
-NOVA settings reset
-= NOVA-instellingen teruggezet
+Settings reset
+= Instellingen hersteld
 
 Custom tone
 = Eigen toonkromme
@@ -129,8 +129,8 @@ Standard
 High
 = Hoog
 
-Lumix
-= Lumix
+Fine
+= Fijn
 
 Rough
 = Grof
@@ -258,11 +258,11 @@ S9 colours
 Full S9 (rows)
 = Volledig S9 (rijen)
 
-Lumix yellow
-= Lumix-geel
+Yellow
+= Geel
 
-Leica red
-= Leica-rood
+Red
+= Rood
 
 Teal
 = Petrol
@@ -306,8 +306,8 @@ S9 selection colour
 Accent colour
 = Accentkleur
 
-Open NOVA with
-= NOVA openen met
+Open menu with
+= Menu openen met
 
 Status chip in live view
 = Statuslabel in live view
@@ -330,11 +330,11 @@ Red frame while recording
 Screenshot
 = Schermafbeelding
 
-NOVA settings
-= NOVA-instellingen
+Settings
+= Instellingen
 
-Reset NOVA settings
-= NOVA-instellingen terugzetten
+Reset settings
+= Instellingen herstellen
 
 USB webcam
 = USB-webcam
@@ -450,8 +450,8 @@ Rec / playback switch
 Operation lock
 = Bedieningsvergrendeling
 
-Open NOVA
-= NOVA openen
+Open menu
+= Menu openen
 
 Night mode off
 = Nachtmodus uit
@@ -474,11 +474,11 @@ Button map
 no button
 = geen knop
 
-NOVA Fn B
-= NOVA Fn B
+Fn B
+= Fn B
 
-NOVA Fn A
-= NOVA Fn A
+Fn A
+= Fn A
 
 Multi metering
 = Multimeting
@@ -534,17 +534,17 @@ Display
 Also in AFS without AF lock
 = Ook in AFS zonder AF-vergrendeling
 
-NOVA Fn A: button
-= NOVA Fn A: knop
+Fn A: button
+= Fn A: knop
 
-NOVA Fn A: function
-= NOVA Fn A: functie
+Fn A: function
+= Fn A: functie
 
-NOVA Fn B: button
-= NOVA Fn B: knop
+Fn B: button
+= Fn B: knop
 
-NOVA Fn B: function
-= NOVA Fn B: functie
+Fn B: function
+= Fn B: functie
 
 State
 = Status
@@ -564,8 +564,8 @@ Lock DISP.
 WB / style while recording
 = WB / stijl tijdens opname
 
-NOVA Fn
-= NOVA Fn
+Fn shortcuts
+= Fn-sneltoetsen
 
 File OK
 = Bestand OK
@@ -897,8 +897,8 @@ Synchro Scan off
 Camera theme off
 = Camerathema uit
 
-NOVA ready
-= NOVA klaar
+Ready
+= Klaar
 
 Tone
 = Toon
@@ -942,8 +942,8 @@ Fuji X-Trans
 Black & white
 = Zwart-wit
 
-NOVA recipes
-= NOVA-recepten
+Recipes
+= Recepten
 
 My LUTs
 = Mijn LUT's
@@ -955,3 +955,9 @@ Auto (camera)
 
 Webcam: camera HUD (experimental)
 = Webcam: camera-HUD (experimenteel)
+
+Classic
+= Klassiek
+
+Home
+= Start

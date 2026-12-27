@@ -228,7 +228,7 @@ static void paint_builtin(int which, const char *process, int iso, const char *s
 static const filmspec SPEC_OFF = { "", "LUMIX", "Camera style", "", "DIGITAL", "Camera", 200, SH_LUMIX, 1, 3, 3, 3, 0, LS_STRIPES, 60,
     { { R_METAL, 150 }, { R_METAL, 150 }, { R_GRAY, 30 }, { R_GRAY, 26 }, { R_GRAY, 26 } }, "NO FILM", "CAMERA", "OFF", "PHOTO STYLE" };
 static const filmspec SPEC_CARD = { "", "CARD", "", "", "C-41", "Card", 400, SH_CARD, 3, 3, 3, 3, 0, LS_BAND, 0,
-    { { R_GRAY, 40 }, { R_AMBER, 186 }, { R_GRAY, 20 }, { R_GRAY, 20 }, { R_GRAY, 238 } }, "NOVA LAB", "MY LOOK", "SD", "LOOK FILE" };
+    { { R_GRAY, 40 }, { R_AMBER, 186 }, { R_GRAY, 20 }, { R_GRAY, 20 }, { R_GRAY, 238 } }, "CUSTOM", "MY LOOK", "SD", "LOOK FILE" };
 static int db_ok = -1;
 const filmspec *can_spec(int film) { return spec_of(film); }
 static const filmspec *spec_of(int film)

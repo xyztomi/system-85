@@ -37,7 +37,7 @@ static const char *const FN_FUNC[] = {"None", "AF point scope", "Night mode",
     "WB: AWB", "WB: Daylight", "WB: Cloudy", "WB: Shade", "WB: Incandescent", "WB: Flash", "WB: White set 1", "WB: White set 2", "WB: White set 3", "WB: White set 4", "WB: Colour temp.",
     "Style: Standard", "Style: Vivid", "Style: Natural", "Style: Monochrome", "Style: L.Monochrome", "Style: Scenery", "Style: Portrait", "Style: Custom", "Style: Cinelike D", "Style: Cinelike V",
     "Video record", "Rec / playback switch", "Operation lock",
-    "Open NOVA"};                                           /* slim: replaces the separate "Fn button for NOVA" (Interface); the Rating 1..5 entries (cut) are gone */
+    "Open menu"};                                           /* slim: replaces the separate "Fn button for NOVA" (Interface); the Rating 1..5 entries (cut) are gone */
 #define FN_N N(FN_FUNC)
 int g9p_fn_id(int i)
 {
@@ -104,7 +104,7 @@ static int night_apply(void)
 void g9p_night_changed(item *it) { (void)it; night_apply(); menu_toast(status, 1600); }
 const char *g9p_inf_night(item *it) { (void)it; return (cfg.g9_night_lcd || cfg.g9_night_evf) ? (night_on || g9_night_active() ? "On" : "Set") : "Off"; }
 
-/* ------------------------------------------------------------------ 5+6+7: NOVA Fn (assignment A / B) */
+/* ------------------------------------------------------------------ 5+6+7: Fn shortcuts (assignment A / B) */
 #define FN_MIRROR 0x01f6028fu                                /* Fn table working copy (0x1f600c8+0x1c7), REC slots 0..12 */
 static const u8 FN_CODE[2] = { G9P_FN_CODE_A, G9P_FN_CODE_B };
 static int fn_slot[2] = { -1, -1 }; static u8 fn_saved[2];
@@ -146,7 +146,7 @@ static int fn_apply(void)
     int need = 0, r = 0;
     for (int k = 0; k < 2; k++) if (*FN_FN_V[k] && *FN_BTN_V[k]) need = 1;
     if (need) {
-        if (once(&fn_init, g9_fnx_init) < 0) { st("NOVA Fn: ", err_text(fn_init)); return fn_init; }
+        if (once(&fn_init, g9_fnx_init) < 0) { st("Fn shortcuts:", " "); s_cat(status, err_text(fn_init)); return fn_init; }
         g9_afscope_init();
         g9_fnx_cfg x = { 1, (u8)!!cfg.g9_lock_cursor, (u8)!!cfg.g9_lock_dial, (u8)!!cfg.g9_lock_disp, (u8)!!cfg.g9_rec_wb };
         g9_afscope_cfg a = { 1, (u8)cfg.g9_af_mag, (u8)!!cfg.g9_af_hold, (u8)cfg.g9_af_disp, (u8)!!cfg.g9_af_force };
@@ -162,11 +162,11 @@ static int fn_apply(void)
     }
     g9_fn_set_hold_id(G9FN_AF_SCOPE); g9_fn_hold_mask = hold;
     fn_on_any = fn_slot[0] >= 0 || fn_slot[1] >= 0;
-    if (fn_extra_set(fn_on_any ? g9p_fn_code : 0) < 0) { slot_release(0); slot_release(1); fn_on_any = 0; st("NOVA Fn: Fn hook site differs", 0); return -1; }
+    if (fn_extra_set(fn_on_any ? g9p_fn_code : 0) < 0) { slot_release(0); slot_release(1); fn_on_any = 0; st("Fn shortcuts: Fn hook site differs", 0); return -1; }
     if (!fn_on_any) { g9_fnx_remove(); g9_afscope_remove(); }
-    if (r == G9P_ERR_ARG) st("NOVA Fn: that button is already used by NOVA", 0);
-    else if (r < 0) st("NOVA Fn: that button holds no camera function", 0);
-    else st(fn_on_any ? "NOVA Fn active (until power-off; camera Fn settings unchanged)" : "NOVA Fn: no button assigned", 0);
+    if (r == G9P_ERR_ARG) st("Fn shortcuts: that button is already assigned", 0);
+    else if (r < 0) st("Fn shortcuts: that button holds no camera function", 0);
+    else st(fn_on_any ? "Fn shortcuts active (until power-off; camera Fn settings unchanged)" : "Fn shortcuts: no button assigned", 0);
     return r;
 }
 static void fn_changed(item *it) { (void)it; fn_apply(); menu_toast(status, 1800); }
@@ -192,7 +192,7 @@ static void fn_panel(const page *p, int sel, int x, int y, int w, int h)
         g_rrect(x + 14, yy, 96, 28, 8, fn_slot[k] >= 0 ? T.accent : RGB(20,20,24));
         g_text_c(&F_SMALL, x + 62, yy + 5, btn, fn_slot[k] >= 0 ? T.accent_text : T.dim);
         g_text(&F_SMALL, x + 120, yy + 5, FN_FUNC[*FN_FN_V[k] < FN_N ? *FN_FN_V[k] : 0], T.text);
-        g_text(&F_SMALL, x + 120, yy + 27, k ? "NOVA Fn B" : "NOVA Fn A", T.dim);
+        g_text(&F_SMALL, x + 120, yy + 27, k ? "Fn B" : "Fn A", T.dim);
     }
     g_text(&F_SMALL, x + 16, y + 190, "Camera Fn settings stay as", T.dim);
     g_text(&F_SMALL, x + 16, y + 209, "they are; the button is back", T.dim);
@@ -205,7 +205,7 @@ static item it_eo[] = {
  {"Centre weighted", IT_INT, FL_EXP, IC_EXPOSURE, &cfg.g9_eo_centre, 0,0, -6,6,1,"/6 EV", g9p_ae_changed, 0, "Offset for centre-weighted metering", 0},
  {"Spot", IT_INT, FL_EXP, IC_EXPOSURE, &cfg.g9_eo_spot, 0,0, -6,6,1,"/6 EV", g9p_ae_changed, 0, "Offset for spot metering", 0},
 };
-const page g9p_pg_eo = {"Exposure offset adjust", IC_EXPOSURE, it_eo, N(it_eo), 0, "Per metering mode, like newer Lumix cameras"};
+const page g9p_pg_eo = {"Exposure offset adjust", IC_EXPOSURE, it_eo, N(it_eo), 0, "Adjust each metering mode separately"};
 static item it_night[] = {
  {"Monitor in red", IT_TOGGLE, FL_EXP, IC_MONITOR, &cfg.g9_night_lcd, 0,0, 0,0,0,0, g9p_night_changed, 0, "Rear monitor: live view and camera info shown in red", 0},
  {"Monitor level", IT_INT, 0, IC_BRIGHTNESS_6, &cfg.g9_night_lcdlv, 0,0, 1,5,1,0, g9p_night_changed, 0, "Red brightness 1 (dim) .. 5 (full)", 0},
@@ -213,7 +213,7 @@ static item it_night[] = {
  {"LVF level", IT_INT, 0, IC_BRIGHTNESS_6, &cfg.g9_night_evflv, 0,0, 1,5,1,0, g9p_night_changed, 0, "Red brightness 1 (dim) .. 5 (full)", 0},
  {"Brightness to red", IT_TOGGLE, FL_EXP, IC_MONOCHROME_PHOTOS, &cfg.g9_night_luma, 0,0, 0,0,0,0, g9p_night_changed, 0, "On: the whole picture as red brightness (blue and green stay visible). Off: red channel only", 0},
 };
-const page g9p_pg_night = {"Night mode", IC_BRIGHTNESS_6, it_night, N(it_night), 0, "Also as an Fn function (NOVA Fn)"};
+const page g9p_pg_night = {"Night mode", IC_BRIGHTNESS_6, it_night, N(it_night), 0, "Also as an Fn function (Fn shortcuts)"};
 static const char *const AFMAG[] = {"Camera (MF assist)", "3x", "6x", "10x"};
 static const char *const AFHOLD[] = {"Toggle", "Hold (Fn1 / Fn2)"};
 static const char *const AFDISP[] = {"Camera setting", "Full", "PIP"};
@@ -225,10 +225,10 @@ static item it_af[] = {
 };
 const page g9p_pg_afscope = {"AF point scope", IC_FILTER_CENTER_FOCUS, it_af, N(it_af), 0, "Works in MF, or AFS with AF+MF on while AF is locked"};
 static item it_fn[] = {
- {"NOVA Fn A: button", IT_CHOICE, FL_EXP, IC_TOUCH_APP, &cfg.g9_fna_btn, FN_BTN, N(FN_BTN), 0,0,0,0, fn_changed, 0, "Camera Fn button that runs function A (not the one that opens NOVA)", 0},
- {"NOVA Fn A: function", IT_CHOICE, FL_EXP, IC_APPS, &cfg.g9_fna_fn, FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, "What that button does. Open NOVA = the NOVA menu (S9 style: its NOVA tab)", 0},
- {"NOVA Fn B: button", IT_CHOICE, FL_EXP, IC_TOUCH_APP, &cfg.g9_fnb_btn, FN_BTN, N(FN_BTN), 0,0,0,0, fn_changed, 0, "A second button with its own function", 0},
- {"NOVA Fn B: function", IT_CHOICE, FL_EXP, IC_APPS, &cfg.g9_fnb_fn, FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, "What that button does. Open NOVA = the NOVA menu (S9 style: its NOVA tab)", 0},
+ {"Fn A: button", IT_CHOICE, FL_EXP, IC_TOUCH_APP, &cfg.g9_fna_btn, FN_BTN, N(FN_BTN), 0,0,0,0, fn_changed, 0, "Camera Fn button that runs function A (not the one that opens the menu)", 0},
+ {"Fn A: function", IT_CHOICE, FL_EXP, IC_APPS, &cfg.g9_fna_fn, FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, "What that button does. Open menu shows the classic menu or the S9 Extras tab", 0},
+ {"Fn B: button", IT_CHOICE, FL_EXP, IC_TOUCH_APP, &cfg.g9_fnb_btn, FN_BTN, N(FN_BTN), 0,0,0,0, fn_changed, 0, "A second button with its own function", 0},
+ {"Fn B: function", IT_CHOICE, FL_EXP, IC_APPS, &cfg.g9_fnb_fn, FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, "What that button does. Open menu shows the classic menu or the S9 Extras tab", 0},
  {"State", IT_INFO, FL_LIVE, IC_INFO, 0, 0,0, 0,0,0,0, 0, 0, "Assignments are kept in NOVA.CFG; nothing is written to camera settings", inf_fnstate},
  {"Apply at start-up", IT_TOGGLE, FL_EXP, IC_BOLT, &cfg.g9_boot, 0,0, 0,0,0,0, 0, 0, "Off (default): the functions of this page are installed only when you change one of their rows. On: at every start", 0},
  {"Operation lock", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
@@ -237,7 +237,7 @@ static item it_fn[] = {
  {"Lock DISP.", IT_TOGGLE, 0, IC_LOCK, &cfg.g9_lock_disp, 0,0, 0,0,0,0, fn_changed, 0, 0, 0},
  {"WB / style while recording", IT_TOGGLE, FL_EXP, IC_WB_SUNNY, &cfg.g9_rec_wb, 0,0, 0,0,0,0, fn_changed, 0, "Allow the one-press WB and Photo Style functions during video recording", 0},
 };
-const page g9p_pg_fn = {"NOVA Fn", IC_TOUCH_APP, it_fn, N(it_fn), fn_panel, "Which camera Fn button runs which NOVA function"};
+const page g9p_pg_fn = {"Fn shortcuts", IC_TOUCH_APP, it_fn, N(it_fn), fn_panel, "Which camera Fn button runs which shortcut"};
 
 /* camera settings file */
 static void cs_path(char *b) { b[0] = 0; s_cat(b, "NOVACS"); b[6] = (char)('0' + cfg.g9_cs_slot / 10); b[7] = (char)('0' + cfg.g9_cs_slot % 10); b[8] = 0; s_cat(b, ".BIN"); }
@@ -261,7 +261,7 @@ static const char *inf_csfile(item *it) { (void)it; static char b[16]; cs_path(b
 static item it_cs[] = {
  {"File number", IT_INT, 0, IC_SD_CARD, &cfg.g9_cs_slot, 0,0, 1,10,1,0, 0, 0, "a:\\NOVACS01.BIN .. NOVACS10.BIN", 0},
  {"Include C1-C3 slots", IT_TOGGLE, 0, IC_LAYERS, &cfg.g9_cs_cslots, 0,0, 0,0,0,0, 0, 0, "Also save the custom-mode slots", 0},
- {"Auto save + reload", IT_TOGGLE, FL_EXP, IC_SAVE, &cfg.g9_cs_auto, 0,0, 0,0,0,0, 0, 0, "Saves the camera settings to this file when they change (never while recording) and loads them when NOVA starts", 0},
+ {"Auto save + reload", IT_TOGGLE, FL_EXP, IC_SAVE, &cfg.g9_cs_auto, 0,0, 0,0,0,0, 0, 0, "Saves the camera settings to this file when they change (never while recording) and loads them at startup", 0},
  {"Save to card", IT_ACTION, 0, IC_SAVE, 0, 0,0, 0,0,0,0, act_cs_save, 0, "Reads the camera's settings (no change to the camera) and writes the file", inf_csfile},
  {"Check file", IT_ACTION, 0, IC_CHECK_CIRCLE, 0, 0,0, 0,0,0,0, act_cs_check, 0, "Validates CRC, camera model, firmware and every value, without changing anything", 0},
  {"Delete file", IT_ACTION, FL_DANGER, IC_REMOVE, 0, 0,0, 0,0,0,0, act_cs_delete, 0, "Overwrites the file with an invalid header", 0},

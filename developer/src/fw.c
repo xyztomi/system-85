@@ -460,7 +460,7 @@ static void nova_bringup(int first)
     boot_progress(2); boot_pump();
     nova_boot.stage = NB_RUNNING; nova_boot.t_running = sys_ticks();
     if (first) feat_boot_apply();                                        /* settings from NOVA.CFG (feat.c: what is and is not re-applied) */
-    boot_progress(3); boot_led(NB_RUNNING);                             /* done: "NOVA ready" chip, LED on for 0.6 s */
+    boot_progress(3); boot_led(NB_RUNNING);                             /* done: "Ready" chip, LED on for 0.6 s */
 }
 static void nova_task(u32 exinf)
 {
@@ -485,7 +485,7 @@ static void nova_task(u32 exinf)
         } else {
             if (first) boot_mark("starting\n");
             nova_bringup(first);                                        /* 3. */
-            if (mk == 2) feat_note(tr("NOVA skipped the last start: the one before did not finish"), 9000);
+            if (mk == 2) feat_note(tr("Last startup skipped after an incomplete start"), 9000);
         }
     }
     if (!nova_running()) { for (;;) { S.loops++; S.heartbeat = 0; mailbox_service(); boot_led_tick(sys_ticks()); dly_tsk(50); } }   /* skipped / safe start: PC mailbox only */

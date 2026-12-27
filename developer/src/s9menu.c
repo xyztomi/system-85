@@ -328,7 +328,18 @@ static int add_row(int kind, int ref, int wp, const char *name, int match)
 static void add_sub(int tab, int icon, const char *name, int first, int count, int pagenum)
 { if (nsubs >= MAXSUBS) return; sub_t *s = &subs[nsubs++]; s->tab = (u8)tab; s->icon = (u8)icon; s->name = name; s->first = (short)first; s->count = (short)count; s->pagenum = (u8)pagenum; }
 static int nv_add(item *it, const page *pg) { if (nnv >= NV_MAX) return -1; nv[nnv] = it; nvpg[nnv] = pg; return nnv++; }
-static u16 nova_key(const item *it) { u32 h = 5381; for (const char *s = it->label; *s; s++) h = h * 33 + (u8)*s; return (u16)(0x4000 | (h & 0x3fff)); }
+static u16 nova_key(const item *it)
+{
+    static const struct { const char *label, *original; } aliases[] = {
+#include "s9keys.inc"
+    };
+    const char *s = it->label;
+    for (unsigned i = 0; i < sizeof aliases / sizeof aliases[0]; i++)
+        if (s_eq(s, aliases[i].label)) { s = aliases[i].original; break; }
+    u32 h = 5381;
+    for (; *s; s++) h = h * 33 + (u8)*s;
+    return (u16)(0x4000 | (h & 0x3fff));
+}
 static int skip_nova(const item *it) { return it->type == IT_HEADER; }
 static void nova_page_rows(int tab, int icon, const char *name, const page *a, const page *b)
 {
@@ -363,7 +374,7 @@ static const row_t *row_of(const sub_t *s, int i) { return s->first < 0 ? &myrow
 static int sub_index(void) { return tabs[cur_tab].first + cur_sub[cur_tab]; }
 /* build 3: NOVA items that the S9 / G9 keep in their own tabs (G9 ports: Min. Shutter Speed, ISO Auto limits, Exposure
  * Offset, Night Mode, Save/Restore Camera Setting, AF Point Scope, Fn assignment, Folder/File) are placed there as well
- * (they stay in the NOVA tab too). after = the S9 row they follow (0: end of the sub-tab); label = the pages.c item. */
+ * (they stay in the Extras tab too). after = the S9 row they follow (0: end of the sub-tab); label = the pages.c item. */
 typedef struct { const char *tab, *sub, *after, *label; } place_t;
 static const place_t PLACE[] = {
 #include "s9place.inc"
@@ -399,7 +410,7 @@ void s9_init(void)
     const tabcol *tcol[6] = { &COL_RED, &COL_RED, &COL_BLUE, &COL_BLUE, &COL_GREEN, &COL_GREEN };
     for (int t = 0; t < 6; t++) {
         if (t == 4) {                                     /* NOVA's own tab goes between Setup and My Menu */
-            tab_t *T9 = &tabs[ntabs++]; T9->icon = S9T_NOVA; T9->col = &COL_NOVA; T9->name = "NOVA"; T9->name_it = "NOVA"; T9->kind = TK_NOVA; T9->first = (short)nsubs;
+            tab_t *T9 = &tabs[ntabs++]; T9->icon = S9T_NOVA; T9->col = &COL_NOVA; T9->name = "Extras"; T9->name_it = "Extra"; T9->kind = TK_NOVA; T9->first = (short)nsubs;
             int tl = -1, tv = -1, te = -1, tf = -1, to = -1, ti = -1, tt = -1, ta = -1;
             for (int i = 0; i < np; i++) { const char *x = pg[i]->title;
                 if (tl < 0 && s_has(x, "look")) tl = i; else if (tv < 0 && s_has(x, "video")) tv = i; else if (te < 0 && s_has(x, "expo")) te = i;

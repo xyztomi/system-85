@@ -11,7 +11,7 @@ os.makedirs(SHOTS, exist_ok=True); os.makedirs(PPM, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 O = 'E1 H O '          # S9 option on, leave the M-Film menu the simulator opens at start, open (= MENU)
 G0 = 'V0 '             # guide line off: exact S9 pitch, used for the comparisons
-# tab indices: 0 Photo, 1 Video, 2 Custom, 3 Setup, 4 NOVA, 5 My Menu, 6 Playback
+# tab indices: 0 Photo, 1 Video, 2 Custom, 3 Setup, 4 Extras, 5 My Menu, 6 Playback
 SCEN = [
     ('photo_iq1', G0 + O + 'Z0,0,3,2'), ('photo_iq1_guide', 'V1 ' + O + 'Z0,0,3,2'),
     ('photo_iq2', G0 + O + 'Z0,1,0,2'), ('photo_focus', G0 + O + 'Z0,2,0,2'), ('photo_flash', G0 + O + 'Z0,3,0,2'),
@@ -52,7 +52,7 @@ SCEN = [
     ('touch_tab_video', G0 + O + 'Z0,0,0,2 t50,148'), ('touch_subtab', G0 + O + 'Z1,0,0,2 t128,173'), ('touch_row', G0 + O + 'Z0,0,0,2 t300,260'),
     ('touch_row_twice_popup', G0 + O + 'Z0,0,0,2 t300,260 t300,260'), ('touch_value_popup', G0 + O + 'Z0,0,0,2 t650,212'),
     ('touch_drag_mid', G0 + O + 'Z2,1,0,2 d400,400,400,250,400'), ('touch_drag_page2', G0 + O + 'Z2,1,0,2 d400,420,400,150,180 b30'),
-    # build 3: G9 ports in their S9 places and the NOVA tab
+    # build 3: G9 ports in their S9 places and the Extras tab
     ('b3_photo_iq3_g9', O + 'Z0,2,0,2'), ('b3_custom_op_novafn', O + 'Z2,2,3,2'), ('b3_custom_iq_eo', O + 'Z2,0,2,2'), ('b3_setup_setting_camset', O + 'Z3,3,1,2'),
     ('b3_nova_film_graintype', O + 'Z4,0,6,2'), ('b3_amber', O + 'Z4,5,2,2 S D S Z0,0,3,2'),
     ('touch_pagetab', G0 + O + 'Z2,1,0,2 t672,20'), ('touch_back', G0 + O + 'Z0,0,3,2 t44,454 t44,454'),
@@ -83,7 +83,7 @@ def compare(ours, ref, cap):
     b = Image.open(rp).convert('RGB').resize((720, 480), Image.LANCZOS)
     f = ImageFont.truetype('/usr/share/fonts/noto/NotoSans-Regular.ttf', 18)
     im = Image.new('RGB', (1460, 512), (40, 40, 40)); im.paste(b, (0, 32)); im.paste(a, (740, 32)); d = ImageDraw.Draw(im)
-    d.text((8, 6), 'S9 reference (%s)' % ref, font=f, fill=(255, 255, 0)); d.text((748, 6), 'NOVA S9 menu: ' + cap, font=f, fill=(255, 255, 0))
+    d.text((8, 6), 'S9 reference (%s)' % ref, font=f, fill=(255, 255, 0)); d.text((748, 6), 'SYSTEM 85 S9 menu: ' + cap, font=f, fill=(255, 255, 0))
     im.save(os.path.join(SHOTS, 'compare_%s.png' % ours))
 
 

@@ -1,4 +1,4 @@
-/* NOVA design system: a port of the M-Film film OS look (ml-dev/filmos/fos_ui.h, fos_ui.c): warm near-black greys,
+/* SYSTEM 85 design system: a port of the M-Film film OS look (ml-dev/filmos/fos_ui.h, fos_ui.c): warm near-black greys,
  * warm off-white text, a single amber accent, Barlow type, keycap hints, status bar, toasts, sheets, springs. */
 #pragma once
 #include "gfx.h"
@@ -41,7 +41,6 @@ int  ease_out(int t12);                  /* cubic, 0..4096 */
 int  ease_in_out(int t12);
 int  clamp12(int num, int den);          /* num/den as 0..4096 */
 /* ---- widgets ---- */
-void ui_wordmark(int x, int cy);
 void ui_status_bar(const char *title, int back, int close, const char *pill, int pill_red);
 int  ui_keycap(int x, int base, const char *key);                  /* "<>", "^v", "<", ">", "^", "v" or a word; returns width */
 int  ui_keycap_w(const char *key);

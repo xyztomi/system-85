@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """phase 4: contact sheets of both menus per language (PC simulator, out/NOVALANG.BIN) -> out/s4/shots/<code>_sheet.png
 and a truncation report (texts cut with an ellipsis per screen, from g_text_cut is not visible here: the sheets are checked
-by eye; the long-text screens are the Interface and Video pages and the S9 NOVA tab).
+by eye; the long-text screens are the Interface and Video pages and the S9 Extras tab).
 usage: python3 host/langshots.py [codes...]   (default: en it de fr es fi pl ru)"""
 import os, sys, subprocess
 from PIL import Image, ImageDraw
@@ -9,7 +9,7 @@ MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..'); os.ch
 OUT = 'out/s4/shots'; os.makedirs(OUT, exist_ok=True); TMP = 'out/sim/langshots'; os.makedirs(TMP, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 IDX = {'en': 1, 'it': 2, 'de': 3, 'fr': 4, 'es': 5, 'pt': 6, 'nl': 7, 'sv': 8, 'da': 9, 'nb': 10, 'fi': 11, 'pl': 12, 'cs': 13, 'hu': 14, 'ro': 15, 'tr': 16, 'ru': 17, 'uk': 18, 'el': 19}
-SHOTS = [('home', 'NOVA home'), ('video', 'NOVA Video'), ('iface', 'NOVA Interface'), ('tools', 'NOVA Tools'), ('expo', 'NOVA Exposure & Focus'), ('s9photo', 'S9 Photo tab'), ('s9nova', 'S9 NOVA tab'), ('s9iface', 'S9 NOVA > Interface')]
+SHOTS = [('home', 'Home'), ('video', 'Video'), ('iface', 'Interface'), ('tools', 'Tools'), ('expo', 'Exposure & Focus'), ('s9photo', 'S9 Photo tab'), ('s9nova', 'S9 Extras tab'), ('s9iface', 'S9 Extras > Interface')]
 codes = sys.argv[1:] or ['en', 'it', 'de', 'fr', 'es', 'fi', 'pl', 'ru']
 for code in codes:
     d = '%s/%s' % (TMP, code); os.makedirs(d, exist_ok=True)

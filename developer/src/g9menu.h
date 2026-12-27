@@ -7,14 +7,14 @@
 #pragma once
 #include "menu.h"
 
-/* NOVA Fn: two assignments A / B, each = one physical Fn button + one NOVA function.  They use the firmware's spare
- * no-action function codes 0x63 / 0x64 (map/system-events-settings.md §5.4/5.5; 0x62 stays "open NOVA"), written to the
+/* Fn shortcuts: two assignments A / B, each = one physical Fn button + one NOVA function.  They use the firmware's spare
+ * no-action function codes 0x63 / 0x64 (map/system-events-settings.md §5.4/5.5; 0x62 stays "open menu"), written to the
  * Fn table's RAM working copy only (never U 0x400df..), dispatched by native.c's Fn hook (0x217e3a) -> g9p_fn_code(). */
 #define G9P_FN_CODE_A 0x63
 #define G9P_FN_CODE_B 0x64
-#define G9P_FN_OPEN_NOVA 0x7f0           /* slim: NOVA Fn function "Open NOVA" (handled in g9menu.c, never passed to g9_fn_run) */
-#define G9P_FN_N 28                      /* entries of the NOVA Fn function list (0 None .. 27 Open NOVA) */
-void nova_request_open(void);           /* fw.c: open NOVA's menu from any task (only flags NOVA's task) */
+#define G9P_FN_OPEN_NOVA 0x7f0           /* slim: Fn shortcuts function "Open menu" (handled in g9menu.c, never passed to g9_fn_run) */
+#define G9P_FN_N 28                      /* entries of the Fn shortcuts function list (0 None .. 27 Open menu) */
+void nova_request_open(void);           /* fw.c: open menu's menu from any task (only flags NOVA's task) */
 int  g9p_fn_code(int code);              /* UI task (native.c nv_fn_filter): 1 = handled */
 int  g9p_fn_id(int idx);                 /* function-list index -> g9 Fn id (G9FN_*, 0x41..0x45 rating), 0 = none */
 
@@ -43,11 +43,11 @@ const char *g9p_inf_night(item *it); const char *g9p_inf_fn(item *it);
  {"Exposure offset adjust", IT_SUB, FL_EXP, IC_EXPOSURE, 0, 0,0, 0,0,0,0, 0, &g9p_pg_eo, "Per metering mode, 1/6 EV steps up to +-1 EV, on top of exposure compensation", 0}
 
 #define G9P_FOCUS_ITEMS \
- {"AF point scope", IT_SUB, FL_EXP, IC_FILTER_CENTER_FOCUS, 0, 0,0, 0,0,0,0, 0, &g9p_pg_afscope, "Enlarges the AF area on an Fn press (MF, or AFS + AF+MF with AF locked). Assign it in Interface > NOVA Fn", 0}
+ {"AF point scope", IT_SUB, FL_EXP, IC_FILTER_CENTER_FOCUS, 0, 0,0, 0,0,0,0, 0, &g9p_pg_afscope, "Enlarges the AF area on an Fn press (MF, or AFS + AF+MF with AF locked). Assign it in Interface > Fn shortcuts", 0}
 
 #define G9P_DISP_ITEMS \
  {"Night mode", IT_SUB, FL_EXP, IC_BRIGHTNESS_6, 0, 0,0, 0,0,0,0, 0, &g9p_pg_night, "Monitor and viewfinder in red to keep your eyes dark-adapted; separate for monitor and LVF", g9p_inf_night}, \
- {"NOVA Fn", IT_SUB, FL_EXP, IC_TOUCH_APP, 0, 0,0, 0,0,0,0, 0, &g9p_pg_fn, "Put a NOVA function (one-press WB / style, AF scope, night mode, open NOVA ...) on a camera Fn button", g9p_inf_fn}
+ {"Fn shortcuts", IT_SUB, FL_EXP, IC_TOUCH_APP, 0, 0,0, 0,0,0,0, 0, &g9p_pg_fn, "Put a shortcut (one-press WB / style, AF scope, night mode, open menu ...) on a camera Fn button", g9p_inf_fn}
 
 #define G9P_TOOLS_ITEMS \
  {"Save / restore camera settings", IT_SUB, FL_EXP, IC_SAVE, 0, 0,0, 0,0,0,0, 0, &g9p_pg_camset, "Camera settings to a file on the card (NOVACSnn.BIN) and check it", 0}
