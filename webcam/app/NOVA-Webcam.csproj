@@ -18,6 +18,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="LayoutChecks" />
     <AvaloniaResource Include="assets/icon.png" />
   </ItemGroup>
 

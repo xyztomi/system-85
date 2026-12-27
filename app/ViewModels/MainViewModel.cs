@@ -256,7 +256,7 @@ public sealed class MainViewModel : Observable
     }
 
     // ------------------------------------------------------------ questions
-    private void OnPrompt(EngineMessage m)
+    internal void OnPrompt(EngineMessage m)
     {
         _promptId = m.Str("id");
         _kind = m.Str("kind");

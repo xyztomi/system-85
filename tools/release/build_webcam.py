@@ -121,8 +121,7 @@ def build_engine(key: str, stage: Path) -> Path:
 
 
 def dotnet_publish(rid: str, out: Path) -> None:
-    dotnet = shutil.which("dotnet") or str(Path.home() / ".dotnet" / "dotnet")
-    env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_ROOT=str(Path(dotnet).parent))
+    dotnet, env = bi.dotnet_sdk()
     log("dotnet publish", rid)
     subprocess.run([dotnet, "publish", str(APP / "NOVA-Webcam.csproj"), "-c", "Release", "-r", rid, "--self-contained",
                     "true", "-p:PublishTrimmed=false", "-p:DebugType=none", "-o", str(out)], check=True, env=env)
