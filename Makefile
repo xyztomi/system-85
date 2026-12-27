@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: check doctor finish simulator screenshot visual test test-display test-packaging test-release typecheck
+.PHONY: check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-packaging test-release typecheck
 
 check: test visual
 	git diff --check HEAD
@@ -16,13 +16,30 @@ typecheck:
 test-packaging:
 	cd tools/release && python3 -m unittest
 
-test-display:
+DISPLAY_SRC := developer/src/disp.c developer/test/disp/handoff.c
+DISPLAY_FLAGS := -DDISP_HOST -Ideveloper/src -Wno-int-to-pointer-cast
+DISPLAY_CASES := gui-first before-timeout timeout busy suppressed
+SANITIZERS := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+
+test-display: developer/out/handoff
+test-sanitize: developer/out/handoff-sanitized visual-sanitize
+test-display test-sanitize:
+	@set -e; for scenario in $(DISPLAY_CASES); do $< "$$scenario"; done
+
+developer/out/handoff-sanitized developer/out/sim-sanitized: HOST_FLAGS := $(SANITIZERS)
+HOST_FLAGS := -O2
+
+developer/out/handoff developer/out/handoff-sanitized: $(DISPLAY_SRC) developer/src/disp.h developer/src/hud.h developer/src/plat.h Makefile
 	mkdir -p developer/out
-	$(CC) -O2 -DDISP_HOST -Ideveloper/src -Wno-int-to-pointer-cast developer/src/disp.c developer/test/disp/handoff.c -o developer/out/handoff
-	developer/out/handoff gui-first
-	developer/out/handoff timeout
-	developer/out/handoff busy
-	developer/out/handoff suppressed
+	$(CC) $(HOST_FLAGS) $(DISPLAY_FLAGS) $(DISPLAY_SRC) -o $@
+
+# Compile the v1.2 camera sources without linking or reading firmware images.
+check-arm:
+	mkdir -p developer/out/arm
+	cd developer/out/arm && clang --target=armv7a-none-eabi -mthumb -mcpu=cortex-a7 -mfloat-abi=soft \
+		-O3 -ffreestanding -fno-builtin -nostdlib -fno-unwind-tables -fno-asynchronous-unwind-tables \
+		-fno-pic -mno-unaligned-access -ffunction-sections -fdata-sections -I../../sdk -I../../src \
+		-DNOVA_FW=12 -c ../../src/*.c ../../src/tramp.S
 
 test: test-display test-packaging
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
@@ -33,8 +50,12 @@ test-release:
 simulator: developer/host/sim
 
 SIM_SRC := host/sim.c host/nm_mock.c $(addprefix src/,gfx.c menu.c pages.c feat.c looks.c assets.c lut3d.c cube.c opengate.c ui.c can.c filmdb.c lutc.c g9menu.c s9menu.c i18n.c)
-developer/host/sim: Makefile $(addprefix developer/,$(SIM_SRC)) $(wildcard developer/src/*.h developer/src/*.inc developer/host/*.inc)
-	cd developer && $(CC) -O2 -DCUBE_HOST -o host/sim $(SIM_SRC)
+developer/host/sim developer/out/sim-sanitized: Makefile $(addprefix developer/,$(SIM_SRC)) $(wildcard developer/src/*.h developer/src/*.inc developer/host/*.inc)
+	mkdir -p developer/out
+	cd developer && $(CC) $(HOST_FLAGS) -DCUBE_HOST -o $(patsubst developer/%,%,$@) $(SIM_SRC)
+
+visual-sanitize: developer/out/sim-sanitized
+	python3 developer/host/screens.py --check --sanitized
 
 screenshot: simulator
 	python3 developer/host/screens.py

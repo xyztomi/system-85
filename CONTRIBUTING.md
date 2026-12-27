@@ -27,7 +27,7 @@ For changes inspired by upstream PRs, consult the [adoption review](docs/agents/
 
 ## Verification
 
-Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. Run `make typecheck` separately to reproduce the CI type check with `uvx` (included in uv). Legacy screenshot scripts additionally use Pillow.
+Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. To reproduce it, run `make typecheck`, `make -j2 check`, `make check-arm` and `make test-sanitize`. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
 
 | Command | What it checks |
 | --- | --- |
@@ -36,6 +36,8 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make screenshot` | Renders seven 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. |
 | `make typecheck` | Runs pinned ty on the release tools and doctor. The first run may download ty. |
+| `make check-arm` | Compiles v1.2 camera C and assembly sources for Cortex-A7 without linking or reading private firmware. |
+| `make test-sanitize` | Runs all display handoffs and seven simulator comparisons with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
 | `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
 | `make test-display` | Exercises display release and reopen with controlled GUI timing on the host. |
 | `make test` | Runs display, release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |

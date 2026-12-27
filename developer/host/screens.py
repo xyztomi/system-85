@@ -21,15 +21,15 @@ SCENES = {
 }
 
 
-def render(work, name, script):
-    subprocess.run([HOST / "sim", work, script + " !" + name], cwd=work,
+def render(work, name, script, simulator, output):
+    subprocess.run([simulator, work, script + " !" + name], cwd=work,
                    env={**os.environ, "NOVALANG": "absent"}, check=True, timeout=20,
                    stdout=subprocess.DEVNULL)
     frame = (work / (name + ".ppm")).read_bytes()
     header, pixels = frame.split(b"\n", 1)
     if header != b"P6 720 480 255" or len(pixels) != 720 * 480 * 3 or len(set(pixels)) < 16:
         raise SystemExit(f"Invalid or blank frame: {name}")
-    (OUT / (name + ".ppm")).write_bytes(frame)
+    (output / (name + ".ppm")).write_bytes(frame)
     return hashlib.sha256(pixels).hexdigest()
 
 
@@ -38,14 +38,17 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--update", action="store_true")
+    parser.add_argument("--sanitized", action="store_true", help="use the instrumented simulator and separate output")
     args = parser.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    simulator = OUT.parent / "sim-sanitized" if args.sanitized else HOST / "sim"
+    output = OUT.parent / "screens-sanitized" if args.sanitized else OUT
+    output.mkdir(parents=True, exist_ok=True)
     # Keep optional firmware and card data out of both parent directories searched by sim.
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "empty" / "run"
         work.mkdir(parents=True)
-        actual = {name: render(work, name, script) for name, script in SCENES.items()}
-    print(f"Rendered {len(actual)} frames in {OUT}")
+        actual = {name: render(work, name, script, simulator, output) for name, script in SCENES.items()}
+    print(f"Rendered {len(actual)} frames in {output}")
     if args.update:
         BASELINE.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
     if args.check:
