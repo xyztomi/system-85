@@ -134,7 +134,7 @@ if __name__=='__main__':
                    d['lut'],d['grain'],len(d['var']),','.join(map(str,var)),cs(d['lutname'])))
     out.append('};'); out.append('const int n_looks=%d;'%len(L))
     out.append('const unsigned char rec_standard[42]={%s};'%','.join(str(b) for b in STD_REC))
-    out.append('const char *const look_groups[]={%s};'%','.join('"%s"'%g for g in LOOK_GROUPS))
+    out.append('const char *const look_groups[]={%s};'%','.join('"%s"'%('Camera styles' if g == 'Lumix-style' else g) for g in LOOK_GROUPS))
     open(os.path.join(HERE,'..','src','looks.c'),'w').write('\n'.join(out)+'\n')
     open(os.path.join(HERE,'..','src','looks.h'),'w').write(H%(len(LOOK_GROUPS),len(plan)))
     import collections

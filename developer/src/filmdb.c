@@ -66,7 +66,7 @@ const filmspec filmdb[] = {
  {"Retro 100","ROLLEI","Retro 100 Tonal","Soft tonal B&W","B&W","LUT",100,3,2,3,0,0,0,0,50,{{0,22},{2,180},{0,230},{0,238},{0,230}},"ROLLEI","RETRO","100","TONAL"},
  {"Ortho 25","ROLLEI","Ortho 25","Orthochromatic: reds go dark","B&W","LUT",25,3,1,5,0,0,0,0,50,{{0,22},{8,130},{0,230},{0,238},{0,230}},"ROLLEI","ORTHO","25","PLUS"},
  {"IR Mono 400","ROLLEI","Infrared 400","Infrared impression, bright leaves","B&W","LUT",400,3,3,5,0,0,0,0,50,{{0,22},{5,110},{0,230},{0,238},{0,230}},"ROLLEI","INFRARED","400","IR"},
- {"L.Monochrome D","CAMERA","L.Monochrome D","Panasonic's L.Monochrome D curve: bright, dynami","DIGITAL","Camera",200,3,3,5,0,0,0,2,0,{{0,232},{0,232},{3,150},{0,22},{0,22}},"CAMERA","MONOCHROME","D","L.MONOCHROME D"},
+ {"L.Monochrome D","CAMERA","L.Monochrome D","L.Monochrome D curve for bright, dynamic mono","DIGITAL","Camera",200,3,3,5,0,0,0,2,0,{{0,232},{0,232},{3,150},{0,22},{0,22}},"CAMERA","MONOCHROME","D","L.MONOCHROME D"},
  {"Tungsten 800","CINESTILL","800T","Cine film look, soft lifted colour (t3mujinpack)","C-41","LUT",800,4,4,2,4,5,2,0,0,{{0,30},{0,30},{0,238},{0,238},{0,238}},"CINESTILL","800T","800",""},
  {"Daylight 50","CINESTILL","50D","Crisp daylight cine colour (t3mujinpack)","C-41","LUT",50,4,1,4,3,4,0,2,0,{{0,20},{0,20},{8,160},{0,238},{0,238}},"","CINESTILL","50D","DAYLIGHT"},
  {"Cine 250D","KODAK","Vision3 250D","Kodak Vision3 250D recipe: soft daylight negativ","ECN-2","Recipe",250,4,3,1,2,3,0,2,0,{{0,18},{0,18},{2,190},{0,238},{2,190}},"KODAK","VISION3","250D","5207"},
@@ -94,7 +94,7 @@ const filmspec filmdb[] = {
  {"Cinelike V","CAMERA","Cinelike V","Hidden style 9: contrasty cinema curve","DIGITAL","Camera",200,5,1,3,3,2,0,2,0,{{0,26},{0,26},{2,190},{0,238},{0,238}},"CAMERA","CINELIKE","V","HIDDEN STYLE 9"},
  {"Like709 BT709","CAMERA","Like709","BT.709 OETF, grey at 41 %, hard clip (no knee)","BT.709","Formula",200,5,1,2,3,3,0,2,0,{{0,26},{0,26},{8,170},{0,238},{0,238}},"CAMERA","LIKE709","709","BT.709"},
  {"HLG BT2100","CAMERA","HLG","HLG OETF, grey at 38 % (BT.2408); no HDR flag in","BT.2100","Formula",200,5,1,1,3,3,0,2,0,{{0,26},{0,26},{8,170},{0,238},{0,238}},"CAMERA","HYBRID LOG","HLG","BT.2100"},
- {"V-709","CAMERA","V-709","Panasonic VLog_to_V709 LUT on a V-Log encode","V-LOG","Formula",400,5,1,1,2,5,0,2,0,{{0,26},{0,26},{6,160},{0,238},{0,238}},"CAMERA","V-LOG","709","VARICAM LUT"},
+ {"V-709","CAMERA","V-709","VLog_to_V709 LUT applied to V-Log","V-LOG","Formula",400,5,1,1,2,5,0,2,0,{{0,26},{0,26},{6,160},{0,238},{0,238}},"CAMERA","V-LOG","709","VARICAM LUT"},
  {"V-Log L","CAMERA","V-Log L","V-Log L curve + V-Gamut LUT. Expose at -1 2/3 EV","V-LOG","Formula",400,5,1,1,3,3,0,2,0,{{0,26},{0,26},{6,160},{0,238},{0,238}},"CAMERA","V-LOG L","VL","V-GAMUT  -1 2/3 EV"},
  {"V-Log L (709 colour)","CAMERA","V-Log L 709","V-Log L + lift LUT, 709 colour. -1 2/3 EV","V-LOG","Formula",400,5,1,1,3,3,0,2,0,{{0,26},{0,26},{6,160},{0,238},{0,238}},"CAMERA","V-LOG L","VL","709  -1 2/3 EV"},
 };
