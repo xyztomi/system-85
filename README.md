@@ -114,7 +114,7 @@ More screens: [docs/features.md](docs/features.md) and [docs/images/screens](doc
 ### Menus
 
 - **NOVA's own touch menu** – large tiles, big buttons, drag to scroll, swipe from the left edge to go back,
-  *Peek* (DISP.) to see the picture while you adjust.
+  *Peek* (DISP.) to see the picture while you adjust. Closing the menu returns the display to the camera automatically.
 - **Lumix S9-style menu** – one modern menu for all 145 camera settings and NOVA, with **My Menu**.
 - **Camera menu theme** – gives the camera's own menus the look of recent Lumix cameras.
 - **Languages** – English built in; Italian, German, French and Spanish complete; Finnish, Polish, Russian,

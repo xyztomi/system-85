@@ -2,10 +2,21 @@
  * Freestanding C, Thumb-2, no unaligned accesses, small stacks in the hook paths (GUI task 163 has 5 KiB). */
 #include "disp.h"
 #include "hud.h"
+#ifdef DISP_HOST
+#define DMB() ((void)0)
+int dly_tsk(u32 ticks);
+void dcache_clean(void *addr, u32 len);
+void vis_reapply(int out);
+void buf_copy(u32 dst, u32 src);
+#define VIS_APPLY host_apply
+u32 host_apply(u32 *v);
+#else
 #include "gx80.h"
 
 #define DMB() __asm volatile("dmb ish" ::: "memory")
 #define DSB() __asm volatile("dsb sy" ::: "memory")
+
+#endif
 
 /* ---------------- firmware facts (v1.2) ---------------- */
 #define SWAP_SITE   0x964408u      /* pb1: ldr r2,[pc,#0x100] (=0x3c05bf0); push {r4,r5,r6,lr}  -- swap funnel */
@@ -14,7 +25,9 @@
 static const u8 SWAP_ORIG[4] = { 0x40, 0x4a, 0x70, 0xb5 };
 #define VIS_SITE    0x2b583cu      /* program, in 0x2b57ba: bl 0x1b83a2 (apply plane enables to the display block) */
 static const u8 VIS_ORIG[4]  = { 0x02, 0xf7, 0xb1, 0xfd };
+#ifndef DISP_HOST
 #define VIS_APPLY   0x1b83a3u
+#endif
 #define SRC_SITE0   0x970f78u      /* pb1, in 0x970f14 (display-mode setup): bl 0xd027a */
 #define SRC_SITE1   0x97249cu      /* pb1, in 0x97239c (re-point after a display change): bl 0xd027a */
 static const u8 SRC_ORIG0[4] = { 0x5f, 0xf7, 0x7f, 0xd9 };
@@ -51,6 +64,7 @@ static volatile u32 gui_in;                /* the GUI task is inside the swap fu
 volatile u32 disp_sync_on = 1;
 volatile u32 disp_release_wait_ms = 34;   /* hand-back: sleep before reusing F (2 refreshes: the new address latches at a vsync) */
 
+#ifndef DISP_HOST
 /* ---------------- tramps ---------------- */
 /* Swap funnel: entered by b.w from 0x964408 (r0 = EGLSurface, r1 = int *idx_out), GUI task. 0x972e5a pushed
  * {r3,r4,r5,lr} right before calling 0x964408, so at entry [sp+12] = return address into 0x972e5a's caller. */
@@ -101,6 +115,7 @@ static int enc_b(u32 at, u32 to, int link, u8 out[4])     /* Thumb-2 b.w (link 0
     return 0;
 }
 static int same4(u32 a, const u8 *b) { for (int i = 0; i < 4; i++) if (p_peek8(a + (u32)i) != b[i]) return 0; return 1; }
+#endif
 static u32 rec_of(u32 scr)
 {
     u32 s = p_peek32(scr + 0x2c);
@@ -124,6 +139,7 @@ static int site_of(u32 lr)
 }
 static void viol(volatile u32 *which) { (*which)++; DS.violations++; }
 /* re-apply the firmware's own cached visibility (lock 0x13 as 0x2b592a does); our applier hook decides what reaches hw */
+#ifndef DISP_HOST
 static void vis_reapply(int out)
 {
     u32 ctx = 0;
@@ -132,11 +148,13 @@ static void vis_reapply(int out)
     ((void (*)(u32, u32 *))LOCK13_REL)(0x13, &ctx);
     DS.vis_reapplies++;
 }
+#endif
 static void vis_reapply_all(void) { vis_reapply(0); if (tv_on()) vis_reapply(1); }
 /* masking lasts until the actual hand-back swap, also when NOVA's task is dead (else plane A would reappear over NOVA's
  * frozen frame before the firmware's next present: found by the long emulation run) */
 static int policy_active(void) { return state == DISP_OWN || state == DISP_FREEZING; }
 /* copy the visible part of buffer src over buffer dst (GUI task, GPU idle; or task fallback) */
+#ifndef DISP_HOST
 static void buf_copy(u32 dst, u32 src)
 {
     int rows = tv_on() ? 720 : SCR_H, words = tv_on() ? 1280 : SCR_W;
@@ -149,6 +167,7 @@ static void buf_copy(u32 dst, u32 src)
     DSB();
 }
 
+#endif
 /* ---------------- the swap funnel (GUI task) ---------------- */
 int disp_swap_pre(u32 eglsurf, u32 *idxp, u32 caller)
 {
@@ -204,7 +223,11 @@ void disp_swap_post(u32 eglsurf, u32 *idxp, u32 caller)
     /* review: 0x972e5a stores the new index (strh at 0x972e70) only AFTER we return; store the same value now, before
      * gui_in drops, so disp_own()/hud task_write never read the pre-swap index (F would be the new GPU back buffer) */
     if (lcd && (si == DSC_BEGIN_LCD || si == DSC_PRESENT_LCD || si == DSC_RESYNC_LCD || ((si == DSC_BEGIN_TV || si == DSC_PRESENT_TV || si == DSC_RESYNC_TV) && p_peek32(SCR_TV + 0x2c) == rl)))
+#ifdef DISP_HOST
+        p_poke16(rl + 0xe, (u16)*idxp);
+#else
         *(volatile u16 *)(rl + 0xe) = (u16)*idxp;
+#endif
     hud_swap_end(nf);
     DMB(); gui_in = 0; DMB();
 }
@@ -282,17 +305,30 @@ void disp_poll(u32 now)
     if (state == DISP_OWN) {
         u32 sh = p_peek32(SHADOW_D) & ~0x10000000u; DS.shadow_checks++; DS.shadow_last = sh;
         if (sh != F) viol(&DS.v_shadow);
-        if (rel_req && now - rel_t0 >= DISP_REL_TIMEOUT_MS) {            /* the GUI task presented nothing: hand back from here */
-            state = DISP_RELEASING; DMB(); wait_gui();
-            u32 f = F;
-            /* no GPU sync from this task: clear our pixels (transparent) instead of copying a frame that may be half drawn */
-            for (int y = 0; y < SCR_H; y++) { p_memset((void *)(f + (u32)y * OSD_STRIDE), 0, SCR_W * 4); dcache_clean((void *)(f + (u32)y * OSD_STRIDE), SCR_W * 4); }
-            hud_buffer_lost(f);
-            F = 0; rel_req = DISP_REL_NONE; DMB(); state = DISP_STOCK; DMB();
-            vis_reapply_all();
-            DS.release_timeouts++; DS.releases++;
-        }
+        if (!rel_req || now - rel_t0 < DISP_REL_TIMEOUT_MS) return;
+        state = DISP_RELEASING; DMB(); wait_gui();
+    } else {
+        if (state != DISP_RELEASING) return;
+        DMB();
     }
+    /* A suppressed swap has no post hook. Retry on a later poll if it outlasts the wait. */
+    if (gui_in) return;
+    DMB();
+    if (state != DISP_RELEASING) return;  /* GUI already restored stock visibility */
+    u32 f = F;
+    /* A GUI release just before we set RELEASING also leaves F empty.
+     * With a buffer, clear to transparent instead of copying an unfinished GPU frame. */
+    if (f) {
+        for (int y = 0; y < SCR_H; y++) {
+            void *row = (void *)(f + (u32)y * OSD_STRIDE);
+            p_memset(row, 0, SCR_W * 4);
+            dcache_clean(row, SCR_W * 4);
+        }
+        hud_buffer_lost(f);
+        DS.release_timeouts++; DS.releases++;
+    }
+    F = 0; rel_req = DISP_REL_NONE; DMB(); state = DISP_STOCK; DMB();
+    vis_reapply_all();
 }
 int disp_owned(void) { return state == DISP_OWN || state == DISP_FREEZING; }
 int disp_state(void) { return (int)state; }
@@ -312,6 +348,9 @@ void disp_reset(void)
 const disp_stats *disp_get_stats(void) { DS.magic = 0x50534944u; DS.state_copy = state; DS.rel_req = rel_req; DS.installed = (u32)installed; return &DS; }
 int disp_installed(void) { return installed; }
 
+#ifdef DISP_HOST
+int disp_install(void) { installed = 1; return 1; }
+#else
 int disp_install(void)
 {
     if (installed) return 1;
@@ -345,3 +384,4 @@ void disp_recheck(void)
     if (!installed) return;
     if (same4(SWAP_SITE, SWAP_ORIG)) { installed = 0; state = DISP_STOCK; rel_req = 0; F = 0; }   /* image restored: stock */
 }
+#endif
