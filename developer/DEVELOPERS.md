@@ -53,7 +53,7 @@ app/                  native installer app (C# / Avalonia 11, .NET 8; Windows, m
 tools/release/        make_release.py, build_installers.py, nova_card.py, test_dist.py, RELEASING.md, CHANGELOG.md
 tools/webcam/         gx80cam.py: PC side of the USB webcam
 docs/                 user guide and images
-site/                 static project website (GitHub Pages)
+site/                 handbook sources, theme and WebP screenshots
 ```
 
 Everything in `developer/` is run **from `developer/`**.
@@ -504,14 +504,20 @@ Details and the checklist after a source change: [tools/port13/README.md](tools/
 
 ## 11. Publishing the website
 
-The site in [`site/`](../site/) is plain HTML/CSS with a few lines of JavaScript – no build step, no trackers.
-From the repository root, preview it locally with `python3 -m http.server -d site 8000`.
+The [SYSTEM 85 handbook](https://xyztomi.github.io/system-85/) uses Zensical.
+Edit the [start page](../site/index.md), [simulator quickstart](../site/simulator.md)
+or the original Markdown guides in [docs](../docs/). The [builder](../tools/build_handbook.py)
+stages only the listed guides, adjusts GitHub links for Pages and uses the matching WebP screenshots.
+Keep the public filenames stable when adding pages to the builder and [sidebar](../site/mkdocs.yml).
 
-[SYSTEM 85 documentation](https://xyztomi.github.io/system-85/) uses GitHub Actions as the Pages source.
-After merging site changes, run `make check-docs` on synchronized main, then
-`gh workflow run pages.yml -R xyztomi/system-85 --ref main`. The [Pages workflow](../.github/workflows/pages.yml)
-runs manually. Check the deployment in Actions and verify the live pages and assets under `/system-85/`.
-Guides in `docs/` are linked on GitHub. Only `site/` is deployed.
+From the root, run `make handbook` with uv installed. The first run downloads the pinned generator.
+The build checks internal links, screenshots and search coverage. Preview with
+`python3 -m http.server --bind 127.0.0.1 -d developer/out/pages 8000` and open
+[the local handbook](http://127.0.0.1:8000/). Generated HTML stays out of Git.
+
+Host checks build the handbook. After merging, publish from synchronized main with
+`gh workflow run pages.yml -R xyztomi/system-85 --ref main`. The [manual Pages workflow](../.github/workflows/pages.yml)
+builds and publishes only `developer/out/pages/`. Verify the live guides and search index under `/system-85/`.
 
 ## 12. Licences of bundled data
 

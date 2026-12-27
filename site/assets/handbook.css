@@ -1,0 +1,23 @@
+:root {
+  --md-text-font: system-ui, sans-serif;
+  --md-code-font: ui-monospace, monospace;
+}
+[data-md-color-scheme] {
+  --md-primary-bg-color: #fff;
+  --md-primary-fg-color: #191a1d;
+  --md-typeset-a-color: #855600;
+  --md-accent-fg-color: #995700;
+}
+[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #ffc451;
+  --md-accent-fg-color: #ffda8f;
+}
+.md-header { border-bottom: 2px solid #feb518; }
+.md-header__topic:first-child { letter-spacing: .075em; font-weight: 800; }
+.md-typeset h1 { color: var(--md-default-fg-color); font-weight: 750; letter-spacing: -.04em; }
+.md-typeset .grid.cards > ul > li { border-radius: .55rem; padding: 1rem; }
+.md-typeset .grid.cards a { font-weight: 600; }
+.md-typeset img { border-radius: .4rem; }
+.md-typeset img[alt="Film shelf in the simulator"] { max-width: min(100%, 28rem); }
+.md-nav__link--active { font-weight: 700; }
+.md-nav__link--active, .md-nav__link:focus, .md-nav__link:hover { color: var(--md-typeset-a-color); }

@@ -26,20 +26,20 @@ same way.
 2. Unpack **everything** in the archive to the **top level of the card** – not into a folder. Afterwards the card
    looks like this:
 
-   ```
-   DCIM\               your photos and videos (made by the camera)
-   GX80LDR.BIN         NOVA loader (picks firmware 1.2 or 1.3)
-   NOVA12.BIN          NOVA for firmware 1.2
-   NOVA13.BIN          NOVA for firmware 1.3
-   NOVALUTS.BIN        films and built-in LUTs
-   NOVALANG.BIN        translations
-   THEME2UI.BIN        menu theme
-   THEMEDCW.BIN        menu theme
-   NOVA-MANIFEST.json  list of files and checksums
-   README.txt          short instructions
-   LUTS\               your own LUTs (optional, you create this folder)
-   NOVA.CFG            your settings (NOVA creates it)
-   ```
+    ```
+    DCIM\               your photos and videos (made by the camera)
+    GX80LDR.BIN         NOVA loader (picks firmware 1.2 or 1.3)
+    NOVA12.BIN          NOVA for firmware 1.2
+    NOVA13.BIN          NOVA for firmware 1.3
+    NOVALUTS.BIN        films and built-in LUTs
+    NOVALANG.BIN        translations
+    THEME2UI.BIN        menu theme
+    THEMEDCW.BIN        menu theme
+    NOVA-MANIFEST.json  list of files and checksums
+    README.txt          short instructions
+    LUTS\               your own LUTs (optional, you create this folder)
+    NOVA.CFG            your settings (NOVA creates it)
+    ```
 
 3. Eject the card safely, put it in the camera and switch on.
 

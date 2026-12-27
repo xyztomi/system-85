@@ -115,7 +115,7 @@ def main():
             if parts.scheme or parts.netloc:
                 continue
             name = unquote(parts.path)
-            base = root / "site" if source.parts[0] == "site" else root
+            base = root / "site" if source.parts[0] == "site" and source.suffix != ".md" else root
             parent = base if name.startswith("/") else root / source.parent
             dest = (parent / name.lstrip("/")).resolve() if name else root / source
             if (not dest.is_relative_to(base) or not dest.exists()

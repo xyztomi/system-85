@@ -125,5 +125,8 @@ under daylight or office lights look blue-green, and film looks cannot hide it. 
 
 ## Still stuck?
 
-Open an issue on [GitHub Issues](https://github.com/frxncyyy/nova/issues) with your camera model, firmware version,
-NOVA version and what you see.
+Report simulator or SYSTEM 85 package problems on [SYSTEM 85 Issues](https://github.com/xyztomi/system-85/issues).
+Include your operating system, build revision and the steps to reproduce the problem.
+
+For an upstream NOVA release, use [NOVA Issues](https://github.com/frxncyyy/nova/issues).
+Include your camera model, firmware version, NOVA version and what you see.

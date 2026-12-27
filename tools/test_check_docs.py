@@ -28,6 +28,15 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("README.md:1", result.stderr)
         self.assertIn("guide.md#old", result.stderr)
 
+    def test_handbook_sources_can_link_to_repository_guides(self):
+        site = self.root / "site"
+        site.mkdir()
+        (site / "index.md").write_text("[Guide](../guide.md#1-whats-new)")
+        result = self.check_docs("")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (site / "index.html").write_text('<a href="../guide.md">Outside the site</a>')
+        self.assertIn("missing path ../guide.md", self.check_docs("").stderr)
+
     def test_site_assets_and_screenshots(self):
         site = self.root / "site"
         site.mkdir()

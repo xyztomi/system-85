@@ -43,9 +43,9 @@ Before you start: insert a charged battery and an SD card, and switch the camera
 
 1. Turn the mode dial to **P**.
 2. Press and hold all three buttons at the same time:
-   - **PLAYBACK**
-   - **AF/AE LOCK**
-   - **RIGHT** (on the D-pad)
+    - **PLAYBACK**
+    - **AF/AE LOCK**
+    - **RIGHT** (on the D-pad)
 3. While holding all three buttons down, switch the camera **ON**.
 4. Release the buttons once the camera finishes starting up.
 
@@ -53,8 +53,8 @@ Before you start: insert a charged battery and an SD card, and switch the camera
 
 1. Press **PLAYBACK** to enter Playback mode.
 2. Press and hold both buttons at the same time:
-   - **AF/AE LOCK**
-   - **UP** (on the D-pad)
+    - **AF/AE LOCK**
+    - **UP** (on the D-pad)
 3. While holding both buttons down, switch the camera **OFF**.
 4. A yellow exclamation mark (**!**) flashes briefly on the screen before power-off. That confirms the regional lock
    has been cancelled.
