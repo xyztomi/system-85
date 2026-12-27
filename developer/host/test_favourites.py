@@ -8,17 +8,19 @@ from interaction_case import InteractionCase
 
 class Favourites(InteractionCase):
     entry = "R S"
+    title = (120, 8, 194, 52)
+    rows = (12, 86, 468, 350)
 
     def list_area(self, name):
-        return self.crop(name, 120, 8, 194, 52) + self.crop(name, 12, 86, 468, 350)
+        return self.crop(name, *self.title) + self.crop(name, *self.rows)
 
     def test_touch_and_keys_share_the_filtered_list(self):
         self.play("D S Q !empty S R Q t448,395 M0 B S D S Q !one "
                   "t448,210 M0 Q !removed S R K100 B S D S Q !keys")
         self.assertTrue(self.list_area("one") != self.list_area("empty"))
         self.assertTrue(self.list_area("one") == self.list_area("keys"))
-        self.assert_same_region("empty", "removed", (12, 86, 468, 350))
-        self.assert_same_region("empty", "removed", (120, 8, 194, 52))
+        self.assert_same_region("empty", "removed", self.rows)
+        self.assert_same_region("empty", "removed", self.title)
 
     def test_full_library(self):
         names = [f"Look {i:03}" for i in range(338)]
@@ -34,7 +36,7 @@ class Favourites(InteractionCase):
         self.assertEqual(sha256(self.crop("full", 278, 395, 152, 34)).hexdigest(),
                          "2a80fff7394e2966aecacf16bb2ed4299d7620a9eed640ed185a78895a6c2513")
         self.assertEqual(self.play("D S Q !count " + "? D " * 49), order[:48] + ["All LUTs"])
-        self.assertEqual(sha256(self.crop("count", 120, 8, 194, 52)).hexdigest(),
+        self.assertEqual(sha256(self.crop("count", *self.title)).hexdigest(),
                          "cdb602c61e7f40a3b8d47be5221e1b78d3f3ce668ed561c0b0bead9066e476a7")
         self.assertEqual(self.play("R " + "? D " * 341), order + ["Off"])
 

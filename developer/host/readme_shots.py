@@ -24,6 +24,8 @@ FILT = args.both if args.both is not None else args.filter
 if args.both is not None and not FILT:
     parser.error("choose a screenshot filter")
 os.environ["SIM_CARD"] = "0"
+if args.both:
+    os.environ["NOVALANG"] = "out/NOVALANG.BIN"
 PPM = 'out/sim/readme'; os.makedirs(PPM, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 
@@ -76,7 +78,9 @@ def save(im, name):
         im.save(SITE / (name + ".webp"), quality=92)
 
 
-startup = not FILT or 'startup' in FILT
+startup = {name for name in ("startup-starting", "startup-ready", "startup-sequence") if FILT in name}
+if args.both and FILT in "film-detail" and not Path("out/NOVALUTS.BIN").is_file():
+    parser.error("film-detail needs developer/out/NOVALUTS.BIN for the film preview")
 if args.both and any(name.startswith(("it-", "de-")) and FILT in name for name, _ in SHOTS):
     if not Path("out/NOVALANG.BIN").is_file():
         parser.error("run python3 gen/mklang.py from developer/ for language shots")
@@ -93,8 +97,11 @@ for name, script in SHOTS:
 if startup:
     subprocess.run(['host/sim', PPM, STARTUP], check=True, stdout=subprocess.DEVNULL)
     frames = [Image.open('%s/%s.ppm' % (PPM, n)).convert('RGB') for n in ('p1', 'p2', 'p3', 'r1')]
-    save(frames[1], 'startup-starting')
-    save(frames[3], 'startup-ready')
+    if "startup-starting" in startup:
+        save(frames[1], "startup-starting")
+    if "startup-ready" in startup:
+        save(frames[3], "startup-ready")
+if "startup-sequence" in startup:
     # the chip only: a strip of the four stages, 2x nearest neighbour
     crops = [f.crop((200, 112, 392, 156)).resize((384, 88), Image.NEAREST) for f in frames]
     strip = Image.new('RGB', (384, 4 * 88 + 3 * 8), (18, 18, 18))
