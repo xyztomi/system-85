@@ -33,11 +33,11 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | --- | --- |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make simulator` | Builds the menu simulator with host substitutes. |
-| `make screenshot` | Renders seven 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
-| `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. |
+| `make screenshot` | Renders ten 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
+| `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. Exercises LUT favourites through simulated card restarts and a 340-entry library. |
 | `make typecheck` | Runs pinned ty on the release tools and doctor. The first run may download ty. |
 | `make check-arm` | Compiles v1.2 camera C and assembly sources for Cortex-A7 without linking or reading private firmware. |
-| `make test-sanitize` | Runs display handoffs, spring checks and seven simulator comparisons with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
+| `make test-sanitize` | Runs display handoffs, spring checks and all simulator checks with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
 | `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
 | `make test-display` | Exercises display release and reopen with controlled GUI timing on the host. |
 | `make test-spring` | Checks list and highlight jumps, reversals, single rows and picker sheets on the host. |

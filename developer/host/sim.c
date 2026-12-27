@@ -30,15 +30,48 @@ static u8 *prog; static long proglen;
 void *p_memcpy(void *d, const void *s, u32 n) { return memcpy(d, s, n); }
 void *p_memset(void *d, int c, u32 n) { return memset(d, c, n); }
 u32 p_ticks(void) { return now_ms + 754000; }
-int p_file_read(const char *p, void *d, u32 m) { (void)p; (void)d; (void)m; return -1; }
+/* Opt in only in an isolated working directory. Keep writes to the two settings files. */
+static int sim_card;
+static const char *settings_path(const char *p)
+{
+    if (!sim_card) return NULL;
+    if (!strcmp(p, "a:\\NOVA.CFG")) return "out/NOVA.CFG";
+    if (!strcmp(p, "a:\\NOVA.NEW")) return "out/NOVA.NEW";
+    return NULL;
+}
+int p_file_read(const char *p, void *d, u32 m)
+{
+    const char *path = settings_path(p);
+    FILE *f = path ? fopen(path, "rb") : NULL;
+    if (!f) return -1;
+    int n = (int)fread(d, 1, m, f);
+    fclose(f);
+    return n;
+}
 static FILE *strm;
-int p_fopen(const char *p) { if (strstr(p, "NOVALUTS")) { strm = fopen("out/NOVALUTS.BIN", "rb"); return strm ? 0 : -1; } if (strstr(p, "NOVALANG")) { strm = fopen(getenv("NOVALANG") ? getenv("NOVALANG") : "out/NOVALANG.BIN", "rb"); return strm ? 0 : -1; } return -1; }
+int p_fopen(const char *p) {
+    const char *path = settings_path(p);
+    char gx[20];
+    if (sim_card && !strncmp(p, "a:\\LUT", 6) && strlen(p) == 12 && !strcmp(p + 8, ".GX3")) {
+        snprintf(gx, sizeof gx, "out/LUT%c%c.GX3", p[6], p[7]);
+        path = gx;
+    }
+    if (path) { strm = fopen(path, "rb"); return strm ? 0 : -1; }
+    if (strstr(p, "NOVALUTS")) { strm = fopen("out/NOVALUTS.BIN", "rb"); return strm ? 0 : -1; } if (strstr(p, "NOVALANG")) { strm = fopen(getenv("NOVALANG") ? getenv("NOVALANG") : "out/NOVALANG.BIN", "rb"); return strm ? 0 : -1; } return -1; }
 int p_fread(void *d, u32 n) { return strm ? (int)fread(d, 1, n, strm) : -1; }
 void p_fclose(void) { if (strm) fclose(strm); strm = 0; }
 int p_fseek(u32 off) { return strm && !fseek(strm, (long)off, SEEK_SET) ? 0 : -1; }
 int p_fsize(void) { if (!strm) return -1; long c = ftell(strm); fseek(strm, 0, SEEK_END); long n = ftell(strm); fseek(strm, c, SEEK_SET); return (int)n; }
 void *p_lease(u32 n) { return malloc(n); } void p_unlease(void *p) { free(p); }
-int p_file_write(const char *p, const void *s, u32 l) { (void)s; printf("write %s %u bytes\n", p, l); return (int)l; }
+int p_file_write(const char *p, const void *s, u32 l) {
+    const char *path = settings_path(p);
+    if (path) {
+        FILE *f = fopen(path, "wb");
+        if (!f) return -1;
+        int n = (int)fwrite(s, 1, l, f);
+        return fclose(f) ? -1 : n;
+    }
+    printf("write %s %u bytes\n", p, l); return (int)l; }
 static u8 *mem(u32 a) { static u8 ov[0x200000]; static u32 ova[4096]; static int n; (void)ova; (void)n;
     if (prog && a >= 0x20000 && a < 0x20000 + (u32)proglen) return prog + (a - 0x20000);
     if (a >= 0x40000 && a < 0x41000) return fwmem + (a - 0x40000);
@@ -53,7 +86,7 @@ u32 nova_raw_keys(void) { return 0x1008; }
 void p_key_inject(u32 m) { (void)m; }
 void p_block_flip(int on) { (void)on; }
 int p_ip_hook(int on) { return on; }
-int p_file_remove(const char *p) { printf("remove %s\n", p); return 0; }
+int p_file_remove(const char *p) { if (settings_path(p)) return remove(settings_path(p)); printf("remove %s\n", p); return 0; }
 /* No camera settings slots or media events in the host simulation. */
 int c24_fix_extra;
 volatile u32 nova_card_events;
@@ -87,7 +120,7 @@ int ucam_state(void) { return ucs; } u32 ucam_frames(void) { return ucs ? 1234 :
 int pstyle_row_is_rom(int r) { (void)r; return 1; } int pstyle_install_curve(int r, const u8 *rec, int w) { (void)r; (void)rec; (void)w; return 0; }
 const u8 *pstyle_rom_family(int f) { (void)f; return rom_fam0; } int pstyle_names_enable(int on) { return on; } int pstyle_current(void) { return 0; }
 int p_plain_shooting(void) { return 1; }
-int p_recording(void) { return 1; }
+int p_recording(void) { return !sim_card; }
 int p_battery_bars(void) { return 2; }
 void p_state_text(int w, char *d) { static const char *v[] = {"M", "1/125", "F2.8", "+0.3", "00:01:24", "09:41"}; strcpy(d, v[w]); }
 int p_arena_free(void) { return 1; }
@@ -167,10 +200,17 @@ int main(int argc, char **argv)
     FILE *pf = fopen("../decrypted_v12/program.plaintext.bin", "rb"); if (!pf) pf = fopen("../../decrypted_v12/program.plaintext.bin", "rb");
     if (pf) { fseek(pf, 0, SEEK_END); proglen = ftell(pf); rewind(pf); prog = malloc(proglen); if (fread(prog, 1, proglen, pf) != (size_t)proglen) return 1; fclose(pf); }
     fwmem[0x428] = 0x02; fwmem[0x429] = 0x01;
+    sim_card = getenv("SIM_CARD") && !strcmp(getenv("SIM_CARD"), "1");
+    if (sim_card) p_poke32(0x01d6dbd4, 1); /* shooting screen */
     g_init(bb); feat_init(); pages_init(); can_lease(1); menu_open();
     const char *dir = argc > 1 ? argv[1] : "."; char *sc = argc > 2 ? argv[2] : "!main";
     for (char *t = strtok(sc, " "); t; t = strtok(0, " ")) {
         u32 k = 0; int frames = 6;
+        if (t[0] == '?') {
+            const char *label = menu_test_label();
+            printf("row: %s\n", label ? label : "-");
+            continue;
+        }
         if (t[0] == '@') { save(dir, t + 1, 1); continue; }
         if (t[0] == '#') { overlay = atoi(t + 1); continue; }
         if (t[0] == 'M') { menu_set_touch_mode(atoi(t + 1)); continue; }

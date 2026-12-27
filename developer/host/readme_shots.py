@@ -28,7 +28,7 @@ SHOTS = [
     ('colour-mixer',    FT + ' D D D S'),
     ('adjust-sheet',    'D S M1 b2 t240,129 b10'),
     ('lut',             'R S b20'),
-    ('lut-vlog',        'R S b20 D D D D D D D D D D D D D D S b60'),
+    ('lut-vlog',        'R S b20 D D D D D D D D D D D D D D D S b60'),
     ('video',           'T1 M1'),
     ('video-more',      'T1 M1 b2 d240,420,240,150,400 b40'),
     ('video-4k24p',     'T1 D D D D S'),

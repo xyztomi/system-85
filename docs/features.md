@@ -61,6 +61,8 @@ camera's own. **Colour mixer:** saturation and hue for eight colour bands.
 Like the Real-Time LUTs of newer Lumix cameras (called **Live LUT** in NOVA's menu):
 
 - **Browsing:** Press Up at the first row or Down at the last to wrap around. You can reverse direction while the list is moving. The highlight settles on your latest selection.
+- **Favourites** — Highlight a LUT and press **PLAY**, or tap its star. Amber means saved as a favourite. SET or tapping the name still applies the LUT or switches it off. Open **Favourites** below Off to browse your stars. Select **All LUTs** to return, even when the last star is removed.
+- Close the menu to let settings save. Up to 48 stars are stored. **Favourites full** means the existing stars are unchanged. Missing LUTs keep their slots and reappear when restored. Keep a unique short filename for each `.CUB` look. Replacing a file under the same name keeps its star.
 - **300+ built-in LUTs** (film stocks, looks, false colour) plus two built-in V-Log LUTs.
 - **Your own LUTs:** standard `.cube` files (2 to 65 points) from a `LUTS` folder on the card, converted by the camera.
 - **Base:** *Camera style* (the LUT goes on top of your Photo Style or film) or *V-Log L* (for LUTs made for V-Log).

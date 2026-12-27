@@ -592,6 +592,35 @@ static u8 lut_tab[2187] FAR; static int lut_loaded = -1;            /* FAR: outs
 static char cube_names[MAXCUBE][CUBE_NAME_LEN]; static int n_cubes, first_cube;   /* standard .cube files in a:\\LUTS (8.3 names) */
 static int n_pack_luts; static u8 user_lut_no[16];         /* LUTs after the pack: the built-in V-Log tables, then a:\\LUTnn.GX3 (tools/cube2gx3.py) */
 static int first_gx3;                                       /* index of the first .GX3 file (= n_pack_luts + N_VLOG_LUTS) */
+/* Keep missing card identities across rescans. Fingerprint records, never list positions. */
+#define MAX_STARS 48
+typedef struct { u32 a, b; } lut_id;
+static lut_id lut_ids[MAXLUT] FAR, stars[MAX_STARS];
+static int n_stars;
+static int star_index(lut_id id)
+{
+    for (int i = 0; i < n_stars; i++)
+        if (stars[i].a == id.a && stars[i].b == id.b) return i;
+    return -1;
+}
+int feat_lut_starred(int idx) { return star_index(lut_ids[idx]) >= 0; }
+int feat_lut_toggle_star(int idx)
+{
+    int i = star_index(lut_ids[idx]);
+    if (i >= 0) { stars[i] = stars[--n_stars]; return 0; }
+    if (n_stars == MAX_STARS) return -1;
+    stars[n_stars++] = lut_ids[idx];
+    return 1;
+}
+static lut_id fingerprint(char source, const u8 *bytes, int n)
+{
+    lut_id id = { 2166136261u ^ source, 5381u + source };
+    for (int j = 0; j < n; j++) {
+        id.a = (id.a ^ bytes[j]) * 16777619u;
+        id.b = id.b * 33u + bytes[j];
+    }
+    return id;
+}
 void feat_ip_edit(u8 *image, u32 type)
 {
     const plan *p = cur_plan; (void)type;
@@ -603,19 +632,20 @@ void feat_ip_edit(u8 *image, u32 type)
     if (p->texture) mg_grain_edit(image, type, p->texture);             /* "Texture": sensor noise revealed (NR down, detail up) */
 }
 #define LUT_REC 2212
+static u8 rec[LUT_REC] FAR; /* single file stream shared by scan and table reads */
 static const char LUT_PATH[] = "a:\\NOVALUTS.BIN";
 static void luts_scan_card(void); static void cube_cache_reset(void);
 static void luts_scan(void)                       /* names and groups of every LUT in the pack */
 {
-    static u8 rec[LUT_REC] FAR; u8 hd[8]; n_luts = 0;
+    u8 hd[8]; n_luts = 0;
     if (p_fopen(LUT_PATH) == 0) {                                     /* b21: card LUTs are listed also without the pack */
     if (p_fread(hd, 8) == 8 && hd[0] == 'N' && hd[1] == 'L' && hd[2] == 'U' && hd[3] == 'T' && (hd[6] | hd[7] << 8) == LUT_REC) {
         int n = hd[4] | hd[5] << 8; if (n > MAXLUT) n = MAXLUT;
-        for (int i = 0; i < n; i++) { if (p_fread(rec, LUT_REC) != LUT_REC) break; for (int k = 0; k < 19; k++) lut_name[i][k] = (char)rec[k]; lut_name[i][19] = 0; lut_group[i] = rec[20]; n_luts++; }
+        for (int i = 0; i < n; i++) { if (p_fread(rec, LUT_REC) != LUT_REC) break; for (int k = 0; k < 19; k++) lut_name[i][k] = (char)rec[k]; lut_name[i][19] = 0; lut_group[i] = rec[20]; lut_ids[i] = fingerprint('P', rec, LUT_REC); n_luts++; }
     }
     p_fclose(); }
     n_pack_luts = n_luts;
-    for (int i = 0; i < N_VLOG_LUTS && n_luts < MAXLUT; i++) { const char *q = vlog_lut_name[i]; int k = 0; for (; q[k] && k < 19; k++) lut_name[n_luts][k] = q[k]; lut_name[n_luts][k] = 0; lut_group[n_luts] = 0; n_luts++; }
+    for (int i = 0; i < N_VLOG_LUTS && n_luts < MAXLUT; i++) { const char *q = vlog_lut_name[i]; int k = 0; for (; q[k] && k < 19; k++) lut_name[n_luts][k] = q[k]; lut_name[n_luts][k] = 0; lut_ids[n_luts] = fingerprint('V', vlog_lut[i], 2187); lut_group[n_luts] = 0; n_luts++; }
     luts_scan_card();
 }
 /* b21 (D.24): only the card part (.GX3 files and \LUTS\*.cube) again: cheap (16 opens + one directory listing); run at
@@ -625,18 +655,24 @@ static void luts_scan_card(void)
     n_luts = n_pack_luts + N_VLOG_LUTS; if (n_luts > MAXLUT) n_luts = MAXLUT;
     cube_cache_reset();                                                  /* b24: converted again in the background */
     first_gx3 = n_luts;
-    static char path[] = "a:\\LUT00.GX3"; static u8 hd2[16];
+    static char path[] = "a:\\LUT00.GX3"; u8 *hd2 = rec;
     for (int i = 1; i <= 16 && n_luts < MAXLUT; i++) {
         path[6] = (char)('0' + i / 10); path[7] = (char)('0' + i % 10);
         if (p_fopen(path)) continue;
-        if (p_fread(hd2, 16) == 16 && hd2[0] == 'G' && hd2[1] == 'X' && hd2[2] == '3' && hd2[3] == 'L') {
+        if (p_fread(hd2, 16) == 16 && hd2[0] == 'G' && hd2[1] == 'X' && hd2[2] == '3' && hd2[3] == 'L' && p_fread(rec + 16, 2187) == 2187) {
+            lut_ids[n_luts] = fingerprint('G', rec, 16 + 2187);
             for (int k = 0; k < 10; k++) lut_name[n_luts][k] = (char)hd2[6 + k]; lut_name[n_luts][10] = 0; if (!lut_name[n_luts][0]) { lut_name[n_luts][0] = 'L'; lut_name[n_luts][1] = 'U'; lut_name[n_luts][2] = 'T'; lut_name[n_luts][3] = 0; }
             lut_group[n_luts] = LUT_GROUP_CARD; user_lut_no[n_luts - first_gx3] = (u8)i; n_luts++; }
         p_fclose();
     }
     u32 wl; void *cube_work = p_scratch(&wl);                           /* the renderer's band buffer: free between frames */
     first_cube = n_luts; n_cubes = cube_list(cube_names, MAXCUBE, cube_work, wl); if (n_cubes < 0) n_cubes = 0;
-    for (int i = 0; i < n_cubes && n_luts < MAXLUT; i++) { cube_display_name(lut_name[n_luts], cube_names[i]); lut_group[n_luts] = LUT_GROUP_CARD; n_luts++; }
+    /* Use the full short filename. Opening large cubes here would block the menu. */
+    for (int i = 0; i < n_cubes && n_luts < MAXLUT; i++) {
+        int len = 0;
+        while (cube_names[i][len]) len++;
+        lut_ids[n_luts] = fingerprint('C', (const u8 *)cube_names[i], len);
+        cube_display_name(lut_name[n_luts], cube_names[i]); lut_group[n_luts] = LUT_GROUP_CARD; n_luts++; }
 }
 static void luts_rescan_card(void)                /* keeps a selected card LUT only if the same name is still there */
 {
@@ -671,7 +707,7 @@ static void cube_cache_step(void)                 /* converts at most one pendin
 /* any LUT as a 9x9x9 table: pack, built-in, .GX3 file or .cube file (also used by the menu's preview) */
 int feat_lut_table(int idx, u8 *dst)
 {
-    static u8 rec[LUT_REC] FAR; u8 hd[8]; int ok = 0;
+    u8 hd[8]; int ok = 0;
     if (idx < 0 || idx >= n_luts) return 0;
     if (idx >= first_cube && idx - first_cube < n_cubes) {              /* a .cube file: from the cache (b24), else parsed here */
         int c = idx - first_cube;
@@ -1142,6 +1178,7 @@ extern int og_uv; void og_uv_changed(void);
 static config cfg_def;                                    /* the defaults, for out-of-range values */
 void feat_defaults(void)
 {
+    n_stars = 0;
     p_memset(&cfg, 0, sizeof cfg);
     cfg.look_strength = 100; cfg.look_colour = 1; auto_look = auto_lut = 0; stash_on = 0; cfg.opacity = 100; cfg.guide_color = 0; cfg.guide_dim = 2; cfg.hud = 1; cfg.splash = 3; cfg.sscan_hz = 5000;
     cfg.touch = 1;    /* touch pass (night 4): the touch hook is installed by default (not stored in NOVA.CFG); Interface > Touch control (menu_touch_on) only makes the menus ignore taps, the hook stays so nothing leaks to the camera */
@@ -1167,8 +1204,15 @@ static int cfg_serialize(char *buf)
     EXTRA_ITEMS(X)
 #undef X
     if (cfg.lut > 0 && cfg.lut <= n_luts) { p = s_cat(p, "lutname="); p = s_cat(p, lut_name[cfg.lut - 1]); *p++ = '\n'; *p = 0; }   /* the LUT list depends on the card: found again by name */
-    for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600; i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
+    for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600 - MAX_STARS * 26; i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
     p = s9_cfg_save(p);                                                  /* S9: options + My Menu (< 256 bytes) */
+    /* One optional v2 key per star. Prefix the hex so the decimal parser skips it. */
+    for (int i = 0; i < n_stars; i++) {
+        p = s_cat(p, "lutstar=x");
+        p += fmt_hex(p, stars[i].a, 8);
+        p += fmt_hex(p, stars[i].b, 8);
+        *p++ = '\n'; *p = 0;
+    }
     p = s_cat(p, "end\n");
     return (int)(p - buf);
 }
@@ -1266,6 +1310,20 @@ static int cfg_valid(const char *buf, int n)                            /* v2: h
     if (!v2) return n > 0 && buf[0] != '#';
     return n >= 4 && buf[n - 4] == 'e' && buf[n - 3] == 'n' && buf[n - 2] == 'd' && buf[n - 1] == '\n' && (n == 4 || buf[n - 5] == '\n');
 }
+static void read_star(const char *p)
+{
+    if (*p++ != 'x' || n_stars == MAX_STARS) return;
+    lut_id id = {0, 0};
+    for (int i = 0; i < 16; i++) {
+        int c = *p++, d;
+        if (c >= '0' && c <= '9') d = c - '0';
+        else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+        else return;
+        u32 *word = i < 8 ? &id.a : &id.b;
+        *word = (*word << 4) | d;
+    }
+    if ((!*p || *p == '\n' || *p == '\r') && star_index(id) < 0) stars[n_stars++] = id;
+}
 static void cfg_parse(char *buf)
 {
     char lutname[24]; lutname[0] = 0;
@@ -1281,6 +1339,7 @@ static void cfg_parse(char *buf)
 #define X(k, var, lo, hi, def) if (keyeq(l, #k, kl)) var = (bad || v < (lo) || v > (hi)) ? (def) : v;
             EXTRA_ITEMS(X)
 #undef X
+            if (keyeq(l, "lutstar", kl)) read_star(e + 1);
             if (keyeq(l, "lutname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 19; r++) lutname[k++] = *r; lutname[k] = 0; }
             if (kl > 8 && kl < 8 + CUBE_NAME_LEN && l[0] == 'l' && l[1] == 'u' && l[2] == 't' && l[3] == 'b' && l[4] == 'a' && l[5] == 's' && l[6] == 'e' && l[7] == '.') {
                 char nm[CUBE_NAME_LEN]; int k = 0; for (const char *r = l + 8; r < e; r++) nm[k++] = *r; nm[k] = 0; base_store(nm, v); }

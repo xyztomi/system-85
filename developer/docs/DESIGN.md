@@ -24,13 +24,13 @@ Not ported: darkroom, prints, roll counter dial, HUD, sample viewer. These have 
 ## Navigation
 Home (Fn2 on Home closes the menu)
 - **Film Simulation**: shelf. ◂▸ film, ▴▾ shelf, SET load / unload, PLAY or a tap on the name block opens detail, DISP = peek where ◂▸ loads films live. From detail: Fine-tune, which shows the Looks tab items except the browsers and the LUT items
-- **Live LUT**: Off, Strength, LUT output mode, then all packs, with a header per pack, card files last. ◂▸ jumps to the next pack, SET applies / switches off
+- **Live LUT**: Off, Favourites, Opacity, Input base and the available output control, then card files and built-in packs. ◂▸ jumps between packs. PLAY or the star toggles a favourite. SET or a tap on the name applies or switches off. The filtered list keeps pack order and starts with All LUTs.
 - **Video**, **Exposure & Focus** (two tabs joined, with a "Focus" header), **Overlays**, **Interface**, **Tools**, **About**. Any other tab added in pages.c gets its own row automatically
 
 Back: Fn2, the back button, or swiping right on a list. One press always goes up one level. The ✕ button closes from anywhere.
 
 Touch:
-- Every row is at least 56 px and the whole row is the target. A tap selects and activates it.
+- Rows are at least 56 px high. A Live LUT row reserves the rightmost 64 px for its star. A tap selects and activates it.
 - Choices: tap the left or right half of the value to step; tap the label to open the picker sheet.
 - Sliders follow the finger.
 - Lists scroll with a short glide after release.
