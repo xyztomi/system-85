@@ -15,6 +15,7 @@ def probe_library_search(work):
     from gx80inst import paths, usbshim
 
     marker = work.parent / "dev/rdisk-synthetic"
+    override = str(work.parent / "Volumes/Synthetic")
     fallback = Mock()
     fallback.get_library_path.return_value = str(work / "escape")
     opened = []
@@ -34,10 +35,13 @@ def probe_library_search(work):
           patch.object(ctypes, "CDLL", detect),
           patch.object(paths, "INSTALLER_DIR", work),
           patch.dict(sys.modules, libusb_package=fallback),
-          patch.dict(os.environ, GX80_LIBUSB=str(marker))):
-        if usbshim.libusb_available() or opened:
-            raise SystemExit("USB candidate accessible")
-        if denied != {str(marker), str(work / "libusb/libusb-1.0.dylib"), str(work / "escape")}:
+          patch.dict(os.environ, GX80_LIBUSB=override)):
+        # The sandbox also hides metadata. Simulate a visible override so the
+        # detector must reject opening it even if the existence check passes.
+        with patch.object(Path, "exists", return_value=True):
+            if usbshim.libusb_available() or opened:
+                raise SystemExit("USB candidate accessible")
+        if denied != {override, str(marker), str(work / "libusb/libusb-1.0.dylib"), str(work / "escape")}:
             raise SystemExit(f"USB search did not exercise all denied paths: {denied}")
         os.environ["GX80_LIBUSB"] = str(work / "ok")
         if usbshim.libusb_available() != str(work / "ok") or opened != [str(work / "ok")]:

@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,11 @@ class OfflineLauncher(unittest.TestCase):
         self.assertFalse(root.exists())
 
     def test_interrupt_removes_workspace_and_stops_child(self):
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            with self.subTest(signal=sig):
+                self.check_interrupt(sig)
+
+    def check_interrupt(self, sig):
         shutil.copy(TOOLS / "offline.sb", self.profile)
         self.script.write_text(SCENARIO + INTERRUPT)
         with subprocess.Popen(self.command, env=self.env, stdout=subprocess.PIPE, bufsize=0) as process:
@@ -67,10 +73,10 @@ class OfflineLauncher(unittest.TestCase):
                 self.assertTrue(select.select([process.stdout], [], [], 10)[0])
                 child = int(process.stdout.readline())
             finally:
-                process.terminate()
+                process.send_signal(sig)
             # EOF also requires the child to close its inherited pipe.
             process.communicate(timeout=10)
-            self.assertEqual(process.returncode, 143)
+            self.assertEqual(process.returncode, 128 + sig)
             self.assertFalse(root.exists())
             # The OS may still be reaping the orphan after pipe closure.
             for _ in range(100):
