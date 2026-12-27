@@ -18,9 +18,10 @@ Keep `main` ready to use. Each change goes through a short-lived branch and a pu
 1. Pick an unblocked [ticket](https://github.com/xyztomi/system-85/issues). Read its parent spec and acceptance criteria. Run `make doctor` and preserve unrelated edits.
 2. Fetch the latest main branch and branch from it. For example, for issue #2 run `git fetch origin main` followed by `git switch --no-track -c fix/2-macos-simulator origin/main`.
 3. Make focused commits and run the [relevant checks](#verification). For UI changes, attach before and after frames or link the corresponding CI artifacts. Identify anything that still needs hardware verification.
-4. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
-5. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
-6. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
+4. After implementing the ticket, update the affected user guides and developer instructions in the same PR. Check commands, messages and links against the implementation. Update the [session handoff](docs/agents/handoff.md) when future work depends on a new workflow or limitation. Keep issue status on GitHub.
+5. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
+6. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
+7. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
 
 For changes inspired by upstream PRs, consult the [adoption review](docs/agents/adoption-review.md) and recheck the exact revision before porting.
 

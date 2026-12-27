@@ -2,7 +2,7 @@
 
 Use terminal commands, APIs and connected services. Control the desktop or browser only on explicit request. Ask before operating a camera, writing to an SD card or changing Mac security settings.
 
-- Start with [the handoff](docs/agents/handoff.md) for repository history and [GitHub Flow](CONTRIBUTING.md#github-flow) for branches, PRs and cleanup. Read the live ticket, parent and blockers. Run `make doctor` before publishing.
+- Start with [the handoff](docs/agents/handoff.md) for repository history and [GitHub Flow](CONTRIBUTING.md#github-flow) for branches, documentation updates, PRs and cleanup. Read the live ticket, parent and blockers. Run `make doctor` before publishing.
 - Before porting upstream work, read the [adoption review](docs/agents/adoption-review.md) and check the current revision.
 - For UI changes, read the [identity guidelines](CONTRIBUTING.md#camera-identity) and [menu design](developer/docs/DESIGN.md). Regenerate derived assets with their inputs.
 - For builds, mocks and camera modules, start at [DEVELOPERS.md](developer/DEVELOPERS.md). See [TESTPLAN.md](developer/TESTPLAN.md) for hardware coverage.

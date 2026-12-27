@@ -7,7 +7,8 @@ camera's USB cable – no HDMI cable and no capture card needed.
 
 **Tested on hardware:** I tested this on my **Lumix GX80 (region EG)** running firmware **1.2 and 1.3** on both
 **Linux** and **Windows** (1080p 30 fps, low latency, direct OBS Virtual Camera on Windows). The **macOS** package is
-built from the same sources, though I haven't been able to test it on a Mac yet.
+built from the same sources. The launcher was tested on macOS with simulated signing and quarantine tools.
+App launch and video capture on macOS remain unverified.
 
 ---
 
@@ -65,6 +66,8 @@ When you press **Start** in the **NOVA Webcam** app:
 
 ### macOS
 
+The launcher messages below apply to builds from this repository. Upstream NOVA releases may use different wording or omit verification.
+
 *(I haven't been able to test the Mac build on a Mac yet.)*
 
 1. **No USB driver needed:** macOS accesses the camera's USB interface directly.
@@ -72,7 +75,9 @@ When you press **Start** in the **NOVA Webcam** app:
    Open OBS once, click **Start Virtual Camera**, allow the OBS camera extension in **System Settings**
    (*Privacy & Security* or *General > Login Items & Extensions*), then click **Stop Virtual Camera** and **close OBS**.
 3. Unpack `NOVA-Webcam-<version>-macos-arm64.zip` (Apple Silicon) or `…-macos-x64.zip` (Intel) and double-click
-   **`Fix-macOS.command`** once (clears macOS download quarantine and signs the app locally).
+   **`Fix-macOS.command`** once beside **`NOVA Webcam.app`**. A quarantine warning means the script could not
+   confirm removal. It continues with local signing and verification. Look for `Signed and verified NOVA Webcam.app.`
+   If signing or verification fails, stop and save the error message and exit code. Press Enter if prompted.
 4. Open **`NOVA Webcam.app`**, keep OBS closed, press **Start**, and choose **`OBS Virtual Camera`** in your video app.
 
 ### Linux

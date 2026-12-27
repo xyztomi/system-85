@@ -2,6 +2,10 @@
 
 Explain the user-visible result and link the ticket.
 
+## Documentation
+
+Link the updated guides or explain why the ticket leaves existing instructions accurate.
+
 ## Verification
 
 List commands, results, skipped checks and hardware coverage.

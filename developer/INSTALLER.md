@@ -371,9 +371,13 @@ What it does, per target:
 import check of every module with the bundled Python. (A package without `nova_card.py` shipped once and crashed at the
 card step on the first real run; this check exists because of it.)
 
-macOS: the .NET host is not signed when built on Linux, and Apple Silicon will not run unsigned native code, so the
-package ships `Fix-macOS.command` (removes the quarantine and `codesign --force --deep --sign -`, ad hoc, no account).
-Signing and notarisation with a developer account would remove the step; the project has none.
+Both macOS packages include `Fix-macOS.command` beside the app. The script warns if it cannot confirm quarantine
+removal, signs the app locally and runs `codesign --verify --deep --strict`. A signing failure skips verification.
+Either failure returns the failing command's exit status. The script waits for Enter only when both stdin and
+stdout are terminals. Local signing does not establish the publisher's identity.
+
+Run `make test-packaging` from the repository root. With a POSIX shell and `unzip`, the suite extracts and runs
+the Intel and Apple Silicon launchers for both apps using stubbed `xattr` and `codesign` commands.
 
 The packages are **not claimed to be byte-reproducible** (zip metadata, the .NET publish output).
 
@@ -430,7 +434,7 @@ On the developer's camera (DMC-GX80, region EG), the only camera so far:
 |---|---|
 | Linux | full runs on a real camera; the card steps, the repair and Remove NOVA included |
 | Windows | one installation on 1.2 on a real camera (an earlier build of the installer); Wine for the rest. **Not yet with 1.3** |
-| macOS | built, structure and architectures checked; **never run** (Gatekeeper, `Fix-macOS.command`, libusb loading, `/Volumes`, `diskutil eject`) |
+| macOS | Launcher tested with simulated tools. Gatekeeper, real signing, app launch, libusb loading, `/Volumes` and `diskutil eject` remain unverified. |
 
 Known limits: the Windows driver (WinUSB through Zadig) is a manual step; Panasonic's 1.2 download is a Windows
 self-extracting `.exe` that the installer cannot open itself (Mac and Linux users need 7-Zip or The Unarchiver); the NOVA release
