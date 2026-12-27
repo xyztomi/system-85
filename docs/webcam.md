@@ -49,8 +49,8 @@ When you press **Start** in the **NOVA Webcam** app:
 
 1. **USB driver (once per PC):** Windows needs the **WinUSB** driver on the camera's service device (`04DA 2370`). If
    you already prepared your camera on this PC with the NOVA Installer, this is already done. Otherwise install
-   [Zadig](https://zadig.akeo.ie/), switch the camera on (region-unlocked, or in temporary service mode with **PLAYBACK
-   + AF/AE LOCK + RIGHT** held at power-on) with NOVA running and the USB cable connected, choose
+   [Zadig](https://zadig.akeo.ie/), switch the camera on (region-unlocked, or in temporary service mode with
+   **PLAYBACK + AF/AE LOCK + RIGHT** held at power-on) with NOVA running and the USB cable connected, choose
    *Options > List All Devices*, select **`04DA 2370`**, choose **WinUSB**, and click *Install Driver* (only for that
    device).
 2. **Virtual camera driver (once per PC):** Install [OBS Studio](https://obsproject.com/download). Open OBS once, click
@@ -60,7 +60,7 @@ When you press **Start** in the **NOVA Webcam** app:
 4. **Keep OBS closed** and press **Start** in NOVA Webcam.
 5. In **Zoom, Google Meet, Discord, Microsoft Teams, Windows Camera**, etc., select **`OBS Virtual Camera`**.
 
-> [!IMPORTANT]
+> **Important**
 > **Do not open OBS and click "Start Virtual Camera" while NOVA Webcam is running.** NOVA Webcam drives
 > `OBS Virtual Camera` directly. Both cannot own the virtual camera at the same time.
 
@@ -83,22 +83,23 @@ The launcher messages below apply to builds from this repository. Upstream NOVA 
 ### Linux
 
 1. **USB permission (once per PC):** install the udev rule `engine/udev/60-gx80-service.rules` (if you already clicked
-   *Allow* in the NOVA Installer, this is already done):
-   ```bash
-   sudo cp engine/udev/60-gx80-service.rules /etc/udev/rules.d/
-   sudo udevadm control --reload-rules && sudo udevadm trigger
-   ```
-   Then unplug and replug the camera.
+    *Allow* in the NOVA Installer, this is already done):
+    ```bash
+    sudo cp engine/udev/60-gx80-service.rules /etc/udev/rules.d/
+    sudo udevadm control --reload-rules && sudo udevadm trigger
+    ```
+    Then unplug and replug the camera.
 2. **Virtual webcam (`v4l2loopback`):** install and load `v4l2loopback`:
-   - Arch / Manjaro: `sudo pacman -S v4l2loopback-dkms linux-headers`
-   - Debian / Ubuntu / Mint: `sudo apt install v4l2loopback-dkms linux-headers-$(uname -r)`
-   - Fedora (RPM Fusion free): `sudo dnf install akmod-v4l2loopback v4l2loopback`
+    - Arch / Manjaro: `sudo pacman -S v4l2loopback-dkms linux-headers`
+    - Debian / Ubuntu / Mint: `sudo apt install v4l2loopback-dkms linux-headers-$(uname -r)`
+    - Fedora (RPM Fusion free): `sudo dnf install akmod-v4l2loopback v4l2loopback`
 
-   Load the virtual webcam:
-   ```bash
-   sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="GX80 Webcam" exclusive_caps=1
-   ```
-   (The *Set up* button inside NOVA Webcam also gives the copy-paste commands to load it automatically at boot.)
+    Load the virtual webcam:
+    ```bash
+    sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="GX80 Webcam" exclusive_caps=1
+    ```
+    (The *Set up* button inside NOVA Webcam also gives the copy-paste commands to load it automatically at boot.)
+
 3. Unpack `NOVA-Webcam-<version>-linux-x64.tar.gz`, run **`./NOVA-Webcam`**, press **Start**, and choose
    **`GX80 Webcam`** in Zoom, Meet, Discord, OBS, etc.
 
@@ -118,9 +119,9 @@ Virtual Camera afterwards):
 - In OBS: *Sources > + > Media Source* → untick *Local File*, **Input:** `http://127.0.0.1:8080/`, **Input Format:**
   `mpjpeg`. (Disable *OBS Virtual Camera* in NOVA Webcam / do not run both virtual cameras at the same time.)
 - With `ffplay`, pass `-vf setpts=0` so FFmpeg does not pace the stream at its default 25 fps:
-  ```bash
-  ffplay -fflags nobuffer -flags low_delay -analyzeduration 0 -probesize 32 -vf setpts=0 -f mpjpeg http://127.0.0.1:8080/
-  ```
+    ```bash
+    ffplay -fflags nobuffer -flags low_delay -analyzeduration 0 -probesize 32 -vf setpts=0 -f mpjpeg http://127.0.0.1:8080/
+    ```
 - Note: opening `http://127.0.0.1:8080/` directly in a web browser works as a quick check, but browsers decode 1080p
   `multipart/x-mixed-replace` on the CPU and can use significant resources over long sessions. Use the virtual camera
   or a video player for daily use.
