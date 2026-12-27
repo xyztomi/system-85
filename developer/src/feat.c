@@ -619,11 +619,12 @@ star_result feat_lut_toggle_star(int idx)
     stars[n_stars++] = lut_ids[idx];
     return STAR_ADDED;
 }
+static inline u32 fnv_byte(u32 hash, u8 byte) { return (hash ^ byte) * 16777619u; }
 static lut_id fingerprint(char source, const u8 *bytes, int n)
 {
     lut_id id = { 2166136261u ^ source, 5381u + source };
     for (int j = 0; j < n; j++) {
-        id.lookup_hash = (id.lookup_hash ^ bytes[j]) * 16777619u;
+        id.lookup_hash = fnv_byte(id.lookup_hash, bytes[j]);
         id.verification_hash = id.verification_hash * 33u + bytes[j];
     }
     return id;
@@ -655,7 +656,7 @@ static int verify_cube(int idx)
     while (remaining > 0) {
         int n = remaining < LUT_REC ? remaining : LUT_REC;
         if (p_fread(rec, n) != n) break;
-        for (int j = 0; j < n; j++) hash = (hash ^ rec[j]) * 16777619u;
+        for (int j = 0; j < n; j++) hash = fnv_byte(hash, rec[j]);
         remaining -= n;
     }
     p_fclose();
@@ -1229,7 +1230,7 @@ void feat_defaults(void)
 char nova_scratch[NOVA_SCRATCH] __attribute__((aligned(4)));
 static const char CFG_PATH[] = "a:\\NOVA.CFG", NEW_PATH[] = "a:\\NOVA.NEW";
 static const char CFG_HEAD[] = "# NOVA settings v2: written by NOVA automatically. One key per line; unknown keys are ignored; delete the file for defaults.\n";
-static u32 fnv(const char *b, int n) { u32 h = 0x811c9dc5u; for (int i = 0; i < n; i++) h = (h ^ (u8)b[i]) * 0x01000193u; return h; }
+static u32 fnv(const char *b, int n) { u32 h = 0x811c9dc5u; for (int i = 0; i < n; i++) h = fnv_byte(h, (u8)b[i]); return h; }
 static char *put_kv(char *p, const char *k, int v) { p = s_cat(p, k); *p++ = '='; p += fmt_int(p, v); *p++ = '\n'; *p = 0; return p; }
 static int cfg_serialize(char *buf)
 {
@@ -1257,7 +1258,7 @@ static int cfg_serialize(char *buf)
 static int file_hash(const char *path, u32 *h, int *len)                /* streamed: no second buffer */
 {
     char b[128]; if (p_fopen(path)) return -1; u32 x = 0x811c9dc5u; int n = 0, k;
-    while ((k = p_fread(b, sizeof b)) > 0) { for (int i = 0; i < k; i++) x = (x ^ (u8)b[i]) * 0x01000193u; n += k; if (k < (int)sizeof b) break; }
+    while ((k = p_fread(b, sizeof b)) > 0) { for (int i = 0; i < k; i++) x = fnv_byte(x, (u8)b[i]); n += k; if (k < (int)sizeof b) break; }
     p_fclose(); *h = x; *len = n; return 0;
 }
 static int write_verified(const char *path, const char *buf, int n)

@@ -1256,253 +1256,253 @@ Last section
 # menu.c:698
 First section
 
-# menu.c:945
+# menu.c:951
 Open
 
-# menu.c:946
+# menu.c:952
 Step
 
-# menu.c:946
+# menu.c:952
 Change
 
-# menu.c:946
+# menu.c:952
 Choose
 
-# menu.c:946
+# menu.c:952
 Run…
 
-# menu.c:946
+# menu.c:952
 Run
 
-# menu.c:993
+# menu.c:999
 EXPERIMENTAL
 
-# menu.c:994
+# menu.c:1000
 COMING LATER
 
-# menu.c:1005
+# menu.c:1011
  to 
 
-# menu.c:1058
+# menu.c:1064
 Select
 
-# menu.c:1058
+# menu.c:1064
 Back
 
-# menu.c:1058
+# menu.c:1064
 Peek
 
-# menu.c:1065
+# menu.c:1071
  loaded
 
-# menu.c:1065
+# menu.c:1071
  films on the shelf
 
-# menu.c:1067
+# menu.c:1073
 Off  ·  
 
-# menu.c:1067
+# menu.c:1073
  LUTs
 
-# menu.c:1097
+# menu.c:1103
 No film
 
-# menu.c:1098
+# menu.c:1104
 Camera colour
 
-# menu.c:1099
+# menu.c:1105
 Tap to load a film
 
-# menu.c:1101
+# menu.c:1107
 IN CAMERA
 
-# menu.c:1125
+# menu.c:1131
 Move
 
-# menu.c:1125
+# menu.c:1131
 Close
 
-# menu.c:1130
+# menu.c:1136
 Camera
 
-# menu.c:1131
+# menu.c:1137
 Recipes
 
-# menu.c:1132
+# menu.c:1138
 Card
 
-# menu.c:1135
+# menu.c:1141
 All LUTs
 
-# menu.c:1135
+# menu.c:1141
 Favourites
 
-# menu.c:1144
+# menu.c:1150
 Show all
 
-# menu.c:1144
+# menu.c:1150
 No favourites
 
-# menu.c:1146
+# menu.c:1152
 Built-in
 
-# menu.c:1146
+# menu.c:1152
 On the card
 
-# menu.c:1147
+# menu.c:1153
 V-Log L
 
-# menu.c:1147
+# menu.c:1153
 Rec.709
 
-# menu.c:1148
+# menu.c:1154
 Input base
 
-# menu.c:1148
+# menu.c:1154
 OF THE ACTIVE CARD LUT
 
-# menu.c:1148
+# menu.c:1154
 BUILT-IN: CAMERA STYLE
 
-# menu.c:1151
+# menu.c:1157
 CAMERA COLOUR
 
-# menu.c:1183
+# menu.c:1189
 Tap a star or use PLAY on a LUT.
 
-# menu.c:1184
+# menu.c:1190
 Switch the 3D LUT stage off: the camera's own colour
 
-# menu.c:1184
+# menu.c:1190
 V-Log L: NOVA sets the V-Log L curve and feeds the LUT V-Log, as Lumix Real Time LUTs
 
-# menu.c:1185
+# menu.c:1191
 Tap to apply or turn off. Tap the star to save.
 
-# menu.c:1187
+# menu.c:1193
 READING THE CARD…
 
-# menu.c:1188
+# menu.c:1194
 OPACITY 
 
-# menu.c:1188
+# menu.c:1194
 LUT PREVIEW
 
-# menu.c:1206
+# menu.c:1212
 Top
 
-# menu.c:1206
+# menu.c:1212
 Pack
 
-# menu.c:1206
+# menu.c:1212
 Apply
 
-# menu.c:1206
+# menu.c:1212
 Unstar
 
-# menu.c:1206
+# menu.c:1212
 Star
 
-# menu.c:1210
+# menu.c:1216
 No film: the camera's own Photo Style
 
-# menu.c:1281
+# menu.c:1287
 FILM LOADED
 
-# menu.c:1288
+# menu.c:1294
 Film
 
-# menu.c:1299
+# menu.c:1305
 Shelf
 
-# menu.c:1299
+# menu.c:1305
 Unload
 
-# menu.c:1299
+# menu.c:1305
 Load
 
-# menu.c:1299
+# menu.c:1305
 Details
 
-# menu.c:1299
+# menu.c:1305
 Try live
 
-# menu.c:1300
+# menu.c:1306
 SWIPE: FILMS  ·  UP / DOWN: SHELVES
 
-# menu.c:1326
+# menu.c:1332
 ON THE SHELF
 
-# menu.c:1330
+# menu.c:1336
 VS CAMERA
 
-# menu.c:1337
+# menu.c:1343
 CHARACTER
 
-# menu.c:1338
+# menu.c:1344
 Grain
 
-# menu.c:1338
+# menu.c:1344
 Punch
 
-# menu.c:1338
+# menu.c:1344
 Colour
 
-# menu.c:1338
+# menu.c:1344
 Warmth
 
-# menu.c:1340
+# menu.c:1346
 none: black and white
 
-# menu.c:1342
+# menu.c:1348
 CHART  ·  FROM ITS LUT
 
-# menu.c:1342
+# menu.c:1348
 CHART
 
-# menu.c:1348
+# menu.c:1354
 Load film
 
-# menu.c:1348
+# menu.c:1354
 Use camera
 
-# menu.c:1351
+# menu.c:1357
 3D LUT "
 
-# menu.c:1351
+# menu.c:1357
  variants in Fine-tune
 
-# menu.c:1352
+# menu.c:1358
 NOVA look "
 
-# menu.c:1352
+# menu.c:1358
 "  ·  ‹ › previous / next film
 
-# menu.c:1352
+# menu.c:1358
 No film: whatever Photo Style the camera is set to
 
-# menu.c:1354
+# menu.c:1360
 Button
 
-# menu.c:1370
+# menu.c:1376
 LIVE LUT
 
-# menu.c:1385
+# menu.c:1391
 LOADS LIVE
 
-# menu.c:1397
+# menu.c:1403
 Cancel
 
-# menu.c:1397
+# menu.c:1403
 Done
 
-# menu.c:1437
+# menu.c:1443
 This cannot be undone.
 
-# menu.c:1440
+# menu.c:1446
 Yes, go ahead
 
-# menu.c:1453
+# menu.c:1459
 <  >  STEP   ·   SET  DONE
 
 # s9menu.c:281
@@ -1898,127 +1898,127 @@ Off  (error
 # feat.c:550
 Auto level control on
 
-# feat.c:960
+# feat.c:961
 V-Log L (709
 
-# feat.c:961
+# feat.c:962
 VLogL
 
-# feat.c:979
+# feat.c:980
 Could not read that LUT (file missing or not a 3D .cube)
 
-# feat.c:1003
+# feat.c:1004
 Image-engine hook site not as expected: live features off
 
-# feat.c:1018
+# feat.c:1019
 Theme not applied (THEME2UI.BIN / THEMEDCW.BIN missing or firmware differs)
 
-# feat.c:1019
+# feat.c:1020
 Camera theme on: open a camera menu to see it
 
-# feat.c:1019
+# feat.c:1020
 Camera theme off
 
-# feat.c:1025
+# feat.c:1026
 Could not add Cinelike to the camera menu (code -0)
 
-# feat.c:1027
+# feat.c:1028
 Cinelike D / V added to Photo Style (names not available)
 
-# feat.c:1027
+# feat.c:1028
 Cinelike D / V added to Photo Style
 
-# feat.c:1027
+# feat.c:1028
 Photo Style menu back to stock
 
-# feat.c:1028
+# feat.c:1029
 Touch hook site not as expected
 
-# feat.c:1116
+# feat.c:1117
 NOVA ready
 
-# feat.c:1122
+# feat.c:1123
 Tone
 
-# feat.c:1122
+# feat.c:1123
  +tone
 
-# feat.c:1123
+# feat.c:1124
 LUT 
 
-# feat.c:1124
+# feat.c:1125
 No limit
 
-# feat.c:1140
+# feat.c:1141
 starting
 
-# feat.c:1190
+# feat.c:1191
 Saved NOVA
 
-# feat.c:1190
+# feat.c:1191
 Screenshot failed
 
-# feat.c:1231
+# feat.c:1232
 # NOVA settings v2: written by NOVA automatically. One key per line; unknown keys are ignored; delete the file for defaults.\n
 
-# feat.c:1244
+# feat.c:1245
 lutname=
 
-# feat.c:1249
+# feat.c:1250
 lutstar=x
 
-# feat.c:1254
+# feat.c:1255
 end\n
 
-# feat.c:1336
+# feat.c:1337
 Settings will be saved when the menu closes
 
-# feat.c:1340
+# feat.c:1341
 Not loaded yet
 
-# feat.c:1341
+# feat.c:1342
 Saving after the menu closes
 
-# feat.c:1342
+# feat.c:1343
 Saved
 
-# feat.c:1342
+# feat.c:1343
 Up to date
 
-# feat.c:1413
+# feat.c:1414
 NOVA settings reset; NOVA.CFG removed
 
-# feat.c:1448
+# feat.c:1449
 : not restored (camera not set for it)
 
-# feat.c:1449
+# feat.c:1450
 NOVA.CFG damaged: defaults used
 
-# feat.c:1468
+# feat.c:1469
 4K 24p off: Rec Quality was changed
 
-# feat.c:1468
+# feat.c:1469
 4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
 
-# feat.c:1469
+# feat.c:1470
 4K 24p off: the camera UI did not run the quality change (close the menu and retry)
 
-# feat.c:1469
+# feat.c:1470
 4K 24p off
 
-# feat.c:1473
+# feat.c:1474
 Open gate off: Rec Quality was changed
 
-# feat.c:1483
+# feat.c:1484
 4K bitrate: the recording failed, back to Camera
 
-# feat.c:1487
+# feat.c:1488
 24.00p file marked playable: 
 
-# feat.c:1487
+# feat.c:1488
 24.00p playback mark FAILED: 
 
-# feat.c:1489
+# feat.c:1490
 Open gate off: 4K Photo selected (shares the sensor window)
 
 # fw.c:488

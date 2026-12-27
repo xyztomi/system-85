@@ -710,7 +710,13 @@ static int scrub_value(const item *it, int sval, int dx)
     if (!is_wide_int(it)) return sval + dx * (it->max - it->min) / 300;
     int st = it->step ? it->step : 1, n = dx / 8; n += n * ABS(dx) / 120; return sval + n * st;
 }
-static int ui_sig(void) { return stk[sp].scr | sp << 4 | (picker != 0) << 8 | (confirm != 0) << 9 | (adj != 0) << 10 | compact << 11 | (int)(stk[sp].sect & 0xff) << 12; }
+static int ui_sig(void)
+{
+    /* A filter transition or a removal can bring a new row under the same finger. */
+    int filtered_rows = stk[sp].scr == SC_LUT && favourites ? nlr : 0;
+    return stk[sp].scr | sp << 4 | (picker != 0) << 8 | (confirm != 0) << 9 | (adj != 0) << 10
+        | compact << 11 | (int)(stk[sp].sect & 0xff) << 12 | filtered_rows << 20;
+}
 static void fire(int id, int x, int y)
 {
     int t = id >> 12, i = id & 0xfff, s = stk[sp].scr, sig = ui_sig();
@@ -1203,7 +1209,7 @@ static void draw_lut(void)
     g_rrect(PV_X, PV_Y, PV_W, PV_H, 16, C_CARD); g_clip(PV_X, PV_Y, PV_W, PV_H); preview_lut(); g_noclip();
     draw_list_rows(lrow, lut_scrub);
     int k = L.n ? lr_kind[L.sel] : 0;
-    if (!touch_mode) { hint h[] = { { "^v", "Select", K_DOWN }, { "<>", favourites ? "Top" : k == LR_LUT ? "Pack" : "Change", K_RIGHT }, { "SET", k == LR_FILTER ? "Open" : k == LR_LUT && cfg.lut == lr_val[L.sel] + 1 ? "Off" : "Apply", K_MENU }, { "Fn2", "Back", K_FN2 }, { "DISP", "Peek", K_DISP }, { "PLAY", k == LR_LUT && feat_lut_starred(lr_val[L.sel]) ? "Unstar" : "Star", K_PLAY } }; ui_hints(h, k == LR_LUT ? 6 : 5); }
+    if (!touch_mode) { hint h[] = { { "^v", "Select", K_DOWN }, { "<>", favourites ? "Top" : k == LR_LUT || k == LR_FILTER || k == LR_OFF ? "Pack" : "Change", K_RIGHT }, { "SET", k == LR_FILTER ? "Open" : k == LR_LUT && cfg.lut == lr_val[L.sel] + 1 ? "Off" : "Apply", K_MENU }, { "Fn2", "Back", K_FN2 }, { "DISP", "Peek", K_DISP }, { "PLAY", k == LR_LUT && feat_lut_starred(lr_val[L.sel]) ? "Unstar" : "Star", K_PLAY } }; ui_hints(h, k == LR_LUT ? 6 : 5); }
     if (tc.down && tc.mode == M_SCRUB) { char c[12]; fmt_int(c, ui_lut_strength); s_cat(c, "%"); ui_bubble(clampi(tc.x, 60, PV_X - 60), row_y(tc.id & 0xfff) + 4, c); }
 }
 /* ---------------------------------------------------------------- film shelf (fos_shelf.c) */

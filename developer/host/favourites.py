@@ -100,6 +100,11 @@ class Favourites(unittest.TestCase):
         for name in ("edge", "empty"):
             self.assertTrue(self.crop(name, 190, 420, 340, 40) == self.crop("active", 190, 420, 340, 40))
 
+    def test_second_tap_cannot_fall_through_filter(self):
+        for x in (448, 200):
+            labels = self.play(f"R K100 B S Q t{x},210 t{x},210 ? B S ?")
+            self.assertEqual(labels, ["V-Log L V-Gamut", "Off"])
+
     def test_drag_between_star_and_name_does_not_activate_either(self):
         for start, end in ((448, 200), (200, 448)):
             self.assertEqual(self.play(f"R Q d{start},395,{end},395 B S ? D S ?"),
