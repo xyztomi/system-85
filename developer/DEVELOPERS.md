@@ -119,6 +119,7 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 | `H` / `O` | half-press (close) / short MENU press |
 | `P` | DISP. (peek) |
 | `T<n>` | jump to tab *n* of NOVA's menu (1 Video, 2 Exposure, 4 Overlays, 5 Interface, 6 Tools) |
+| `?` / `?visible` | Selected row or destination / centred shelf film. Both print immediately. See [film state transitions](#film-state-transitions). |
 | `b<n>` / `Q` | run *n* frames / until nothing moves |
 | `!name` / `@name` | save a screenshot after 12 frames / now |
 | `M1` / `M0` | touch / key input mode |
@@ -134,7 +135,31 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 
 Run `make check-ui` from the Git root before review. Add a `host/test_*.py` file with an `InteractionCase` subclass. Set `entry` to the keys that open the screen. Each `play(script)` starts a fresh process with the same temporary card and returns labels printed by `?`. See [test_favourites.py](host/test_favourites.py) for double taps, drags in both directions, hint presses, empty lists and preview comparisons. Use `assert_same_region` for stable screen areas and `assert_double_tap` or `assert_drag_cancelled` to check the resulting selection.
 
+For mixed input, use `held_touch((654, 336), "b6")` inside a script to hold the star for six extra frames. Use `assert_interrupted_touch(setup, point, key, inspect, expected, move_to=...)` to press a physical key before releasing a touch. Omit `move_to` for a stationary press. See the [shelf tests](host/test_film_favourites.py) for a held hint, a drag interrupted by Fn1 and rapid taps after removal.
+
 The runner saves named frames and each launch’s last frame for failed cases under `out/interaction-failures/`. Normal and sanitized runs replace only their own evidence. A crash can leave only the frames captured before it. Failed macOS jobs upload the available PPMs as `failed-interactions`. Temporary card files stay local.
+
+### Film state transitions
+
+Trace the classic shelf in [menu.c](src/menu.c). From `developer/`, run
+`host/sim out "S Q d650,180,60,180,100 @moving ?visible ? Q ?visible ?"`.
+During the swipe the centred film is Portra 400 and the destination is Portra 400VC.
+After settling, both report Portra 400VC. The host query `?visible` uses the renderer’s
+nearest slot. It returns the empty message on empty FAV and `-` outside the shelf, during
+loading or in live preview. Use a frame for actual text visibility during fades.
+
+| Action | Current effect |
+|---|---|
+| Browse with arrows, swipes or detail navigation | `sh_target` selects the destination. `visible_slot()` follows the carousel. Browsing leaves the applied film and history alone. |
+| Fn1 or star | `stop_on_visible_film()` stops the carousel on the centred film. `toggle_film_star()` changes favourites independently of film application. |
+| SET or centre tap on the shelf, or Load in detail | `shelf_load()` or `key_detail()` calls `load_film()`. It updates `cfg.look`, calls `feat_apply_look()` and moves positive film IDs to the front of the eight-entry RAM history. Unload and Camera style use zero. |
+| DISP or Try live, then step | `peek_film_step()` also calls `load_film()`. Exiting with DISP, Fn2 or SET leaves the previewed look in place. Today these steps also update RAM history. |
+| Reopen the shelf | `shelf_enter()` prefers RECENT when it contains the applied film. A process restart clears RECENT. |
+
+[Issue #9](https://github.com/xyztomi/system-85/issues/9) requires separating explicit application
+from preview before persisting history. Use the simulator to check browsing, cancellation and live
+steps independently. When extending settings, keep `test_full_settings_round_trip` in
+[the shelf suite](host/test_film_favourites.py) covering both sets of 48 stars and all 32 LUT bases.
 
 ### Film favourites
 
@@ -148,8 +173,8 @@ they reserve 2,544 bytes of the 6,144-byte scratch buffer. Built-in films use th
 A card film uses the entire 64-byte GXL record, so identical copies share a star. Missing records stay
 saved. Keep Camera style (index zero) out of look record lookups. FAV follows the normal shelf sort order.
 
-For shelf labels run `python3 gen/mkfilms.py --cached-ratings` twice from `developer/`. Compare
-`shasum src/filmdb.c src/filmdb.h` after each run and review the diff. This rebuilds the catalogue,
+For shelf labels run `python3 gen/mkfilms.py --cached-ratings` from `developer/`. Review the diff
+and run `make check-films` from the Git root to compare a second generation without editing files. This rebuilds the catalogue,
 tabs and shading from `src/looks.c`, the shelf definitions and `gen/film_ratings.csv`. The initial
 punch, colour and warmth values come from the checked-in film database. After changes to tone curves,
 pack data or looks, run the full `python3 gen/mkfilms.py` with the v1.2 firmware input for mklooks
@@ -390,7 +415,7 @@ t3mujinpack styles in `gen/films_src/`).
 5. If a letter is missing from the fonts: `python3 gen/mkassets.py` (Latin) – Cyrillic/Greek packs are generated
    automatically.
 
-After changing UI strings in `src/`, run `python3 gen/mkstrings.py` to refresh `lang/en.txt`. Full rules:
+After changing UI strings in `src/`, run `python3 gen/mkstrings.py` to refresh `lang/en.txt`. Each comment identifies the first source file. Search that file for the English text to find its current line. Full rules:
 [lang/README.txt](lang/README.txt).
 
 ## 9. Making a release

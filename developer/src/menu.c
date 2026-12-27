@@ -1541,6 +1541,13 @@ int menu_test_film_preview(void)
 {
     return g_open && stk[sp].scr == SC_DETAIL && dt_tab_ok && dt_tab_key == dt_film * 8 + dt_var(dt_film);
 }
+#ifdef CUBE_HOST
+const char *menu_test_visible_film(void)
+{
+    if (!g_open || compact || stk[sp].scr != SC_SHELF || sh_loading) return 0;
+    return sh_n ? film_name(sh_list[visible_slot()]) : empty_favourites;
+}
+#endif
 const char *menu_test_label(void)
 {
     if (g_open && stk[sp].scr == SC_SHELF) return sh_n ? film_name(sh_list[sh_target]) : empty_favourites;

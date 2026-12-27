@@ -35,6 +35,18 @@ class InteractionCase(unittest.TestCase):
         return b"".join(data[i:i + width * 3] for row in range(y, y + height)
                         for i in [(row * 720 + x) * 3])
 
+    @staticmethod
+    def held_touch(point, during, *, move_to=None):
+        """Press, optionally drag, run simulator commands while held, then release."""
+        x, y = point
+        u, v = move_to or point
+        move = f"v{u},{v} " if move_to else ""
+        return f"p{x},{y} {move}{during} u{u},{v}"
+
+    def assert_interrupted_touch(self, setup, point, key, inspect, expected, *, move_to=None):
+        gesture = self.held_touch(point, key, move_to=move_to)
+        self.assertEqual(self.play(f"{setup} Q {gesture} {inspect}"), expected)
+
     def assert_double_tap(self, setup, point, inspect, expected):
         x, y = point
         self.assertEqual(self.play(f"{setup} Q t{x},{y} t{x},{y} {inspect}"), expected)
