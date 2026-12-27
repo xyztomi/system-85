@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Webcam – NOVA</title>
+<title>SYSTEM 85 · NOVA Webcam</title>
 <meta name="description" content="Turn your Lumix GX80 running NOVA into a 1080p 30 fps USB webcam on Windows, macOS and Linux — no capture card or HDMI cable needed.">
-<meta property="og:title" content="NOVA Webcam – 1080p USB webcam for the Lumix GX80">
+<meta property="og:title" content="SYSTEM 85 · NOVA Webcam">
 <meta property="og:description" content="Turn your Lumix GX80 running NOVA into a 1080p 30 fps USB webcam on Windows, macOS and Linux — no capture card or HDMI cable needed.">
-<meta property="og:image" content="assets/social-preview.jpg">
+<link rel="canonical" href="https://xyztomi.github.io/system-85/webcam.html">
 <meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -17,9 +17,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="NOVA home">
-    <picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo-light.svg" alt="NOVA" width="94" height="30"></picture>
-  </a>
+  <a class="brand" href="index.html" aria-label="SYSTEM 85 home">SYSTEM <span>85</span></a>
   <nav class="nav" aria-label="Main"><a href="index.html">Home</a>
 <a href="features.html">Features</a>
 <a href="install.html">Install</a>
@@ -31,11 +29,12 @@
 
 <section><div class="wrap">
   <h1>NOVA Webcam</h1>
+  <p class="note"><strong>Upstream NOVA guide.</strong> Downloads and camera test reports belong to NOVA. SYSTEM 85 has no camera release yet.</p>
   <p class="sub">Turn your Lumix GX80 / GX85 / GX7 Mark II running NOVA into a <strong>1920×1080, 30 fps USB webcam</strong> using only the camera's own USB cable – no HDMI cable and no capture card.</p>
-  <div class="note"><strong>Camera checklist before you start:</strong> NOVA running in plain recording live view (not playback or menus), HDMI cable unplugged, video <strong>Rec Quality set to 30p or 60p</strong> (for example 4K 30p or FHD 60p – 24p modes run live view at 24 fps, and stock PAL 25p/50p modes run at 25 fps), and the <strong>USB service interface (<code>04da:2370</code>) enabled</strong> – either by doing the one-time <a href="https://github.com/frxncyyy/nova/blob/main/docs/region-unlock.md"><strong>region unlock</strong></a> (<strong>strongly recommended</strong>: makes the webcam plug-and-play on every normal boot and unlocks 30p/60p on PAL bodies) or by holding <strong>PLAYBACK + AF/AE LOCK + RIGHT</strong> on mode dial <strong>P</strong> while switching the camera on.</div>
+  <div class="note"><strong>Camera checklist before you start:</strong> NOVA running in plain recording live view (not playback or menus), HDMI cable unplugged, video <strong>Rec Quality set to 30p or 60p</strong> (for example 4K 30p or FHD 60p – 24p modes run live view at 24 fps, and stock PAL 25p/50p modes run at 25 fps), and the <strong>USB service interface (<code>04da:2370</code>) enabled</strong> – either by doing the one-time <a href="https://github.com/xyztomi/system-85/blob/main/docs/region-unlock.md"><strong>region unlock</strong></a> (<strong>strongly recommended</strong>: makes the webcam plug-and-play on every normal boot and unlocks 30p/60p on PAL bodies) or by holding <strong>PLAYBACK + AF/AE LOCK + RIGHT</strong> on mode dial <strong>P</strong> while switching the camera on.</div>
 
   <h2 style="margin-top:32px">Set up on your computer</h2>
-  <p>Download the standalone <strong>NOVA Webcam</strong> app for your OS from the <a href="https://github.com/frxncyyy/nova/releases/latest">releases page</a>. I tested it on my Lumix GX80 (region EG, firmware 1.2 and 1.3) on Windows and Linux; I haven't been able to test the macOS package on a Mac yet.</p>
+  <p>Download the standalone <strong>NOVA Webcam</strong> app for your OS from the <a href="https://github.com/frxncyyy/nova/releases/tag/v1.0.0">upstream NOVA releases page</a>. The NOVA author tested it on a Lumix GX80 (region EG, firmware 1.2 and 1.3) on Windows and Linux. The macOS package remains unverified.</p>
   <div class="tabs">
     <div role="tablist" aria-label="Your computer">
       <button role="tab" id="t-win" aria-controls="p-win" data-os="win">Windows</button>
@@ -75,17 +74,17 @@
     <li><strong>Local HTTP stream:</strong> while running, NOVA Webcam also serves 1080p MJPEG at <code>http://127.0.0.1:8080/</code> (for OBS Media Source or <code>ffplay</code>).</li>
     <li><strong>Camera HUD <span class="tag">experimental</span>:</strong> off by default. Can overlay the camera's own OSD on the webcam picture, but may occasionally stall the stream – leave off for long calls.</li>
     <li><strong>Menus, playback and recording:</strong> opening a camera menu or recording to the card pauses new frames and resumes automatically afterwards.</li>
-    <li><strong>Full guide:</strong> <a href="https://github.com/frxncyyy/nova/blob/main/docs/webcam.md">docs/webcam.md</a>.</li>
-    <li><strong>Licence:</strong> NOVA Webcam is licensed under <a href="https://github.com/frxncyyy/nova/blob/main/webcam/licenses/LICENSE.txt">GNU General Public License v2.0</a> (because of <code>pyvirtualcam</code>). NOVA itself and the NOVA Installer remain MIT + Commons Clause.</li>
+    <li><strong>Full guide:</strong> <a href="https://github.com/xyztomi/system-85/blob/main/docs/webcam.md">docs/webcam.md</a>.</li>
+    <li><strong>Licence:</strong> NOVA Webcam is licensed under <a href="https://github.com/xyztomi/system-85/blob/main/webcam/licenses/LICENSE.txt">GNU General Public License v2.0</a> (because of <code>pyvirtualcam</code>). NOVA itself and the NOVA Installer remain MIT + Commons Clause.</li>
   </ul>
 </div></section>
 
 </main>
 <footer><div class="wrap">
-  <nav aria-label="Footer"><a href="https://github.com/frxncyyy/nova">Source code on GitHub</a><a href="https://github.com/frxncyyy/nova/blob/main/developer/DEVELOPERS.md">Developer docs</a><a href="https://github.com/frxncyyy/nova/releases">Releases</a><a href="faq.html">Help</a></nav>
-  <p><strong>Unofficial community project.</strong> NOVA is not made, endorsed or supported by Panasonic and is not affiliated with Panasonic in any way. "Panasonic" and "Lumix" are trademarks of Panasonic Holdings Corporation. NOVA comes with no warranty of any kind; you use it at your own risk.</p>
+  <nav aria-label="Footer"><a href="https://github.com/xyztomi/system-85">Source code on GitHub</a><a href="https://github.com/xyztomi/system-85/blob/main/developer/DEVELOPERS.md">Developer docs</a><a href="https://github.com/frxncyyy/nova/releases">NOVA releases</a><a href="faq.html">Help</a></nav>
+  <p><strong>SYSTEM 85</strong> is an independent project based on <a href="https://github.com/frxncyyy/nova">NOVA by frxncyyy</a>. Neither project is affiliated with, endorsed by or supported by Panasonic. "Panasonic" and "Lumix" are trademarks of Panasonic Holdings Corporation. Both projects come without warranty. Use them at your own risk.</p>
   <p>Film names only identify the stock a look approximates; NOVA is not affiliated with Kodak, Fujifilm, CineStill or other trademark owners.</p>
-  <p>NOVA is free and not for sale (<a href="https://github.com/frxncyyy/nova/blob/main/LICENSE">MIT + Commons Clause</a>); NOVA Webcam is <a href="https://github.com/frxncyyy/nova/blob/main/webcam/licenses/LICENSE.txt">GPL-2.0</a>. Some features were studied from and ported after the Lumix G9 firmware: thanks to the <a href="https://github.com/flwrgirl/lumix-g9-firmware">lumix-g9-firmware</a> project.</p>
+  <p>NOVA is free and not for sale (<a href="https://github.com/xyztomi/system-85/blob/main/LICENSE">MIT + Commons Clause</a>); NOVA Webcam is <a href="https://github.com/xyztomi/system-85/blob/main/webcam/licenses/LICENSE.txt">GPL-2.0</a>. Some features were studied from and ported after the Lumix G9 firmware: thanks to the <a href="https://github.com/flwrgirl/lumix-g9-firmware">lumix-g9-firmware</a> project.</p>
 </div></footer>
 </body>
 </html>
