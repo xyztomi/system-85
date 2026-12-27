@@ -647,6 +647,7 @@ void menu_key(u32 k, u32 held)
     if (!g_open && s9_is_open()) { s9_key(k, held); return; }   /* S9: */
     if (!g_open) return;
     if (k) touch_mode = 0;                                           /* the hints follow the input used last */
+    if (k && stk[sp].scr == SC_SHELF) tc.down = 0;  /* a pending release must not act on a replacement film */
     if (k & K_HALF) { menu_close(); return; }
     if (stk[sp].scr == SC_APP) { if ((k & K_FN2) || (app_key && !app_key(k))) pop(); return; }
     if (confirm) { if (k & (K_UP | K_DOWN | K_RIGHT | K_DIAL)) conf_focus = !conf_focus;

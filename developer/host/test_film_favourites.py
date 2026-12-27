@@ -79,3 +79,9 @@ class FilmFavourites(InteractionCase):
         for action in ("t654,336", "K80000", "p654,336 b6 u654,336"):
             self.assertEqual(self.play(f"Q d650,180,60,180,100 @moving {action} Q ? U ?"),
                              ["Portra 400", "Portra 400"])
+
+    def test_physical_key_cancels_pending_shelf_touch(self):
+        self.assertEqual(self.play("K80000 R K80000 U Q p626,460 K80000 u626,460 ?"),
+                         ["Elite Color 200"])
+        self.assertEqual(self.play("K80000 U Q p400,180 v300,180 K80000 u300,180 ?"),
+                         ["No favourites yet"])
