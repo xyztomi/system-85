@@ -1,5 +1,5 @@
 site_name: SYSTEM 85
-site_description: GX85 simulator handbook and upstream NOVA camera guides
+site_description: GX85 simulator, menu controls and camera guides
 site_url: https://xyztomi.github.io/system-85/
 repo_url: https://github.com/xyztomi/system-85
 repo_name: xyztomi/system-85
@@ -50,9 +50,9 @@ nav:
       - Simulator quickstart: simulator.md
       - Features and controls: features.md
       - Languages: languages.md
-  - Upstream NOVA:
+  - Camera and desktop guides:
       - First installation: install.md
-      - Using and updating NOVA: update.md
+      - Card setup and updates: update.md
       - Region unlock: region-unlock.md
       - USB webcam: webcam.md
       - Troubleshooting: faq.md

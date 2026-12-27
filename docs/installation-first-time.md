@@ -1,6 +1,10 @@
-# Preparing your Lumix GX80 / GX85 / GX7 Mark II for NOVA (first-time installation)
+# First-time installation for the GX80, GX85 and GX7 Mark II
 
-[Home](../README.md) · **First-time installation** · [Using NOVA](using-nova.md) · [Features](features.md) · [Troubleshooting](troubleshooting.md)
+[Home](../README.md) · **First-time installation** · [Card setup and updates](using-nova.md) · [Features](features.md) · [Troubleshooting](troubleshooting.md)
+
+**Release scope.** This guide describes the original NOVA download. SYSTEM 85 has no camera release.
+Development builds of **SYSTEM 85 Installer** label the actions **Install SYSTEM 85** and **Remove SYSTEM 85**.
+The archive names, app paths and launcher messages retain their compatibility names.
 
 > **Unofficial community modification. No warranty. Not affiliated with Panasonic.**
 > This replaces your camera's firmware with a modified firmware made by the NOVA project. It is not made, endorsed or
@@ -30,10 +34,10 @@ also **removes** NOVA and puts Panasonic's firmware back: choose **Remove NOVA**
 
 | Camera | |
 |---|---|
-| DMC-GX80, DMC-GX85, DMC-GX7 Mark II with Panasonic firmware **1.2** | Supported and fully tested on my Lumix GX80 (region EG). |
-| The same cameras with Panasonic firmware **1.3** | Supported and fully tested on my Lumix GX80 (region EG). |
+| DMC-GX80, DMC-GX85, DMC-GX7 Mark II with Panasonic firmware **1.2** | The NOVA author tested a GX80 (region EG). |
+| The same cameras with Panasonic firmware **1.3** | The NOVA author tested a GX80 (region EG). |
 | Any other firmware version | First update the camera to Panasonic's official 1.3 the normal way, then run the installer. |
-| Any region | Accepted. So far I have only tested it on my European **EG** GX80; the installer tells you if yours is the first of its region. |
+| Any region | Accepted. The upstream report covers only the European **EG** GX80; the installer tells you if yours is the first of its region. |
 
 You can see the firmware version on the camera: **MENU > Setup > Version Disp.** You do not need to: the installer
 reads it, and refuses anything it cannot identify.
@@ -44,8 +48,8 @@ reads it, and refuses anything it cannot identify.
   camera is switched off during that time, it may never start again, and **no way to repair it without Panasonic
   service is known.** The installer only starts when the camera reports a full battery.
 - The camera rewrites its firmware **twice** during the installation (and once when you remove NOVA).
-- So far I have tested this on my own **Lumix GX80 (region EG)**, on both firmware 1.2 and 1.3.
-- Going back to Panasonic's firmware is done by the installer ([Removing NOVA](#removing-nova)), and I tested it on my
+- The NOVA author tested a **Lumix GX80 (region EG)**, on both firmware 1.2 and 1.3.
+- Going back to Panasonic's firmware is done by the installer ([Removing NOVA](#removing-nova)), which the upstream author tested on a
   GX80 for both versions. It rewrites the firmware once, with the same risk.
 
 ### Security: please read
@@ -69,12 +73,11 @@ reads it, and refuses anything it cannot identify.
   file, byte for byte): for 1.2 it is `GX80_V12.bin`, for 1.3 `GX80_V13.bin` (the 1.3 download is a `.zip` that the
   installer reads directly). Get it from [Panasonic's support page](http://panasonic.jp/support/global/cs/dsc/). The
   1.2 download is a Windows self-extracting `GX80_V12.exe`: unpack it to get the `.bin` (on Mac and Linux with 7-Zip or
-  The Unarchiver). If you cannot find version 1.2 there, update the camera to Panasonic's 1.3 first. I cannot distribute
-  Panasonic's firmware directly. Save the file in your **Downloads** folder with its original name and the installer
+  The Unarchiver). If you cannot find version 1.2 there, update the camera to Panasonic's 1.3 first. The installer does not bundle Panasonic's firmware. Save the file in your **Downloads** folder with its original name and the installer
   finds it by itself.
 - The installer for your computer: `NOVA-Installer-<version>-windows-x64.zip`, `…-macos-arm64.zip` (Apple Silicon:
   M1 and later), `…-macos-x64.zip` (Intel Mac) or `…-linux-x64.tar.gz`, from the
-  [Releases page](https://github.com/frxncyyy/nova/releases). Check its SHA-256 against `SHA256SUMS`.
+  [upstream NOVA releases page](https://github.com/frxncyyy/nova/releases). Check its SHA-256 against `SHA256SUMS`.
 
 ### Before connecting: service mode or region unlock (strongly recommended)
 
@@ -106,7 +109,7 @@ The launcher messages below apply to builds from this repository. Upstream NOVA 
    It tries to remove the download quarantine, then signs and verifies the app locally.
 2. Look for `Signed and verified NOVA Installer.app.` A quarantine warning means the script could not confirm removal.
    If signing or verification fails, stop and save the error message and exit code.
-3. Press Enter if prompted, then open **NOVA Installer**. See [What has been tested](#what-has-been-tested).
+3. Press Enter if prompted, then open **`NOVA Installer.app`**. See [What has been tested](#what-has-been-tested).
 
 The installer checks for a working USB library before connecting. If the Mac’s copy fails to load,
 the installer can use its bundled copy automatically. If you see a missing USB library (libusb) error,
@@ -144,7 +147,7 @@ Press **Install NOVA** on the first screen to start.
 5. **Finish.** One last restart of the camera; the installer checks everything, puts NOVA on the card and tells you
    what to do next.
 
-**How to check it worked:** the last screen says **All done**, with a green tick on every stage.
+**How to check it worked:** the final screen shows a green tick on every stage. The upstream installer says **All done**. SYSTEM 85 Installer shows the result reported by its engine.
 
 **If anything goes wrong**, the installer stops and says what happened and what to do next. If you close the window
 or pull the cable, just start it again: it looks at the camera before doing anything. It never updates an
@@ -189,12 +192,12 @@ features. The macOS launcher entry describes simulated tests of the scripts in t
 
 | | Status |
 |---|---|
-| Firmware 1.2, Lumix GX80 (region EG) | installed from Panasonic's stock firmware, all NOVA features tested from the card, and removed back to stock several times on my GX80 |
-| Firmware 1.3, Lumix GX80 (region EG) | updated to Panasonic's official 1.3, installed NOVA, all NOVA features tested from the card, and ran **Remove NOVA** back to stock 1.3 on my GX80 |
-| Update files built on your computer | rebuilt from Panasonic's file and compared byte for byte with the files I flashed on my GX80: identical for both 1.2 and 1.3 (the installer builds them locally and verifies them before use) |
-| Regions other than EG, GX85 and GX7 Mark II | not tested by me yet; according to Panasonic's service manual the same firmware serves all of them |
-| The installer on Linux | full installation, card steps and Remove NOVA on my GX80 (1.2 and 1.3) |
-| The installer on Windows | full installation tested on Windows with my GX80 |
+| Firmware 1.2, Lumix GX80 (region EG) | installed from Panasonic's stock firmware, all NOVA features tested from the card, and removed back to stock several times on the upstream GX80 |
+| Firmware 1.3, Lumix GX80 (region EG) | updated to Panasonic's official 1.3, installed NOVA, all NOVA features tested from the card, and ran **Remove NOVA** back to stock 1.3 on the upstream GX80 |
+| Update files built on your computer | rebuilt from Panasonic's file and compared byte for byte with the files used on the upstream GX80: identical for both 1.2 and 1.3 (the installer builds them locally and verifies them before use) |
+| Regions other than EG, GX85 and GX7 Mark II | no upstream hardware report; according to Panasonic's service manual the same firmware serves all of them |
+| The installer on Linux | full installation, card steps and Remove NOVA on the upstream GX80 (1.2 and 1.3) |
+| The installer on Windows | full installation tested on Windows with the upstream GX80 |
 | The installer on macOS | Launcher tested with simulated tools on macOS. App launch and camera access remain unverified. |
 
 ### First run on your camera: what to watch
@@ -212,7 +215,7 @@ features. The macOS launcher entry describes simulated tests of the scripts in t
 
 1. NOVA is already on the card: the installer puts the NOVA release it carries on the card at the end (it works on
    firmware 1.2 and 1.3). Take the card out of the computer (the installer has already ejected it safely) and put it in
-   the camera. To copy the files by hand instead, see [Using NOVA](using-nova.md).
+   the camera. To copy the files by hand instead, see [Card setup and updates](using-nova.md).
 2. Switch on. NOVA starts from the card.
 3. **Updating NOVA means replacing those files on the card** with the files of a newer release. You never need this
    installer again for that.

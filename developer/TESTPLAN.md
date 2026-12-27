@@ -1,4 +1,6 @@
-# NOVA — hardware tests (RAM only, over USB)
+# SYSTEM 85 hardware test plan
+
+The dated sections record the original NOVA test procedures. They do not establish hardware coverage for SYSTEM 85. For current builds, verify that About shows the build and original credits, the startup indicator shows progress and Ready, and the S9 Extras tab and previously saved My Menu shortcuts open the intended rows.
 
 ## Release candidate rc1 (22 November 2026) — release checks on the camera, safest first
 
@@ -9,9 +11,9 @@ only; nothing in rc1 is new code except the rename of the grain type (Lumix), th
 
 | # | Step | Expected | If not |
 |---|---|---|---|
-| R1 | Cold start (battery in), then 5 power cycles | chip "NOVA ready"; About shows the build; no skip | NOVA.RUN content; card dispatcher |
+| R1 | Cold start (battery in), then 5 power cycles | chip "Ready"; About shows the build; no skip | NOVA.RUN content; card dispatcher |
 | R2 | Interface > Language: Russian, then German, then Auto | Russian labels incl. bold titles (Cyrillic, no boxes); German help lines; Auto follows the camera | language not loaded: note the chip message (block does not fit) |
-| R3 | Photo > Grain type | choices "Lumix" / "Rough"; help mentions no other camera model | — |
+| R3 | Photo > Grain type | choices "Fine" / "Rough"; help mentions no other camera model | — |
 | R4 | Live LUT > On the card: a `.CUB` from `LUTS\` | listed, loads, base V-Log L | "Could not read that LUT" |
 | R5 | Video > Hidden quality FHD 30p 100M, record 10 s; Camera menu again | records; help text "Records fine; clips play on a computer, not in the camera"; file plays on a PC | quality back to 4K at REC: note vq_dbg |
 | R6 | Tools > USB webcam with the GX80 Webcam app, 5 min; HUD row stays Off | 1920x1080 ~30 fps, no stall, no `UCAMSTAL.TXT` | copy `UCAMSTAL.TXT` |
@@ -40,7 +42,7 @@ built for, it stays inert (stage 10 `NB_WRONGFW`, no hook, no patch, no file, no
 2. **v1.3 build, safe start first:**
    - Copy `out/v13/GX80LDR_nova.BIN` as `GX80LDR.BIN` (+ NOVALUTS.BIN, NOVALANG.BIN).
    - Power on holding DISP. until live view has appeared. Expect no NOVA (as s4 step 6).
-   - Then power on normally. Expect the start-up chip "NOVA ●●● starting" → "✓ NOVA ready", and NOVA.RUN `starting` →
+   - Then power on normally. Expect the start-up chip "●●● starting" → "✓ Ready", and NOVA.RUN `starting` →
      `ready`. Hold MENU: NOVA opens; About shows the shutter count.
 3. **The hooks one at a time.** Each one already did its original-byte check against the v1.3 image:
    - (a) key hook: menu navigation;
@@ -76,7 +78,7 @@ Everything below is verified only in the emulator / PC simulator. Keep a card wi
 hand: removing the card (or renaming GX80LDR.BIN) always gives a stock camera; NOVA never writes flash or EEPROM.
 
 1. **PC-loaded NOVA.BIN (release), monitor as GX80LDR.BIN, camera in live view** — `live/nova.py load`. Expect: within
-   ~1 s the chip "NOVA ●●● starting" then "✓ NOVA ready" for 2.5 s at TOP CENTRE (b19), fading out; the top status lamp
+   ~1 s the chip "●●● starting" then "✓ Ready" for 2.5 s at TOP CENTRE (b19), fading out; the top status lamp
    (id 1) blinks 3 times and is lit 0.8 s. Hold MENU: NOVA opens; About shows Shutter count. Removed
    rows are gone (Exposure & Focus has EC in M + G9 rows only; Overlays has no histogram).
 2. **Autosave**: change Frame guide and Accent colour, close the menu, wait 3 s, then power-cycle and load again. Expect
@@ -132,7 +134,7 @@ is code, so use the data symbols `s9_enabled`, `s9_bar`, `nova_g9_cfg` (grain), 
 | S7 | Hand-over of an action with its own dialog: Setup → Format → **No** | dialog, back to the S9 menu | — |
 | S8 | Lumix grain (after build-2 N10 passed): Grain Standard, type Lumix, ONE JPEG ISO 200; then RAW+JPEG; then Low / High; then a 3-frame AEB; a 10-frame H burst last | fine grain on the JPEG (compare `out/grain_compare.png` at 100 %), RAW clean, ~0.7–1.1 s extra per JPEG; burst frames get Rough or none | restart: Grain type Rough, tell me the step |
 | S9 | Films: Golden 200, Max 400, Tungsten 800, Daylight 50 (now t3mujinpack) vs `out/films_sheet_COLOUR.png` | look as on the sheet | — |
-| S10 | G9 ports, safest first: (1) read the original bytes of every site (0x467358 6 B, 0x12f9f2 4 B, 0x145876 4 B, 0x130904 4 B, 0x1d75f44 table, 0x1f6028f Fn copy) before touching anything; (2) Setup → Folder / file (read-only); (3) Save / restore camera settings → Save to card + Check file (file write only); (4) Min. shutter speed 1/250 + ISO Auto 100..6400 in P with Auto ISO, half-press indoors; restore to Off/defaults and re-read the bytes; (5) Night mode: register dump, then Monitor in red ON / OFF; (6) NOVA Fn A = one-press WB Daylight on Fn3, press it; (7) AF point scope in MF; (8) Exposure offset adjust +1 EV multi (code hook 0x130904), compare a P exposure with / without | each step exactly reversible; original bytes back after Off | restart: that feature stays off; tell me the step |
+| S10 | G9 ports, safest first: (1) read the original bytes of every site (0x467358 6 B, 0x12f9f2 4 B, 0x145876 4 B, 0x130904 4 B, 0x1d75f44 table, 0x1f6028f Fn copy) before touching anything; (2) Setup → Folder / file (read-only); (3) Save / restore camera settings → Save to card + Check file (file write only); (4) Min. shutter speed 1/250 + ISO Auto 100..6400 in P with Auto ISO, half-press indoors; restore to Off/defaults and re-read the bytes; (5) Night mode: register dump, then Monitor in red ON / OFF; (6) Fn shortcuts A = one-press WB Daylight on Fn3, press it; (7) AF point scope in MF; (8) Exposure offset adjust +1 EV multi (code hook 0x130904), compare a P exposure with / without | each step exactly reversible; original bytes back after Off | restart: that feature stays off; tell me the step |
 
 Rating (last shot) and Restore from card are **cut** in this build (rows say "not in this build"; `-DG9P_RATING` / `-DG9P_RESTORE`
 bring them back): note for later that the folder page treats `0x03e213e0` as the next file number and rating as the last

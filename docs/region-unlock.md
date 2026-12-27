@@ -1,13 +1,15 @@
 # Removing the regional video restrictions (region unlock)
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · [Features](features.md) · [Webcam](webcam.md) · [Troubleshooting](troubleshooting.md)
+[Home](../README.md) · [First-time installation](installation-first-time.md) · [Card setup and updates](using-nova.md) · [Features](features.md) · [Webcam](webcam.md) · [Troubleshooting](troubleshooting.md)
+
+This guide covers the original NOVA release. SYSTEM 85 has no camera release.
 
 Panasonic ships the same hardware and firmware across regions (GX80, GX85, GX7 Mark II), then locks frame rates, menu
 languages, and normal access to the USB service interface according to the camera's initial-settings area flag.
 Cancelling that lock through Panasonic's built-in service key sequence lifts those restrictions without modifying
 firmware.
 
-**I strongly recommend doing this before installing NOVA**, especially if you plan to use **NOVA Webcam**:
+**The upstream NOVA author recommends this optional step before installation**, especially if you plan to use **NOVA Webcam**:
 
 - **Plug-and-play USB (`04da:2370`):** on a stock retail camera, Panasonic hides the USB service interface unless you
   hold **PLAYBACK + AF/AE LOCK + RIGHT** every time you switch the camera on. After the region unlock, `04da:2370` is

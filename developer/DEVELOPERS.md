@@ -1,9 +1,8 @@
-# NOVA for developers
+# SYSTEM 85 for developers
 
-Welcome, tinkerer. This page explains how NOVA is put together, how to build it, how to see it on your PC without a
-camera, how to run the tests, and how to add a language or make a release.
+SYSTEM 85 builds on [NOVA](https://github.com/frxncyyy/nova). Start with the [simulator](#4-the-pc-simulator) for a camera-free preview. The original filenames, settings keys, binary identifiers and loader API remain compatible.
 
-> NOVA runs code inside someone's camera. Keep the project's rules: **never write flash or EEPROM, check the original
+> The menu runs code inside someone's camera. Keep the project's rules: **never write flash or EEPROM, check the original
 > bytes before every patch, refuse rather than guess**, and keep the user able to get a stock camera by removing the
 > card.
 
@@ -15,7 +14,7 @@ camera, how to run the tests, and how to add a language or make a release.
 
 1. [Repository map](#1-repository-map)
 2. [Requirements](#2-requirements)
-3. [Building NOVA](#3-building-nova)
+3. [Building SYSTEM 85](#3-building-system-85)
 4. [The PC simulator](#4-the-pc-simulator)
 5. [Architecture](#5-architecture)
 6. [Tests](#6-tests)
@@ -33,20 +32,20 @@ camera, how to run the tests, and how to add a language or make a release.
 
 ```
 developer/
-  build.sh            builds NOVA (release + test flavour; FW=13 for firmware v1.3; CARD=1 for the dual-firmware card)
+  build.sh            builds SYSTEM 85 (release + test flavour; FW=13 for firmware v1.3; CARD=1 for the dual-firmware card)
   nova.ld             linker script: NOVA.BIN at 0x80c000 (PC-loaded development build)
   nova_payload.ld     linker script: GX80LDR_nova.BIN at 0x800000 (the SD-boot payload users get)
   fwdisp.ld           linker script of the tiny card dispatcher (src/fwdisp.c)
-  sdk/gx80.h          firmware entry points and kernel API used by NOVA (v1.2 addresses)
-  src/                NOVA itself (C + one assembly file); some files are generated, see below
+  sdk/gx80.h          firmware entry points and kernel API used by the menu (v1.2 addresses)
+  src/                camera sources (C + one assembly file); some files are generated, see below
   gen/                generators for fonts/icons, looks, films, LUT pack, strings, languages, S9 data
   lang/               translations (one text file per language) -> NOVALANG.BIN
   host/               PC simulator (sim.c + mocks) and screenshot scripts
   test/               emulator and host tests
   tools/              cube2gx3.py (.cube -> 9x9x9 table), mklook.py (card looks), port13/ (v1.3 port tools)
-  emu.py              the big Unicorn scenario test: the real NOVA binary against the real firmware
+  emu.py              the big Unicorn scenario test: the built camera binary against the real firmware
   TESTPLAN.md         hardware test plan (safest steps first)
-  docs/DESIGN.md      design notes of NOVA's own menu (M-Film style)
+  docs/DESIGN.md      design notes of the classic menu (M-Film style)
   docs/ENGINEERING-NOTES.md   my build-by-build engineering notebook (memory maps, hook sites, decisions)
 installer/            installer engine (Python, standard library only), project files, tests: see INSTALLER.md
 app/                  native installer app (C# / Avalonia 11, .NET 8; Windows, macOS, Linux)
@@ -62,7 +61,7 @@ Everything in `developer/` is run **from `developer/`**.
 
 | For | You need |
 |---|---|
-| building NOVA | `clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm` (LLVM 15 or newer; target `armv7a-none-eabi`), `sh` |
+| building SYSTEM 85 | `clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm` (LLVM 15 or newer; target `armv7a-none-eabi`), `sh` |
 | the PC simulator | a C compiler (`cc`), Python 3 with **Pillow** for the screenshot scripts |
 | generators | Python 3 with **Pillow** and **numpy**; [Noto fonts](#language-pack-fonts) for language packs and assets, plus Material Symbols for `gen/mkassets.py` |
 | emulator tests | Python 3 with **unicorn** (2.x), **capstone**, **numpy**, **Pillow**, and a [firmware workspace](#61-the-firmware-workspace-bring-your-own) |
@@ -71,7 +70,9 @@ Everything in `developer/` is run **from `developer/`**.
 
 On Arch Linux: `pacman -S clang lld llvm python-pillow python-numpy`, then `pip install unicorn capstone` in a venv.
 
-## 3. Building NOVA
+<a id="3-building-nova"></a>
+
+## 3. Building SYSTEM 85
 
 ```sh
 cd developer
@@ -104,7 +105,7 @@ build.
 
 ## 4. The PC simulator
 
-`host/sim.c` runs NOVA's real menu code (menu, pages, features, S9 menu, renderer, films, LUT maths, i18n) on the PC
+`host/sim.c` runs the SYSTEM 85 menu code (menu, pages, features, S9 menu, renderer, films, LUT maths, i18n) on the PC
 with the camera side stubbed (`host/nm_mock.c` stands in for the camera's native menu). It writes PPM screenshots.
 
 From the repository root, run `make simulator`. The root Makefile owns the source list shared with the four screenshot tools. Use `make screenshot` for the standard previews or run a custom script from `developer/` after creating the output directory.
@@ -118,8 +119,8 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 | `U D L R S B` | up, down, left, right, SET, back |
 | `H` / `O` | half-press (close) / short MENU press |
 | `P` | DISP. (peek) |
-| `T<n>` | jump to tab *n* of NOVA's menu (1 Video, 2 Exposure, 4 Overlays, 5 Interface, 6 Tools) |
-| `?` / `?visible` | Selected row or destination / centred shelf film. Both print immediately. See [film state transitions](#film-state-transitions). |
+| `T<n>` | jump to tab *n* of the classic menu (1 Video, 2 Exposure, 4 Overlays, 5 Interface, 6 Tools) |
+| `?` / `?visible` / `?s9` | Classic row or destination, centred shelf film or S9 row. All print immediately. See [film state transitions](#film-state-transitions). |
 | `b<n>` / `Q` | run *n* frames / until nothing moves |
 | `!name` / `@name` | save a screenshot after 12 frames / now |
 | `M1` / `M0` | touch / key input mode |
@@ -127,7 +128,7 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 | `E1` / `E0` | S9-style menu option on / off |
 | `Z<tab>,<sub>,<row>,<focus>` | jump inside the S9 menu |
 | `Y<key>` | add an item to My Menu |
-| `Zl<n>` | NOVA language (2 Italian, 3 German, 4 French, 5 Spanish, …) |
+| `Zl<n>` | menu language (2 Italian, 3 German, 4 French, 5 Spanish, …) |
 | `Zi`, `Zp<n>`, `Zr` | start-up indicator stages |
 | `#1` | draw the touch targets on screenshots |
 
@@ -202,6 +203,7 @@ Stars use optional `lutstar=x` lines with two eight-digit hex words in the exist
 
 ### Documentation screenshots
 
+Use `make docs-shots SHOTS=all` for every pair, including About. This needs the language fonts and the film preview pack described below.
 From the Git root, `make docs-shots SHOTS=lut` updates both Live LUT screenshots in `docs/images/screens/` and `site/assets/screens/`. The filter matches shot names by substring. Use `SHOTS=startup` for the startup sequence. The command uses uv to provide Python 3.13 and Pillow 13.0.0. Check the diff before committing. For film detail provide `developer/out/NOVALUTS.BIN`. The command builds the requested Italian and German translations in its own output directory and checks that the simulator loaded the requested language and film preview.
 
 Screenshot scripts:
@@ -227,9 +229,9 @@ camera power-on
        └─ at every card mount: loads a:\GX80LDR.BIN to 0x800000, checks the 'GXLD' header, jumps to +8
             └─ nova_entry()                       src/fw.c   (loader context: tiny and fast)
                  · firmware check (src/fwid.h)    wrong firmware -> stay inert (stage NB_WRONGFW)
-                 · safe start: DISP. held?        -> skip NOVA
+                 · safe start: DISP. held?        -> skip the menu
                  · crash-loop breaker (a:\NOVA.RUN = starting / ready / skipped)
-                 · clear BSS, copy .data, create NOVA's task (priority 150, 32 KiB stack)
+                 · clear BSS, copy .data, create the menu task (priority 150, 32 KiB stack)
             └─ nova_task()
                  · waits for the camera: UI app 1, live-view memory mode 0x18, postboot1 present, stable 0.6 s
                  · loads NOVA.CFG, installs the key hook (original bytes checked), applies features
@@ -239,7 +241,7 @@ camera power-on
 With `CARD=1` the card's `GX80LDR.BIN` is a 568-byte **dispatcher** (`src/fwdisp.c`): it reads four program words to
 tell v1.2 from v1.3 and loads `NOVA12.BIN` or `NOVA13.BIN`.
 
-Everything NOVA changes is in RAM. Code patches stay inside one cache line, check their original bytes first
+Everything the running menu changes is in RAM. Code patches stay inside one cache line, check their original bytes first
 (refuse otherwise) and invalidate the instruction caches of all four cores. Hooks are installed only when a feature
 needs them; the table of hook sites is in [docs/ENGINEERING-NOTES.md](docs/ENGINEERING-NOTES.md) ("How it runs on the
 camera").
@@ -249,10 +251,10 @@ camera").
 | Area | Files |
 |---|---|
 | platform layer, hooks, task, entry | `fw.c`, `tramp.S`, `plat.h`, `fwid.h`, `boot.h` |
-| display ownership (who presents frames while NOVA's menu is open) | `disp.c` |
+| display ownership (who presents frames while the classic menu is open) | `disp.c` |
 | HUD compositor (status chip, frame guides, recording frame) | `hud.c`, `ovl.c` |
 | renderer and design system | `gfx.c`, `ui.c`, `assets.c` (generated fonts/icons) |
-| NOVA's own menu | `menu.c` (engine), `pages.c` (content), `can.c` (film canisters), `filmdb.c` (shelf data) |
+| the classic menu | `menu.c` (engine), `pages.c` (content), `can.c` (film canisters), `filmdb.c` (shelf data) |
 | S9-style menu and native settings bridge | `s9menu.c`, `natmenu.c`, `natmenu_table.inc`, `s9place.inc`, `s9names.inc` |
 | features | `feat.c` (looks, Live LUT, video options, autosave), `expo.c` (4K 24p, Synchro Scan, EC in M), `opengate.c`, `usbcam.c` |
 | colour | `looks.c`, `pstyle.c` (photo-style rows), `lut3d.c` (register encoders), `lutc.c` (LUT maths), `cube.c` (.cube), `vlogluts.h`, `lmonod.inc`, `monograin.c` |
@@ -263,26 +265,31 @@ camera").
 
 ### 5.3 Display ownership and the HUD
 
-NOVA draws its menu with the CPU into the camera's on-screen-display buffers, band by band (138 KiB band buffer).
-While the menu is open NOVA **owns the screen**: the firmware's buffer-swap funnel is frozen and its visibility
+SYSTEM 85 draws its menu with the CPU into the camera's on-screen-display buffers, band by band (138 KiB band buffer).
+While the menu is open SYSTEM 85 **owns the screen**: the firmware's buffer-swap funnel is frozen and its visibility
 applier is forced, so no half-drawn or firmware frame can appear; closing hands the screen back on one complete
 firmware frame (`disp.c`). Every render is gated against the firmware's present path.
 
 With the menu closed, overlays (status chip, frame guides, darkening tiles, safe area, red recording frame,
 start-up indicator) are **HUD elements** composited by a hook in the firmware's own present path, only into areas
-where the firmware shows nothing (`hud.c`, `ovl.c`). NOVA never overwrites firmware pixels.
+where the firmware shows nothing (`hud.c`, `ovl.c`). The menu never overwrites firmware pixels.
 
 ### 5.4 Native menu bridge (S9-style menu)
 
-The S9 menu (`s9menu.c`) shows all 145 native camera settings (158 placements). 84 are set directly in NOVA's pop-up
+The S9 menu (`s9menu.c`) shows all 145 native camera settings (158 placements). 84 are set directly in the S9 pop-up
 through the firmware's level-2 commit, run in the UI task (`natmenu.c`); 61 are handed over to the firmware's own
 screens and come back to the same row. Only invariant bytes of the firmware's page tables are compared before a
 commit; failures carry a code (E10–E24) logged in `nm_diag`. The menu-exit re-apply path runs on close after changes.
-My Menu persists in `NOVA.CFG` (`s9.*` lines).
+My Menu persists in `NOVA.CFG` (`s9.*` lines). The saved key depends on the original label.
+When renaming a row, map its new label to the original in [s9keys.inc](src/s9keys.inc) and update
+[s9place.inc](src/s9place.inc) if it also appears in a camera tab. The [restart test](host/test_identity.py)
+loads existing shortcut IDs and verifies their labels before and after saving.
 
 ### 5.5 Film and LUT pipeline
 
-The camera has **one hardware 3D LUT** (9×9×9, YCbCr) in its colour stage. NOVA edits the register image in the
+For group label changes only, run `python3 gen/mkluts.py --groups-only` from `developer/` with NumPy installed. This regenerates `src/lutgroups.h` without rebuilding or reordering the LUT records.
+
+The camera has **one hardware 3D LUT** (9×9×9, YCbCr) in its colour stage. SYSTEM 85 edits the register image in the
 image-engine hook before every hardware push (mode 7, flags 0x07 absolute). At load time it composes:
 
 ```
@@ -295,7 +302,7 @@ integer routines in `lutc.c`, tested against a float reference (`test/lut/compos
 `NOVALUTS.BIN` (326 tables), read with one seek; `.cube` files from `a:\LUTS\` are converted on the camera
 (`cube.c`, 2..65 nodes, trilinear).
 
-**Film WB (`wb_scale3` in `lut3d.c`, `film_wb_of` in `feat.c`):** before applying the 3D LUT, NOVA optionally scales
+**Film WB (`wb_scale3` in `lut3d.c`, `film_wb_of` in `feat.c`):** before applying the 3D LUT, the menu optionally scales
 the camera's linear RGB white-balance gains in the register image (`+0x10`, `+0x2e`, `+0x44`, hardware Bayer channel
 order `B, Gb, Gr, R`) from the untouched builder copy at `+0x4c..+0x52` (idempotent across cached re-pushes such as
 half-shutter AF). Each characteristic stock has a warm/cool + tint offset (`Film WB`, on by default) plus manual
@@ -319,7 +326,7 @@ half-shutter AF). Each characteristic stock has a warm/cool + tint offset (`Film
 
 Every text primitive translates through `tr()` (`i18n.c`). A string's id is the **FNV-1a hash of its English text**,
 so there are no id constants and a changed English text falls back to English instead of a stale translation.
-`NOVALANG.BIN` holds one block per language; only the current one is read, into free RAM above NOVA's image.
+`NOVALANG.BIN` holds one block per language; only the current one is read, into free RAM above The program image.
 Latin-1, Latin Extended-A and Romanian are drawn by the built-in fonts (accents composed); Cyrillic / Greek glyphs
 come with the language block (Russian: 74 KB, fits the SD-boot payload, not the PC-loaded `NOVA.BIN`).
 
@@ -333,7 +340,7 @@ defaults. Video modes are re-applied through the same precondition checks as a m
 
 ### 5.9 Memory
 
-NOVA's image and BSS live between 0x80c000 (payload: 0x800000) and **0x910000**; a NOLOAD `FAR` region
+The program image and BSS live between 0x80c000 (payload: 0x800000) and **0x910000**; a NOLOAD `FAR` region
 0x7dd300..0x800000 (free tail of the firmware image) holds the theme pool and LUT work tables. The 4 extra film-label
 slots are leased from a firmware memory pool only while the menu is open; the webcam ring lives in the R1 arena.
 Details and history: [docs/ENGINEERING-NOTES.md](docs/ENGINEERING-NOTES.md).
@@ -342,7 +349,7 @@ Details and history: [docs/ENGINEERING-NOTES.md](docs/ENGINEERING-NOTES.md).
 
 ### 6.1 The firmware workspace (bring your own)
 
-The emulator tests run NOVA against the **real camera firmware and RAM dumps**. These are Panasonic's code and a
+The emulator tests run SYSTEM 85 against the **real camera firmware and RAM dumps**. These are Panasonic's code and a
 specific camera's memory, so **they are not in this repository**. Provide your own decrypted firmware images and RAM
 dumps arranged like this:
 
@@ -386,7 +393,7 @@ vsync still need hardware verification.
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |
 | `python3 test/lut/vlog_check.py` | V-Log base composition of `cube.c` | numpy | seconds |
 | `cd ../tools/release && python3 -m unittest` | release archive and card helper | – | seconds |
-| `cd ../installer/tests && python3 -m unittest discover -s . -t .` | installer engine: flow, protocol, card handling, Remove NOVA, codec (simulated camera; 150+ tests) | Panasonic's firmware / workspace for the package tests (`GX80_REPO`), otherwise those skip | ~1½ min |
+| `cd ../installer/tests && python3 -m unittest discover -s . -t .` | installer engine: flow, protocol, card handling, Remove SYSTEM 85, codec (simulated camera; 150+ tests) | Panasonic's firmware / workspace for the package tests (`GX80_REPO`), otherwise those skip | ~1½ min |
 | `sh test/hud/build.sh && python3 test/hud/emu_hud.py` | the HUD compositor alone | workspace | minutes |
 | `python3 test/boot/emu_boot.py [--bin]` | SD-boot start-up, crash-loop breaker, safe start, autosave, indicator, languages | workspace | minutes |
 | `python3 test/natm/test_natcommit.py`, `test_s9handover.py` | native settings commit / hand-over | workspace | minutes |
@@ -473,13 +480,13 @@ python3 nova_card.py verify out/NOVA-X.Y.Z.zip
 The archive is reproducible (fixed timestamps; same inputs → same SHA-256) and supports both the dual-firmware card
 dispatcher (`CARD=1`: `GX80LDR.BIN` + `NOVA12.BIN` + `NOVA13.BIN`) and legacy single-payload builds. Then build the
 installers that carry it (`python3 tools/release/build_installers.py`; see
-[INSTALLER.md §13–15](INSTALLER.md#13-building-the-installers)) and the standalone **NOVA Webcam** packages
+[INSTALLER.md §13–15](INSTALLER.md#13-building-the-installers)) and the standalone **SYSTEM 85 Webcam** packages
 (`python3 tools/release/build_webcam.py`, GPL-2.0 because of `pyvirtualcam`). Update
 [CHANGELOG.md](../tools/release/CHANGELOG.md), tag `vX.Y.Z`, upload the archives and their checksum files.
 
 ## 10. Firmware versions and the v1.3 address map
 
-NOVA is built per firmware version from the same sources. Firmware v1.3 is v1.2 recompiled with about a dozen small
+SYSTEM 85 is built per firmware version from the same sources. Firmware v1.3 is v1.2 recompiled with about a dozen small
 edits: the program is shifted in about 20 piecewise-constant steps; postboot modules and resources are unmoved; RAM
 is unmoved except the program's `.data` (+4…+0x10). So the v1.3 build is a **mechanical, verified rewrite of every
 firmware address**:
@@ -497,9 +504,7 @@ REFUSE – it never guesses), re-takes the original-byte checks from the v1.3 im
 install anything on a firmware it was not built for (`src/fwid.h`).
 
 `FW=13` needs `decrypted_v12/` and `decrypted_v13/` in the [firmware workspace](#61-the-firmware-workspace-bring-your-own)
-and builds a model cache (`tools/port13/cache/`, git-ignored) on first use. Status: **verified statically, in the
-emulator, and fully tested on my Lumix GX80 (region EG) on firmware 1.3 (installer, Remove NOVA, all camera features,
-and 1080p USB webcam on Linux and Windows).**
+and builds a model cache (`tools/port13/cache/`, git-ignored) on first use. The NOVA author reported static, emulator and GX80 (EG) testing on firmware 1.3, including the installer, removal and webcam. SYSTEM 85 changes remain unverified on hardware.
 Details and the checklist after a source change: [tools/port13/README.md](tools/port13/README.md).
 
 ## 11. Publishing the website
@@ -534,7 +539,7 @@ builds and publishes only `developer/out/pages/`. Verify the live guides and sea
 - **Fonts**: Barlow / Barlow Condensed (SIL OFL 1.1, `gen/fonts/OFL.txt`), Noto Sans (OFL), Material Symbols
   (Apache-2.0). The S9 menu pictograms are decoded from the camera's firmware at build time (see `gen/s9picto.png`);
   the tab icons are redrawn.
-- Film and brand names identify the stock a look approximates; NOVA and these packs are not affiliated with or
+- Film and brand names identify the stock a look approximates; SYSTEM 85 and these packs are not affiliated with or
   endorsed by Kodak, Fujifilm, CineStill or other trademark owners.
 - Checked and **not** used: G'MIC film CLUTs, G'MIC "Creative" bleach-bypass CLUTs, Juan Melara's Kodak 5207 / 5219
   LUTs, agx-emulsion / spektrafilm, commercial Vision3 / Gold packs (see ENGINEERING-NOTES for the reasons).

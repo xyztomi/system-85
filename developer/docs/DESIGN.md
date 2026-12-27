@@ -1,4 +1,6 @@
-# NOVA menu restyle: M-Film port (19 Nov 2026)
+# SYSTEM 85 menu design
+
+The simulator uses unbranded page titles and a progress indicator. About shows SYSTEM 85, the version and the NOVA credit. The following notes document the original M-Film port from 19 November 2026.
 
 Screenshots: `tmp/dayUI/shots/` (47 PNGs, including side-by-side comparisons `compare_*_mfilm_vs_nova.png`).
 Tested in the simulator only. Nothing has run on the camera yet.
@@ -8,7 +10,7 @@ Tested in the simulator only. Nothing has run on the camera yet.
 |---|---|---|
 | Colour tokens (fos_ui.h) and palette ramps (fos_gfx.c) | `ui.c` tokens, `can.c` ramp tables | Same values. 32-bit colour, so no Bayer dither |
 | Barlow / Barlow Condensed scale xs13 sm16 md20 mdb20 lg27 xl50 num84, label art lbig54 lname25 lsm13 | `gen/mkassets.py` → `assets.c` | Same faces and sizes. Same 4-bit RLE format. Kerning and advances in 1/16 px. The old names F_SMALL/F_BODY/F_BOLD/F_TITLE now point to Barlow sm/md/mdb/lg |
-| Status bar: aperture wordmark, title, battery, clock, roll pill | `ui_status_bar` | Same layout; "NOVA" replaces "M·FILM". The pill shows the loaded film and "+ LUT". Added a back button (left) and a close button (right) |
+| Status bar: page title, battery, clock, roll pill | `ui_status_bar` | SYSTEM 85 removes the wordmark and keeps the page title. The pill shows the loaded film and "+ LUT". Added a back button (left) and a close button (right) |
 | Keycap hint row (fos_ui.c) | `ui_hints` | Same. Each hint can also be tapped |
 | Settings page: title + subtitle, rows, gliding highlight with amber bar, toggle, ◂choice▸, ▸, slider, preview card, caption, help line | `menu.c` SC_PAGE | Same geometry, except rows are 56 px (M-Film: 46) for touch, so 5 rows show instead of 6. Section headers as letter-spaced caps |
 | Preview card | per item: icon, value, the choices around the current one / the range / the sub-page contents / the help text, plus a caption. A page's own `side` panel draws inside the card | M-Film draws a custom preview for each setting; NOVA builds one from the item data |

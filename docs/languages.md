@@ -1,9 +1,8 @@
 # Languages
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · [Features](features.md) · [Webcam](webcam.md) · **Languages** · [Troubleshooting](troubleshooting.md)
+[Home](../README.md) · [First-time installation](installation-first-time.md) · [Card setup and updates](using-nova.md) · [Features](features.md) · [Webcam](webcam.md) · **Languages** · [Troubleshooting](troubleshooting.md)
 
-NOVA speaks English out of the box. Other languages come from the file **`NOVALANG.BIN`** on the card (it is part of
-every release). Choose the language in **Interface > Language**; **Auto** follows the language set in the camera.
+SYSTEM 85 includes English. Other languages come from **`NOVALANG.BIN`** on the card. Choose the language in **Interface > Language**; **Auto** follows the language set in the camera.
 
 | Language | Status |
 |---|---|
@@ -18,13 +17,13 @@ For example, the four drafts above still show “Favourites full” and “No re
 All translations are drafts that use the camera's own wording where possible. Corrections are very welcome – see
 [Help translate](#help-translate).
 
-When the camera is set to a language NOVA does not have (for example Japanese or Chinese), NOVA uses English.
+If the camera language is unavailable, for example Japanese or Chinese, the menu uses English.
 Swedish, Danish, Norwegian, Czech, Hungarian, Romanian, Turkish, Ukrainian and Greek can be displayed but have not
 been translated yet.
 
 <p>
-  <img src="images/screens/it-home.png" alt="NOVA home screen in Italian" width="49%">
-  <img src="images/screens/it-s9-nova.png" alt="S9 menu NOVA tab in Italian" width="49%">
+  <img src="images/screens/it-home.png" alt="Home screen in Italian" width="49%">
+  <img src="images/screens/it-s9-nova.png" alt="S9 menu Extras tab in Italian" width="49%">
 </p>
 <p>
   <img src="images/screens/de-video.png" alt="Video page in German" width="49%">

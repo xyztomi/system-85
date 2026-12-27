@@ -1,9 +1,9 @@
-# port13: NOVA on GX80 firmware v1.3
+# SYSTEM 85 on GX80 firmware v1.3
 
-NOVA is built per firmware version from the same sources. The v1.3 build is a mechanical, verified source-to-source
+SYSTEM 85 is built per firmware version from the same sources. The v1.3 build is a mechanical, verified source-to-source
 rewrite of every firmware address.
 
-- **Build commands** (run in `mod/`):
+- **Build commands** (run in `developer/`):
   - `./build.sh` builds for v1.2 into `out/`.
   - `FW=13 ./build.sh` builds for v1.3 into `out/v13/`.
   - `CARD=1 ./build.sh` produces the single card layout for both firmware versions in `out/card/`.
@@ -14,8 +14,8 @@ rewrite of every firmware address.
 | file on the card | what it is |
 |---|---|
 | `GX80LDR.BIN` | card dispatcher (`out/card/GX80LDR.BIN`, 568 B). |
-| `NOVA12.BIN` | NOVA for firmware v1.2 (= `out/GX80LDR_nova.BIN`). |
-| `NOVA13.BIN` | NOVA for firmware v1.3 (= `out/v13/GX80LDR_nova.BIN`). |
+| `NOVA12.BIN` | Payload for firmware v1.2 (= `out/GX80LDR_nova.BIN`). |
+| `NOVA13.BIN` | Payload for firmware v1.3 (= `out/v13/GX80LDR_nova.BIN`). |
 | `NOVALANG.BIN`, `NOVALUTS.BIN`, … | the same data files for both versions. |
 
 The SD loader starts `GX80LDR.BIN` at every card mount.
@@ -27,7 +27,7 @@ The SD loader starts `GX80LDR.BIN` at every card mount.
 On unknown firmware, or if the file is missing, nothing is started and the camera stays stock.
 
 Direct layout without the dispatcher: copy the matching payload as `GX80LDR.BIN`. A wrong choice is harmless, because
-that NOVA identifies the firmware and stays inert (stage `NB_WRONGFW`: no hook, no patch, no file, no drawing).
+that the build identifies the firmware and stays inert (stage `NB_WRONGFW`: no hook, no patch, no file, no drawing).
 
 ## Tools
 

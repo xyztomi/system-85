@@ -49,10 +49,7 @@ def build():
         for source, target in GUIDES.items():
             text = prepare((Path("docs") / source).read_text())
             heading, body = text.split("\n", 1)
-            notice = ('!!! note "Upstream NOVA"\n'
-                      '    Downloads and first-person camera reports refer to NOVA. '
-                      'SYSTEM 85 has no camera release yet.')
-            (docs / target).write_text(f"{heading}\n\n{notice}\n\n{body.lstrip()}")
+            (docs / target).write_text(f"{heading}\n\n{body.lstrip()}")
         subprocess.run(["zensical", "build", "--clean", "--strict"], cwd=temp, check=True)
         if OUTPUT.exists():
             shutil.rmtree(OUTPUT)
