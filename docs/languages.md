@@ -8,12 +8,12 @@ every release). Choose the language in **Interface > Language**; **Auto** follow
 | Language | Status |
 |---|---|
 | English | built in |
-| Italiano | complete (draft) |
-| Deutsch | complete (draft) |
-| Français | complete (draft) |
-| Español | complete (draft) |
+| Italiano, Deutsch, Français, Español | drafts with untranslated strings in SYSTEM 85 |
 | Suomi, Polski, Português, Nederlands | partly translated: labels and titles; help texts in English |
 | Русский | partly translated; needs review |
+
+SYSTEM 85 shows English for each missing translation, even when the rest of the menu uses your language.
+For example, the four drafts above still show “Favourites full” and “No recent films” in English.
 
 All translations are drafts that use the camera's own wording where possible. Corrections are very welcome – see
 [Help translate](#help-translate).

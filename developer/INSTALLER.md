@@ -375,7 +375,7 @@ What it does, per target:
 | target | layout |
 |---|---|
 | Linux, Windows | `NOVA-Installer/` with the app files, `engine/`, `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `README.txt`, `docs/` |
-| macOS | `NOVA Installer.app` (`Contents/MacOS` the app, `Contents/Resources/engine`), `Fix-macOS.command`, the licences |
+| macOS | `NOVA Installer.app` (`Contents/MacOS` the app, `Contents/Resources/engine`), `Fix-macOS.command`, `README.txt`, the licences |
 
 `check_engine` refuses to package an engine that lacks a required file (`REQUIRED_ENGINE_FILES`) and, on Linux, runs an
 import check of every module with the bundled Python. (A package without `nova_card.py` shipped once and crashed at the
@@ -386,7 +386,8 @@ removal, signs the app locally and runs `codesign --verify --deep --strict`. A s
 Either failure returns the failing command's exit status. The script waits for Enter only when both stdin and
 stdout are terminals. Local signing does not establish the publisher's identity.
 
-Run `make test-packaging` from the repository root. With a POSIX shell and `unzip`, the suite extracts and runs
+Both builders use `macos_instructions()` in `tools/release/build_installers.py` for the packaged README.
+Run `make test-packaging` from the repository root to check the launcher guidance in all four Mac ZIPs. With a POSIX shell and `unzip`, the suite extracts and runs
 the Intel and Apple Silicon launchers for both apps using stubbed `xattr` and `codesign` commands.
 
 The packages are **not claimed to be byte-reproducible** (zip metadata, the .NET publish output).

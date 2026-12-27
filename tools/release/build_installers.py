@@ -306,7 +306,7 @@ sale). Third-party components: see THIRD-PARTY-NOTICES.txt.
 
 Prepares a Lumix DMC-GX80 / GX85 / GX7 Mark II for NOVA. You need: the camera with a fully charged battery, its USB
 cable, its SD card (formatted in the camera, one photo taken) and a card reader. The installer asks for Panasonic's
-official firmware file when it needs it. Full guide: docs/INSTALL-FIRST-TIME.md
+official firmware file when it needs it. Full guide: {docs}/INSTALL-FIRST-TIME.md
 """
 
 README_PLATFORM = {
@@ -317,13 +317,22 @@ README_PLATFORM = {
                "Windows needs the WinUSB driver for the camera's service connection (USB 04DA:2370): see the guide, "
                "section 'Windows'. It is not installed by this program.\n"
                "If Windows SmartScreen warns about an unknown publisher, choose 'More info' > 'Run anyway'.\n",
-    "osx-arm64": "Start: open 'NOVA Installer.app'. The app is not signed by Apple. First, double-click\n"
-                 "'Fix-macOS.command' once (it removes the download quarantine and signs the app on this Mac), or\n"
-                 "right-click the app > Open.\n",
-    "osx-x64": "Start: open 'NOVA Installer.app'. The app is not signed by Apple. First, double-click\n"
-               "'Fix-macOS.command' once (it removes the download quarantine and signs the app on this Mac), or\n"
-               "right-click the app > Open.\n",
 }
+
+
+def macos_instructions(app: Path) -> str:
+    return f"""Local signing does not verify the publisher's identity.
+Keep Fix-macOS.command beside {app.name} and double-click the command once.
+It tries to remove the download quarantine, then signs and verifies the app locally.
+If you see this warning, quarantine may still be in place even if signing succeeds.
+Warning: could not confirm removal of the download quarantine.
+
+If signing or verification fails, stop and save the error message and exit code.
+Open {app.name} only after you see the following message.
+Signed and verified {app.name}.
+Press Enter if prompted.
+"""
+
 
 FIX_MACOS = """#!/bin/sh
 # Run once after downloading: lets macOS open the unsigned app.
@@ -423,7 +432,6 @@ def package(key: str, ver: str) -> Path:
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    text = README_COMMON.format(ver=ver) + "\n" + README_PLATFORM[key]
 
     if key.startswith("osx-"):
         app = stage / "NOVA Installer.app"
@@ -436,7 +444,8 @@ def package(key: str, ver: str) -> Path:
         eng = build_engine(key, stage / "_engine")
         shutil.move(str(eng), str(res / "engine"))
         shutil.rmtree(stage / "_engine")
-        (stage / "README.txt").write_text(text)
+        text = README_COMMON.format(ver=ver, docs=f"{app.name}/Contents/Resources/engine/docs") + "\n"
+        (stage / "README.txt").write_text(text + macos_instructions(app))
         for name, src in LICENSES.items():
             shutil.copy2(src, stage / name)
             shutil.copy2(src, res / name)
@@ -450,7 +459,8 @@ def package(key: str, ver: str) -> Path:
         shutil.move(str(eng), str(top / "engine"))
         shutil.rmtree(stage / "_engine")
         shutil.copy2(APP / "assets" / "icon.png", top / "icon.png")
-        (top / "README.txt").write_text(text)
+        text = README_COMMON.format(ver=ver, docs="docs") + "\n"
+        (top / "README.txt").write_text(text + README_PLATFORM[key])
         for name, src in LICENSES.items():
             shutil.copy2(src, top / name)
         (top / "docs").mkdir(exist_ok=True)

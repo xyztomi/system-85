@@ -56,7 +56,8 @@
       <ol class="big">
         <li>No USB driver needed. Install <a href="https://obsproject.com/download">OBS Studio</a> 30 or newer, open it once, click <em>Start Virtual Camera</em>, allow the OBS camera extension in System Settings, click <em>Stop Virtual Camera</em> and <strong>close OBS</strong>.</li>
         <li>Unzip <code>NOVA-Webcam-…-macos-arm64.zip</code> (Apple Silicon) or <code>…-macos-x64.zip</code> (Intel) and double-click <strong><code>Fix-macOS.command</code></strong> once.</li>
-        <li>Open <strong>NOVA Webcam.app</strong>, keep OBS closed, press <strong>Start</strong>, and select <strong><code>OBS Virtual Camera</code></strong> in your video app. <em>I haven't been able to test the Mac build on a Mac yet.</em></li>
+        <li>For SYSTEM 85 builds, wait for <code>Signed and verified NOVA Webcam.app.</code> A quarantine warning means removal could not be confirmed. If signing or verification fails, stop and save the message and exit code. Upstream NOVA downloads may use different messages or omit verification.</li>
+        <li>Open <strong>NOVA Webcam.app</strong>, keep OBS closed, press <strong>Start</strong>, and select <strong><code>OBS Virtual Camera</code></strong> in your video app. <em>The SYSTEM 85 launcher tests simulate signing. Mac app launch and video capture remain unverified.</em></li>
       </ol>
     </div>
     <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" class="card">

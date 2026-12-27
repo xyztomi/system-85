@@ -53,8 +53,9 @@
     <div role="tabpanel" id="p-mac" aria-labelledby="t-mac" class="card">
       <h3>macOS</h3>
       <ol class="big">
-        <li>Unzip <code>NOVA-Installer-…-macos-arm64.zip</code> (Apple Silicon) or <code>…-macos-x64.zip</code> (Intel). Double-click <strong><code>Fix-macOS.command</code></strong> once (right-click &gt; <em>Open</em> if macOS refuses).</li>
-        <li>Open <strong>NOVA Installer</strong>. <em>I haven't been able to test the Mac build on a Mac yet.</em></li>
+        <li>Unzip <code>NOVA-Installer-…-macos-arm64.zip</code> (Apple Silicon) or <code>…-macos-x64.zip</code> (Intel). Double-click <strong><code>Fix-macOS.command</code></strong> once beside the extracted app.</li>
+        <li>For SYSTEM 85 builds, wait for <code>Signed and verified NOVA Installer.app.</code> before opening the app. A quarantine warning means removal could not be confirmed. If signing or verification fails, stop and save the message and exit code.</li>
+        <li>Upstream NOVA downloads may use different messages or omit verification. The SYSTEM 85 launcher tests simulate signing. Mac app launch and camera access remain unverified.</li>
       </ol>
     </div>
     <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" class="card">

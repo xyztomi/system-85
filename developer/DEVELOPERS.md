@@ -198,7 +198,7 @@ From the repository root, `make visual` runs `developer/host/interactions.py` an
 
 The tests use `SIM_CARD=1` in a temporary working directory. This enables GX3 reads and real autosaves to `out/NOVA.NEW` and `out/NOVA.CFG` on menu close. Leave it unset for ordinary screenshots. The host directory stub lists uppercase short `.CUB` names in `out/LUTS/`.
 
-Stars use optional `lutstar=x` lines with two eight-digit hex words in the existing v2 settings. The maximum is 48 lines (1,248 bytes). Pack and GX3 identities include record bytes, built-in V-Log identities use table bytes and CUB identities pair the short filename fingerprint with a content checksum. Only matching filenames need a full read at restart or card rescan. First starring a new cube also reads the file. Identical records share a star. The displayed count includes only visible rows. Keep the settings scratch budget in mind when adding film history.
+Stars use optional `lutstar=x` lines with two eight-digit hex words in the existing v2 settings. The maximum is 48 lines (1,248 bytes). Pack and GX3 identities include record bytes, built-in V-Log identities use table bytes and CUB identities pair the short filename fingerprint with a content checksum. Only matching filenames need a full read at restart or card rescan. First starring a new cube also reads the file. Identical records share a star. The displayed count includes only visible rows. See [film state transitions](#film-state-transitions) for the space used by film history.
 
 ### Documentation screenshots
 
@@ -422,7 +422,9 @@ t3mujinpack styles in `gen/films_src/`).
 1. Copy `lang/it.txt` to `lang/<code>.txt` (codes: `it de fr es pt nl sv da nb fi pl cs hu ro tr ru uk el`, see
    `LANGS[]` in `src/i18n.c`) and set `@code`, `@name`, `@status`.
 2. Translate: each English line is followed by `= translation`. Keep the camera's own terms, keep it short.
-3. `python3 gen/mklang.py` → `out/NOVALANG.BIN`. It reports missing and stale lines.
+3. `python3 gen/mklang.py` → `out/NOVALANG.BIN`. Check the translated string counts and stale entries.
+   Missing translations fall back to English. For scripts such as Cyrillic, check that the Noto Sans
+   font paths in `gen/fontlib.py` exist on the build host.
 4. Look at it: `python3 host/langshots.py <code>` → contact sheets in `out/s4/shots/`.
 5. If a letter is missing from the fonts: `python3 gen/mkassets.py` (Latin) – Cyrillic/Greek packs are generated
    automatically.
@@ -478,13 +480,13 @@ Details and the checklist after a source change: [tools/port13/README.md](tools/
 ## 11. Publishing the website
 
 The site in [`site/`](../site/) is plain HTML/CSS with a few lines of JavaScript – no build step, no trackers.
-Preview it locally with `python3 -m http.server -d site 8000`.
+From the repository root, preview it locally with `python3 -m http.server -d site 8000`.
 
-To publish it on GitHub Pages (nothing is enabled yet):
+To publish it on GitHub Pages:
 
-- **Option A – GitHub Actions (prepared):** the workflow [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)
-  deploys `site/`. In the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. The
-  workflow then runs on every push to `main` that touches `site/` (or by hand from the Actions tab).
+- **Option A – GitHub Actions:** The [Pages workflow](../.github/workflows/pages.yml) runs only on manual dispatch.
+  Once GitHub Actions is configured as the Pages source, select **Actions → Deploy website → Run workflow**
+  and choose the branch to publish. Pushing changes to `main` leaves the published site unchanged.
 - **Option B – deploy from a branch:** GitHub's branch deploy only serves the repository root or `/docs`, so either
   move the site into `docs/` or push `site/` to a `gh-pages` branch (`git subtree push --prefix site origin gh-pages`)
   and choose **Settings → Pages → Deploy from a branch → gh-pages / (root)**.

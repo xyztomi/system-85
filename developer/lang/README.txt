@@ -8,9 +8,9 @@ translated, it shows English.
 Format of lang/<code>.txt
     @code de                  one of: it de fr es pt nl sv da nb fi pl cs hu ro tr ru uk el (src/i18n.c LANGS[])
     @name Deutsch             the language's own name
-    @status draft             draft = complete and checked against the camera's own menu terms;
+    @status draft             draft = provisional wording, may lack newer strings;
                               partial = labels / choices / titles only, help lines stay English;
-                              needs-review = complete but unsure wording (please review before release)
+                              needs-review = unsure wording (please review before release)
     # comment
     <English line exactly as in lang/en.txt>      ("\n" = new line)
     = <translation>                                ("=? <translation>" = shipped, but marked as uncertain)
