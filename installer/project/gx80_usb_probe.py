@@ -124,7 +124,9 @@ def word_reply(data: bytes) -> int:
 
 class LibUSB:
     def __init__(self):
-        name = ctypes.util.find_library("usb-1.0") or "libusb-1.0.so.0"
+        name = ctypes.util.find_library("usb-1.0")
+        if not name:
+            raise OSError("No usable libusb-1.0 library found. Reinstall libusb or download the installer again.")
         self.lib = C.CDLL(name)
         self.ctx = C.c_void_p()
         self.handle = C.c_void_p()

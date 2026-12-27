@@ -67,8 +67,8 @@ class RealCamera:
         self._import()
         vid, pid = self.t.usb
         buf = io.StringIO()
-        self.usb = self._probe.LibUSB()
         try:
+            self.usb = self._probe.LibUSB()
             with contextlib.redirect_stdout(buf):
                 self.usb.open(vid, pid)
         except (RuntimeError, OSError) as e:

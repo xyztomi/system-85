@@ -108,6 +108,10 @@ The launcher messages below apply to builds from this repository. Upstream NOVA 
    If signing or verification fails, stop and save the error message and exit code.
 3. Press Enter if prompted, then open **NOVA Installer**. See [What has been tested](#what-has-been-tested).
 
+The installer checks for a working USB library before connecting. If the Mac’s copy fails to load,
+the installer can use its bundled copy automatically. If you see a missing USB library (libusb) error,
+download the installer again for your Mac (arm64 for Apple Silicon or x64 for Intel) and unpack the full ZIP.
+
 ### Linux
 1. Unpack the archive and run **`NOVA-Installer`** (double-click, or `./NOVA-Installer` in a terminal).
 2. The first time, the installer asks to allow USB access to the camera. Press **Allow**; your system asks for the

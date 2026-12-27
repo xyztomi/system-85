@@ -1,35 +1,42 @@
-"""Help the project's ctypes/libusb code find libusb-1.0 on Windows and macOS without modifying it.
-
-gx80_usb_probe.LibUSB loads `ctypes.util.find_library("usb-1.0") or "libusb-1.0.so.0"`. On Linux the system
-library is found. On Windows/macOS the app ships the library (taken from the `libusb-package` wheel)
-inside the Python package; this shim makes find_library return that file when nothing else is found.
-"""
+"""Resolve libusb for installer checks and project scripts without opening USB devices."""
 from __future__ import annotations
 
 import ctypes.util
 import os
 from pathlib import Path
 
+from . import paths
+
 _installed = False
 
 
-def bundled_library() -> str | None:
+def _fallbacks():
     env = os.environ.get("GX80_LIBUSB")
     if env and Path(env).exists():
-        return env
+        yield env
     # the app ships the library next to the engine: <engine>/libusb/libusb-1.0.{dll,dylib,so*}
-    here = Path(__file__).resolve().parent.parent / "libusb"
+    here = paths.INSTALLER_DIR / "libusb"
     if here.is_dir():
         for pattern in ("libusb-1.0.dll", "libusb-1.0*.dylib", "libusb-1.0.so*"):
-            found = sorted(here.glob(pattern))
-            if found:
-                return str(found[0])
+            for candidate in sorted(here.glob(pattern)):
+                yield str(candidate)
     try:
         import libusb_package  # type: ignore
         p = libusb_package.get_library_path()
-        return str(p) if p else None
     except Exception:
-        return None
+        return
+    if p:
+        yield str(p)
+
+
+def _usable(path: str) -> bool:
+    try:
+        version = ctypes.CDLL(path).libusb_get_version
+        version.argtypes = ()
+        version.restype = ctypes.c_void_p
+        return bool(version())
+    except (OSError, AttributeError):
+        return False
 
 
 def install() -> None:
@@ -43,9 +50,11 @@ def install() -> None:
             found = original(name)
         except Exception:      # e.g. Windows without PATH in the environment (seen under Wine)
             found = None
-        if found is None and name in ("usb-1.0", "libusb-1.0"):
-            found = bundled_library()
-        return found
+        if name not in ("usb-1.0", "libusb-1.0"):
+            return found
+        if found and _usable(found):
+            return found
+        return next((path for path in _fallbacks() if _usable(path)), None)
 
     ctypes.util.find_library = find_library
     _installed = True

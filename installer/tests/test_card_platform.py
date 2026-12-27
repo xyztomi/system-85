@@ -1,6 +1,8 @@
 """SD card handling and everything platform-dependent, with the platform SIMULATED on this Linux PC:
 card discovery on Windows (drive letters), macOS (/Volumes) and Linux (/media, /run/media), case-insensitive names,
 spaces and non-ASCII characters in paths, Windows path strings, read-only and full cards, libusb lookup."""
+import ctypes.util
+import sys
 import hashlib
 import json
 import os
@@ -13,6 +15,7 @@ from unittest import mock
 from helpers import P12, P13, REPO, T, fake_profile, fresh, isolate_state, paths, quiet_ui, tree
 from gx80inst import EXIT_ABORTED, EXIT_START, EXIT_VERIFY, EXIT_WRITE, InstallerError, usbshim
 from gx80inst import card as cardmod
+from project.gx80_usb_probe import LibUSB
 
 isolate_state()
 
@@ -177,11 +180,104 @@ class TestCardDiscovery(unittest.TestCase):
 
 
 class TestLibusbLookup(unittest.TestCase):
-    def test_bundled_library_used_when_system_has_none(self):
-        fake = fresh("libusb") / "libusb-1.0.dll"
-        fake.write_bytes(b"x")
-        with mock.patch.dict(os.environ, {"GX80_LIBUSB": str(fake)}):
-            self.assertEqual(usbshim.bundled_library(), str(fake))
+    def setUp(self):
+        self.engine = fresh("libusb")
+        self.bundle = self.engine / "libusb" / "libusb-1.0.dylib"
+        self.system = mock.Mock(return_value=None)
+        self.libraries = {}
+        self.real_loader = ctypes.CDLL
+        self.load = mock.Mock(side_effect=self.libraries.__getitem__)
+        for patch in (mock.patch.object(usbshim, "_installed", False),
+                      mock.patch.object(paths, "INSTALLER_DIR", self.engine),
+                      mock.patch.dict(sys.modules, libusb_package=None),
+                      mock.patch.dict(os.environ, GX80_LIBUSB="", GX80_REPO=str(REPO)),
+                      mock.patch.object(ctypes.util, "find_library", self.system),
+                      mock.patch.object(ctypes, "CDLL", self.load)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_incompatible_system_and_override_do_not_hide_bundle(self):
+        self.system.return_value = "wrong-arch.dylib"
+        override = self.engine / "override.dylib"
+        override.touch()
+        os.environ["GX80_LIBUSB"] = str(override)
+        self.bundle.parent.mkdir()
+        self.bundle.touch()
+        library = mock.Mock(spec=["libusb_get_version"])
+        self.libraries[str(self.bundle)] = library
+
+        def load(path):
+            if path in ("wrong-arch.dylib", str(override)):
+                raise OSError("incompatible architecture")
+            return self.libraries[path]
+
+        self.load.side_effect = load
+        self.assertEqual(usbshim.libusb_available(), str(self.bundle))
+        self.assertIs(LibUSB().lib, library)
+
+    def test_no_library_stops_transport_without_guessing_a_filename(self):
+        self.assertIsNone(usbshim.libusb_available())
+        with self.assertRaisesRegex(OSError, "libusb"):
+            LibUSB()
+        self.load.assert_not_called()
+
+    def test_missing_or_null_version_is_unavailable(self):
+        self.system.return_value = "broken.dylib"
+        null = mock.Mock(spec=["libusb_get_version"])
+        null.libusb_get_version.return_value = None
+        for library in (object(), null):
+            with self.subTest(library=library):
+                self.libraries["broken.dylib"] = library
+                self.assertIsNone(usbshim.libusb_available())
+                with self.assertRaisesRegex(OSError, "libusb"):
+                    LibUSB()
+
+    def test_library_lost_after_preflight_is_an_installer_error(self):
+        from gx80inst import camera
+        self.system.side_effect = ["working.dylib", None]
+        self.libraries["working.dylib"] = mock.Mock(spec=["libusb_get_version"])
+        with self.assertRaisesRegex(InstallerError, "libusb"):
+            camera.RealCamera(T, quiet_ui()).open()
+
+    def test_system_wins_without_initializing_or_enumerating_usb(self):
+        self.bundle.parent.mkdir()
+        self.bundle.touch()
+        for name in ("libusb-1.0.so.0", "/opt/homebrew/lib/libusb-1.0.dylib", "C:/Program Files/libusb-1.0.dll"):
+            with self.subTest(name=name):
+                self.system.return_value = name
+                library = mock.Mock(spec=["libusb_get_version", "libusb_init", "libusb_get_device_list"])
+                self.libraries[name] = library
+                self.assertEqual(usbshim.libusb_available(), name)
+                library.libusb_get_version.assert_called_once_with()
+                self.assertIs(LibUSB().lib, library)
+                library.libusb_init.assert_not_called()
+                library.libusb_get_device_list.assert_not_called()
+
+    def test_empty_override_without_bundle_is_unavailable(self):
+        empty = self.engine / "empty.dylib"
+        empty.touch()
+        os.environ["GX80_LIBUSB"] = str(empty)
+        self.load.side_effect = self.real_loader
+        self.assertIsNone(usbshim.libusb_available())
+        with self.assertRaisesRegex(OSError, "libusb"):
+            LibUSB()
+
+    def test_override_works_when_system_lookup_raises(self):
+        self.system.side_effect = OSError("lookup failed")
+        override = self.engine / "override.dylib"
+        override.touch()
+        os.environ["GX80_LIBUSB"] = str(override)
+        library = mock.Mock(spec=["libusb_get_version"])
+        self.libraries[str(override)] = library
+        self.assertEqual(usbshim.libusb_available(), str(override))
+        self.assertEqual(ctypes.util.find_library("libusb-1.0"), str(override))
+        self.assertIs(LibUSB().lib, library)
+
+    def test_unrelated_lookup_is_unchanged(self):
+        self.system.return_value = "libm.so.6"
+        usbshim.install()
+        self.assertEqual(ctypes.util.find_library("m"), "libm.so.6")
+        self.load.assert_not_called()
 
     def test_missing_libusb_reported_in_plain_words(self):
         from gx80inst import cli
