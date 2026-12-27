@@ -155,11 +155,11 @@
                       Background="{DynamicResource HoverFill}" Padding="26,24" DragDrop.AllowDrop="True">
                 <StackPanel Spacing="14">
                   <TextBlock Text="Drop the file here" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                  <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                    <Button Classes="primary big" Content="Choose the file…" Command="{Binding ChooseFileCommand}" />
-                    <Button Classes="secondary" Content="Open Panasonic's page" Command="{Binding OpenUrlCommand}" IsVisible="{Binding HasUrl}" />
-                    <Button Classes="secondary" Content="I don't have it" Command="{Binding NoFileCommand}" />
-                  </StackPanel>
+                  <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Margin="0,0,12,8" Classes="primary big" Content="Choose the file…" Command="{Binding ChooseFileCommand}" />
+                    <Button Margin="0,0,12,8" Classes="secondary" Content="Open Panasonic's page" Command="{Binding OpenUrlCommand}" IsVisible="{Binding HasUrl}" />
+                    <Button Margin="0,0,12,8" Classes="secondary" Content="I don't have it" Command="{Binding NoFileCommand}" />
+                  </WrapPanel>
                 </StackPanel>
               </Border>
 
@@ -172,11 +172,11 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,6,0,0" IsVisible="{Binding ShowButtons}">
-                <Button Classes="primary big" Content="{Binding Button}" Command="{Binding PrimaryCommand}" IsEnabled="{Binding CanPrimary}" IsVisible="{Binding IsNotDanger}" />
-                <Button Classes="danger" Content="{Binding Button}" Command="{Binding PrimaryCommand}" IsEnabled="{Binding CanPrimary}" IsVisible="{Binding IsDanger}" />
-                <Button Classes="secondary" Content="{Binding Secondary}" Command="{Binding SecondaryCommand}" IsVisible="{Binding HasSecondary}" />
-              </StackPanel>
+              <WrapPanel Orientation="Horizontal" Margin="0,6,0,0" IsVisible="{Binding ShowButtons}">
+                <Button Margin="0,0,12,8" Classes="primary big" Content="{Binding Button}" Command="{Binding PrimaryCommand}" IsEnabled="{Binding CanPrimary}" IsVisible="{Binding IsNotDanger}" />
+                <Button Margin="0,0,12,8" Classes="danger" Content="{Binding Button}" Command="{Binding PrimaryCommand}" IsEnabled="{Binding CanPrimary}" IsVisible="{Binding IsDanger}" />
+                <Button Margin="0,0,12,8" Classes="secondary" Content="{Binding Secondary}" Command="{Binding SecondaryCommand}" IsVisible="{Binding HasSecondary}" />
+              </WrapPanel>
             </StackPanel>
           </Border>
         </ScrollViewer>
@@ -211,10 +211,10 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12.5" Text="{Binding LogPath, StringFormat='Log file: {0}'}" />
-              <StackPanel Orientation="Horizontal" Spacing="14">
-                <Button Classes="primary big" Content="Close" Command="{Binding CloseCommand}" />
-                <Button Classes="secondary" Content="Open the log folder" Command="{Binding OpenLogCommand}" />
-              </StackPanel>
+              <WrapPanel Orientation="Horizontal">
+                <Button Margin="0,0,12,8" Classes="primary big" Content="Close" Command="{Binding CloseCommand}" />
+                <Button Margin="0,0,12,8" Classes="secondary" Content="Open the log folder" Command="{Binding OpenLogCommand}" />
+              </WrapPanel>
             </StackPanel>
           </Border>
         </ScrollViewer>

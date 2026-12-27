@@ -284,7 +284,7 @@ static void build_lut(void)
 static void build_home(void)
 {
     for (int i = 0; i < nsects; i++) L.h[i] = 1;                     /* touch pass: a grid of tiles; the list only carries the cursor */
-    list_layout(nsects, HG_X, HG_W, 0, 1000); home_ft = 0;
+    list_layout(nsects, HG_X, HG_W, 0, 1000);
 }
 static int list_ok(int i)
 {
@@ -355,7 +355,7 @@ static void enter(int fresh)
 {
     frame *f = &stk[sp];
     switch (f->scr) {
-    case SC_HOME: build_home(); break;
+    case SC_HOME: build_home(); home_ft = f->sel < 0; break;
     case SC_PAGE: build_view(f); break;
     case SC_LUT: if (fresh) favourites = 0; build_lut(); break;
     case SC_SHELF: if (fresh) shelf_enter(); break;
@@ -373,7 +373,9 @@ static void enter(int fresh)
 static void push(int scr, int sect, const page *pg)
 {
     if (sp + 1 >= 10) return;
-    stk[sp].sel = L.sel; stk[sp].scroll = L.scroll_to; sp++;
+    /* The Fine-tune tile has no section index. Keep it selected on Back. */
+    stk[sp].sel = stk[sp].scr == SC_HOME && home_ft ? -1 : L.sel;
+    stk[sp].scroll = L.scroll_to; sp++;
     stk[sp].scr = scr; stk[sp].sect = sect; stk[sp].pg = pg; stk[sp].sel = 0; stk[sp].scroll = 0;
     enter(1); go_transition();
 }
@@ -574,7 +576,6 @@ static void key_detail(u32 k)
     if (k & (K_UP | K_DOWN)) dt_focus = !dt_focus;
     if (k & K_MENU) { if (dt_focus) push(SC_PAGE, SECT_FINETUNE, 0); else if (!dt_film || dt_film == cfg.look) { load_film(0); menu_toast("Film unloaded: camera style", 1500); } else { load_film(dt_film); menu_toast("Loaded", 1200); } }
 }
-/* The classic grid gives Fine-tune its own slot without changing section IDs. */
 /* Keep directions from Film stable: right for Live LUT, down for Fine-tune.
  * Fine-tune has no section index, so it occupies the reserved fourth slot. */
 static void home_rect(int c, int *x, int *y, int *w, int *h)
@@ -829,7 +830,8 @@ void menu_touch(int x, int y, int state)
             tc.id = -1; return;
         }
         tc.id = ui_hit_find(x, y, TOUCH_SLOP, &tc.kind);
-        if (stk[sp].scr == SC_SHELF && sh_n && tc.id == HT(T_STAR, sh_list[visible_slot()]))
+        if (stk[sp].scr == SC_SHELF && sh_n &&
+            (tc.id == HT(T_STAR, sh_list[visible_slot()]) || tc.id == HT(T_INFO, 0)))
             stop_on_visible_film();
         if ((L.fling > 300 || L.fling < -300) && in_list(x, y)) tc.id = -1;   /* a touch that catches a moving list only stops it */
         L.fling = 0; if (sh_fling > 300 || sh_fling < -300) tc.id = -1; sh_fling = 0;
@@ -1131,18 +1133,15 @@ static const char *home_value(const section *s, char *b)
     if (!s) { fmt_int(b, cfg.look_strength); s_cat(b, "%"); return b; }
     if (s->kind == SK_SHELF) return film_name(cfg.look);
     if (s->kind == SK_LUT) return cfg.lut > 0 && cfg.lut <= n_luts ? lut_name[cfg.lut - 1] : "Off";
+    const int *quality = cfg.open_gate ? &cfg.open_gate : cfg.c24 ? &cfg.c24 :
+                         cfg.vq ? &cfg.vq : cfg.br4k ? &cfg.br4k : &cfg.vq;
+    const int *overlay = cfg.guides || !cfg.safe ? &cfg.guides : &cfg.safe;
     for (int j = 0; j < s->ntabs; j++) {
         const page *p = g_tabs[s->tabs[j]];
         for (int q = 0; q < p->n; q++) {
             const item *it = &p->items[q];
             if (it->val == &cfg.ecm) return cfg.ecm ? it->label : "Camera menu";
-            if (it->val == &cfg.vq && !cfg.vq && (cfg.br4k || cfg.c24)) continue;
-            if (it->val == &cfg.guides && !cfg.guides && cfg.safe) continue;
-            if ((it->val == &cfg.br4k && cfg.br4k) || (it->val == &cfg.c24 && cfg.c24) || it->val == &cfg.safe) {
-                value_text(it, b);
-                return b;
-            }
-            if (it->val == &cfg.guides || it->val == &cfg.vq || it->val == &s9_enabled) {
+            if (it->val == quality || it->val == overlay || it->val == &s9_enabled) {
                 value_text(it, b);
                 return b;
             }
@@ -1570,6 +1569,7 @@ const char *menu_test_visible_film(void)
 #endif
 const char *menu_test_label(void)
 {
+    if (g_open && stk[sp].scr == SC_HOME && home_ft) return "Fine-tune";
     if (g_open && stk[sp].scr == SC_SHELF) return sh_n ? film_name(sh_list[sh_target]) : empty_shelf();
     return g_open && L.sel >= 0 && L.sel < L.n ? test_label(L.sel) : 0;
 }
@@ -1585,7 +1585,7 @@ int menu_test_select(const char *w)
     }
     if (s != SC_HOME && s != SC_PAGE && s != SC_LUT) return -1;
     for (int pass = 0; pass < 2; pass++) for (int i = 0; i < L.n; i++) { const char *l = test_label(i);
-        if (l && (pass ? s_has(l, w) : s_eq(l, w))) { L.sel = i; list_show(i, 1); help_t0 = now; return i; } }
+        if (l && (pass ? s_has(l, w) : s_eq(l, w))) { if (s == SC_HOME) home_ft = 0; L.sel = i; list_show(i, 1); help_t0 = now; return i; } }
     return -1;
 }
 /* row i of the current list on screen: y of its top (for touch tests), -1 if not visible */

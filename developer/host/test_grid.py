@@ -11,6 +11,23 @@ class HomeGrid(InteractionCase):
                 self.assertEqual(len(touched), 1)
                 self.assertEqual(touched, self.play(f"M0 {keys} S b30 ?"))
 
+    def test_back_keeps_fine_tune_selected(self):
+        for enter in ("D S", "M1 b4 t128,246"):
+            first, tile, again = self.play(f"{enter} ? B ? S ?")
+            self.assertEqual(tile, "Fine-tune")
+            self.assertEqual(first, again)
+
+    def test_touch_details_during_swipe_uses_displayed_film(self):
+        self.assertEqual(self.play("S Q d650,180,60,180,100 @moving ?visible ? t320,314 B ?"),
+                         ["Portra 400", "Portra 400VC", "Portra 400"])
+
+    def test_open_gate_changes_video_summary(self):
+        self.play("M1 b4 !normal")
+        (self.work / "out/NOVA.CFG").write_text("# NOVA settings v2\nopen_gate=1\nend\n")
+        self.play("M1 b4 !gate")
+        summary = (490, 126, 204, 52)
+        self.assertNotEqual(self.crop("normal", *summary), self.crop("gate", *summary))
+
     def test_shelf_select_and_load(self):
         self.assertEqual(self.play("M1 b4 t128,126 b30 ? t600,180 b30 ? t360,180 b60 U ?"),
                          ["Ektar 100", "Elite Color 200", "Elite Color 200"])
