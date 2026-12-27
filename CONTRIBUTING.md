@@ -34,6 +34,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | --- | --- |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make check-ui` | Pre-review UI checks. Compares generated film data and English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
+| `make test-films` | Builds the simulator and runs the film favourites and RECENT interactions. |
 | `make check-films` | Compares filmdb.c and filmdb.h against [offline generation](developer/DEVELOPERS.md#film-favourites) with cached ratings. Runs in `make check` and macOS CI without writing files. |
 | `make check-strings` | Checks the generated English template without editing it. Also runs in `make check` and macOS CI. |
 | `make docs-shots SHOTS=lut` | Regenerates matching documentation PNGs and website WebPs using uv, Python 3.13 and pinned Pillow. Review the resulting image diff. |
@@ -46,9 +47,9 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make test-packaging` | Runs offline release and archive tests without a shipped ZIP. Direct launcher tests need a POSIX shell and unzip. |
 | `make test-display` | Exercises display release and reopen with controlled GUI timing on the host. |
 | `make test-spring` | Checks list and highlight jumps, reversals, single rows and picker sheets on the host. |
-| `make test` | Runs display, spring, release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
+| `make test` | Runs display, spring, maintainer preflight and finish, release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
 | `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
-| `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. |
+| `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. Requires the latest Host checks push run for that exact main commit to succeed. If the run is missing or pending, wait for it to finish and rerun `make finish`. |
 
 Review changed frames before accepting a new baseline. Run `make simulator` then `python3 developer/host/screens.py --update` for intentional changes. Review the JSON diff and rerun `make check`. CI uploads PNGs even when comparisons fail. The HUD preview covers the simulated chip only. No host check verifies camera timing.
 
