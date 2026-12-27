@@ -5,6 +5,10 @@ import platform
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "installer"))
+from gx80inst import package, paths
 
 REPO = "xyztomi/system-85"
 
@@ -18,6 +22,16 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+def report_fixtures():
+    print("unzip:", shutil.which("unzip") or "missing (launcher execution test will skip)")
+    release = paths.bundled_nova()
+    print("Optional NOVA ZIP:", "found" if release and release.is_file() else "missing (make test-release)")
+    targets = json.loads(paths.targets_file().read_text())
+    for profile in targets["firmware"]:
+        found = any(p.is_file() for p in package.official_candidates(profile))
+        print("Optional firmware", profile["id"], "candidate found" if found else "missing")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--finish", action="store_true")
@@ -26,6 +40,7 @@ def main():
         require(shutil.which(tool), f"Missing {tool}")
     require(sys.version_info >= (3, 11), "Use Python 3.11 or newer")
     print(platform.machine(), platform.python_version(), run("cc", "--version").splitlines()[0])
+    report_fixtures()
     branch = run("git", "branch", "--show-current")
     status = run("git", "status", "--short")
     print(branch or "Detached HEAD", status or "clean", sep="\n")

@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 import zipfile
@@ -308,14 +309,28 @@ class TestCard(Base):
         self.assertFalse((self.card / "GX80LDR.BIN").exists())
 
 
-class TestMacosFixScript(unittest.TestCase):
+class TestAppPackaging(unittest.TestCase):
     def setUp(self):
         import build_installers as bi
-        # build_webcam swaps the archive writer's mode function at import time.
-        with mock.patch.object(bi, "mode_for", bi.mode_for):
-            import build_webcam as bw
+        import build_webcam as bw
         self.builders = ((bi, "NOVA Installer"), (bw, "NOVA Webcam"))
-        self.archive_writer = bi
+
+    def test_archive_permissions_with_both_builders_loaded(self):
+        import build_installers as bi
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            stage = root / "stage"
+            stage.mkdir()
+            modes = {"NOVA-Installer": 0o755, "NOVA-Webcam": 0o755, "README.txt": 0o644}
+            for name in modes:
+                (stage / name).touch()
+            bi.write_zip(stage, root / "apps.zip")
+            bi.write_targz(stage, root / "apps.tar.gz", "apps")
+            with zipfile.ZipFile(root / "apps.zip") as z, tarfile.open(root / "apps.tar.gz") as t:
+                for name, mode in modes.items():
+                    with self.subTest(name=name):
+                        self.assertEqual((z.getinfo(name).external_attr >> 16) & 0o777, mode)
+                        self.assertEqual(t.getmember("apps/" + name).mode, mode)
 
     def package(self, builder, target, root):
         # Stub the two toolchains but exercise the real staging and ZIP writers.
@@ -335,8 +350,7 @@ class TestMacosFixScript(unittest.TestCase):
         with mock.patch.multiple(builder, WORK=root / "work", OUT=root / "out",
                                  dotnet_publish=lambda rid, dst: dst.mkdir(parents=True),
                                  build_engine=engine, log=mock.Mock()):
-            with mock.patch.object(Path, "write_text", windows_text), \
-                    mock.patch.object(self.archive_writer, "mode_for", builder.mode_for):
+            with mock.patch.object(Path, "write_text", windows_text):
                 return builder.package(target, "1.0.0")
 
     def test_packaged_commands(self):

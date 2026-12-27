@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: check doctor finish simulator screenshot visual test test-release
+.PHONY: check doctor finish simulator screenshot visual test test-packaging test-release typecheck
 
 check: test visual
 	git diff --check HEAD
@@ -10,8 +10,13 @@ doctor:
 finish:
 	python3 tools/doctor.py --finish
 
-test:
+typecheck:
+	uvx ty@1.5.0 check --extra-search-path installer tools/release tools/doctor.py
+
+test-packaging:
 	cd tools/release && python3 -m unittest
+
+test: test-packaging
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:

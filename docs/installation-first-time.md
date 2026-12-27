@@ -99,10 +99,14 @@ to expose it:
    ID **04DA 2370**, choose **WinUSB**, click *Install Driver*. Only for that device, once.
 
 ### macOS
-1. Unzip the file. Double-click **`Fix-macOS.command`** once (it removes the download quarantine and signs the app
-   on your Mac, no account needed). If macOS refuses to open the script: right-click it, choose *Open*.
-2. Open **NOVA Installer**. *(I haven't been able to test the Mac build on a real Mac yet: see
-   [What has been tested](#what-has-been-tested).)*
+
+The launcher messages below apply to builds from this repository. Upstream NOVA releases may use different wording or omit verification.
+
+1. Unzip the download. Keep **`Fix-macOS.command`** beside **`NOVA Installer.app`** and double-click the command once.
+   It tries to remove the download quarantine, then signs and verifies the app locally.
+2. Look for `Signed and verified NOVA Installer.app.` A quarantine warning means the script could not confirm removal.
+   If signing or verification fails, stop and save the error message and exit code.
+3. Press Enter if prompted, then open **NOVA Installer**. See [What has been tested](#what-has-been-tested).
 
 ### Linux
 1. Unpack the archive and run **`NOVA-Installer`** (double-click, or `./NOVA-Installer` in a terminal).
@@ -184,7 +188,7 @@ To only switch NOVA off for now, you do not need this: take the card out, or del
 | Regions other than EG, GX85 and GX7 Mark II | not tested by me yet; according to Panasonic's service manual the same firmware serves all of them |
 | The installer on Linux | full installation, card steps and Remove NOVA on my GX80 (1.2 and 1.3) |
 | The installer on Windows | full installation tested on Windows with my GX80 |
-| The installer on macOS | built, but I don't own a Mac to test it on yet |
+| The installer on macOS | Launcher tested with simulated tools on macOS. App launch and camera access remain unverified. |
 
 ### First run on your camera: what to watch
 - At the camera check: model, region and firmware are shown and there is no problem message.
