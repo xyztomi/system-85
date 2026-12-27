@@ -14,7 +14,7 @@
       <!-- top bar -->
       <Grid Grid.Row="0" Margin="34,22,34,0" ColumnDefinitions="*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="10">
-          <Path Fill="{StaticResource StarBrush}" Width="26" Height="26" Stretch="Uniform"
+          <Path Fill="{DynamicResource Accent}" Width="26" Height="26" Stretch="Uniform"
                 Data="M 0,-12 C 1.2,-4 4,-1.2 12,0 C 4,1.2 1.2,4 0,12 C -1.2,4 -4,1.2 -12,0 C -4,-1.2 -1.2,-4 0,-12 Z" />
           <TextBlock Text="SYSTEM 85" FontSize="20" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
           <TextBlock Text="Installer" Classes="muted" FontSize="15" VerticalAlignment="Center" />
@@ -59,7 +59,7 @@
                        Text="The installer puts the modified firmware on your camera, once. It takes about half an hour and tells you exactly what to do at every step." />
             <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap"
                        Text="Already have SYSTEM 85 or NOVA and want Panasonic's firmware back? Choose Remove SYSTEM 85." />
-            <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="20" Padding="28,24">
+            <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="28,24">
               <StackPanel Spacing="16">
                 <TextBlock Text="Have these ready" FontSize="17" FontWeight="SemiBold" />
                 <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
@@ -74,17 +74,17 @@
                 </Grid>
               </StackPanel>
             </Border>
-            <StackPanel Orientation="Horizontal" Spacing="14">
-              <Button Classes="primary big" Content="Install SYSTEM 85" Command="{Binding StartCommand}" />
-              <Button Classes="secondary" Content="Remove SYSTEM 85" Command="{Binding RemoveCommand}" />
-              <Button Classes="secondary" Content="Try it with a simulated camera" Command="{Binding DemoCommand}" IsVisible="{Binding DevMode}" />
-            </StackPanel>
+            <WrapPanel Orientation="Horizontal">
+              <Button Margin="0,0,12,8" Classes="primary big" Content="Install SYSTEM 85" Command="{Binding StartCommand}" />
+              <Button Margin="0,0,12,8" Classes="secondary" Content="Remove SYSTEM 85" Command="{Binding RemoveCommand}" />
+              <Button Margin="0,0,0,8" Classes="secondary" Content="Try it with a simulated camera" Command="{Binding DemoCommand}" IsVisible="{Binding DevMode}" />
+            </WrapPanel>
           </StackPanel>
         </ScrollViewer>
 
         <!-- working -->
-        <Border IsVisible="{Binding IsWorking}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="720" Width="700"
-                Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="24" Padding="44,40">
+        <Border IsVisible="{Binding IsWorking}" VerticalAlignment="Center" HorizontalAlignment="Stretch" MaxWidth="700"
+                Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="44,40">
           <StackPanel Spacing="18">
             <TextBlock Text="{Binding WorkHeadline}" FontSize="28" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock Text="{Binding WorkBody}" Classes="muted" FontSize="16" TextWrapping="Wrap" />
@@ -99,7 +99,7 @@
 
         <!-- a screen: what to do now -->
         <ScrollViewer IsVisible="{Binding IsScreen}" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="760">
-          <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="24" Padding="42,38" Margin="2">
+          <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="42,38" Margin="2">
             <StackPanel Spacing="20">
               <ItemsControl ItemsSource="{Binding Banners}" IsVisible="{Binding Banners.Count}">
                 <ItemsControl.ItemTemplate>
@@ -111,7 +111,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <Border Width="84" Height="84" CornerRadius="24" Background="{Binding IconBack}" HorizontalAlignment="Left">
+              <Border Width="84" Height="84" CornerRadius="14" Background="{Binding IconBack}" HorizontalAlignment="Left">
                 <Path Width="44" Height="44" Stretch="Uniform" Stroke="{Binding IconBrush}" StrokeThickness="1.7"
                       StrokeLineCap="Round" StrokeJoin="Round" Data="{Binding IconGeometry}"
                       HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -183,7 +183,7 @@
 
         <!-- done -->
         <ScrollViewer IsVisible="{Binding IsDone}" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="760">
-          <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="24" Padding="42,38" Margin="2">
+          <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="42,38" Margin="2">
             <StackPanel Spacing="20">
               <Border Width="84" Height="84" CornerRadius="42" Background="{Binding ResultBack}" HorizontalAlignment="Left">
                 <Path Width="44" Height="44" Stretch="Uniform" Stroke="White" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"

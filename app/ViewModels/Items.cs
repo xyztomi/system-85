@@ -23,7 +23,7 @@ public sealed class ActionVM
 /// <summary>One of the big stages along the top.</summary>
 public sealed class PhaseVM : Observable
 {
-    private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#4F7CFF"));
+    private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#C3F86C"));
     private static readonly IBrush Done = new SolidColorBrush(Color.Parse("#2FA36B"));
     private static readonly IBrush Idle = new SolidColorBrush(Color.Parse("#8A93A6"));
     private static readonly IBrush IdleLine = new SolidColorBrush(Color.Parse("#558A93A6"));
@@ -39,7 +39,7 @@ public sealed class PhaseVM : Observable
     public string Glyph => State == 2 ? "✓" : (Index + 1).ToString();
     public IBrush Fill => State == 2 ? Done : State == 1 ? Accent : Brushes.Transparent;
     public IBrush Ring => State == 2 ? Done : State == 1 ? Accent : Idle;
-    public IBrush NumberBrush => State == 0 ? Idle : Brushes.White;
+    public IBrush NumberBrush => State == 0 ? Idle : Brushes.Black;
     public bool IsUpcoming => State == 0;
     public bool IsCurrentPhase => State == 1;
     public FontWeight LabelWeight => State == 1 ? FontWeight.Bold : FontWeight.Medium;
