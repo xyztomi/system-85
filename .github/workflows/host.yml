@@ -9,6 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  desktop:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj') }}
+      - run: make check-desktop
+
   macos:
     runs-on: macos-15
     timeout-minutes: 10
@@ -48,3 +64,13 @@ jobs:
           name: failed-interactions
           path: developer/out/interaction-failures/**/*.ppm
           if-no-files-found: ignore
+
+      - name: Compare simulator with the pull request base
+        if: always() && github.event_name == 'pull_request'
+        run: make visual-review BASE=HEAD^1
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: visual-review
+          path: developer/out/visual-review/
+          if-no-files-found: warn

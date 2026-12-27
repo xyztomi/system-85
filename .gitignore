@@ -46,6 +46,8 @@ app/bin/
 app/obj/
 webcam/app/bin/
 webcam/app/obj/
+tools/layout/bin/
+tools/layout/obj/
 
 # editors / OS
 .DS_Store

@@ -29,7 +29,9 @@ public sealed class MainViewModel : Observable
 
     public event Action<string, string, IReadOnlyList<HelpAction>>? HelpReceived;
 
-    public MainViewModel()
+    public MainViewModel() : this(startEngine: true) { }
+
+    internal MainViewModel(bool startEngine)
     {
         StartStopCommand = new RelayCommand(StartStop, () => !_stopping);
         HelpCommand = new RelayCommand(() => _engine.RequestHelp());
@@ -47,6 +49,7 @@ public sealed class MainViewModel : Observable
             ProblemText = "The helper program behind this window ended unexpectedly (code " + code + ").\n" + err.Trim();
             Status = "Not running";
         });
+        if (!startEngine) return;
         try { _engine.Start(); }
         catch (Exception e)
         {
@@ -137,7 +140,7 @@ public sealed class MainViewModel : Observable
         });
     }
 
-    private void OnMessage(EngineMessage m)
+    internal void OnMessage(EngineMessage m)
     {
         switch (m.Type)
         {

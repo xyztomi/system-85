@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := check
-.PHONY: handbook check-docs test-films check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
+.PHONY: check-desktop visual-review verify-pages handbook check-docs test-films check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
 check-ui: check-strings check-films visual check-arm test-sanitize
 
@@ -29,7 +29,7 @@ finish:
 	python3 tools/doctor.py --finish
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest
@@ -71,7 +71,7 @@ check-arm:
 		-DNOVA_FW=12 -c ../../src/*.c ../../src/tramp.S
 
 test: test-display test-spring test-packaging
-	cd tools && python3 -m unittest test_doctor test_check_docs test_languages
+	cd tools && python3 -m unittest test_doctor test_check_docs test_languages test_verify_pages
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:
@@ -97,3 +97,12 @@ screenshot: simulator
 visual: simulator
 	python3 developer/host/screens.py --check
 	python3 developer/host/interactions.py
+
+check-desktop:
+	python3 tools/release/check_desktop.py
+
+verify-pages: handbook
+	python3 tools/verify_pages.py
+
+visual-review: simulator
+	uv run --no-project --python 3.13 --with pillow==13.0.0 developer/host/visual_review.py

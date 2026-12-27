@@ -9,10 +9,13 @@ namespace NovaWebcam;
 
 public partial class MainWindow : Window
 {
-    private readonly MainViewModel _vm = new();
+    private readonly MainViewModel _vm;
 
-    public MainWindow()
+    public MainWindow() : this(new MainViewModel()) { }
+
+    internal MainWindow(MainViewModel model)
     {
+        _vm = model;
         InitializeComponent();
         DataContext = _vm;
         _vm.HelpReceived += (title, text, actions) => new HelpWindow(title, text, actions).ShowDialog(this);
