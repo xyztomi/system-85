@@ -2,13 +2,21 @@
 in NOVALANG.BIN). 4-bit coverage, run-length coded exactly as gfx.c / s9menu.c decode it (see rle())."""
 import os, unicodedata
 from PIL import Image, ImageDraw, ImageFont
+from font_paths import noto_paths
 HERE = os.path.dirname(os.path.abspath(__file__)); BARLOW = os.path.join(HERE, 'fonts')
-SYM2 = '/usr/share/fonts/noto/NotoSansSymbols2-Regular.ttf'
-NOTO = '/usr/share/fonts/noto/NotoSans-Medium.ttf'; NOTO_SB = '/usr/share/fonts/noto/NotoSans-Medium.ttf'   # no SemiBold installed: Medium stands in for Barlow SemiBold; SYM2 = '/usr/share/fonts/noto/NotoSansSymbols2-Regular.ttf'
+NOTO, SYM2 = noto_paths()
 _F = {}
 def font(path, size):
     k = (path, size)
-    if k not in _F: _F[k] = ImageFont.truetype(path, size)
+    if k not in _F:
+        try:
+            if not os.path.isfile(path):
+                raise FileNotFoundError("file missing")
+            _F[k] = ImageFont.truetype(path, size)
+        except OSError as error:
+            hint = ("Set SYSTEM85_NOTO_DIR to the folder containing both Noto font files."
+                    if path in (NOTO, SYM2) else "Check the bundled fonts in developer/gen/fonts.")
+            raise SystemExit(f"Cannot load font {path} ({error}). {hint}") from None
     return _F[k]
 def rle(values):
     out = bytearray(); i = 0; n = len(values)
@@ -39,10 +47,9 @@ def barlow_face(file, size, ch):
     """(face, y offset) used for ch: Barlow, else Noto Sans scaled to Barlow's x-height on Barlow's baseline"""
     f0 = font(os.path.join(BARLOW, file), size)
     if has_glyph(f0, ch): return f0, 0, None
-    semi = 'SemiBold' in file or 'Bold' in file
     xb = f0.getbbox('x')[3] - f0.getbbox('x')[1]
-    n0 = font(NOTO_SB if semi else NOTO, size); xn = n0.getbbox('x')[3] - n0.getbbox('x')[1]
-    sz = max(6, round(size * xb / xn)); fn = font(NOTO_SB if semi else NOTO, sz)
+    n0 = font(NOTO, size); xn = n0.getbbox('x')[3] - n0.getbbox('x')[1]
+    sz = max(6, round(size * xb / xn)); fn = font(NOTO, sz)
     if not has_glyph(fn, ch): fn = font(SYM2, max(8, size - 2)); return fn, 0, 'sym'
     yo = f0.getmetrics()[0] - fn.getmetrics()[0]                          # same baseline
     return fn, yo, 'noto'

@@ -26,7 +26,7 @@ finish:
 	python3 tools/doctor.py --finish
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/test_check_docs.py tools/test_languages.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/test_check_docs.py tools/test_languages.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest

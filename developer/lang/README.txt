@@ -26,6 +26,8 @@ Rules
     is translated again: an old translation is never shown for a new text.
 
 Build
+    For coverage without fonts, run make check-strings from the Git root. For the full pack, set
+    SYSTEM85_NOTO_DIR as described in DEVELOPERS.md under Language pack fonts. From developer/ run
     python3 gen/mkstrings.py        refresh lang/en.txt after changing UI strings in src/
     python3 gen/mkassets.py         re-run when a translation uses a Latin letter the fonts do not have yet
     python3 gen/mklang.py           writes out/NOVALANG.BIN (copy it to the card root)
