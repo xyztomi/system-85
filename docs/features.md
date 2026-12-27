@@ -22,6 +22,16 @@ Open the shelf from the home screen and browse films like rolls on a shelf: **Co
 Creative**. There are **82 film stocks** and **14 Lumix looks**. Each film is a real 3D colour table applied by the
 camera's own colour hardware, on a neutral base.
 
+Press **Fn1** or tap the star beside the film name to add or remove a favourite. An accent-coloured star
+means the film is saved. Tap **FAV** or use ▲/▼ to browse your favourites. **SET** still loads or unloads
+the selected film. **PLAY** opens details and **DISP** tries films live. Camera style turns the film off
+and has no star.
+
+You can save up to **48 films**, separately from Live LUT favourites. Close the menu and let settings save
+before powering off. Card looks keep their stars when you move a file between LOOK01.GXL and LOOK12.GXL.
+Missing looks still occupy a slot. Restore the original file to see or remove its star. If you see
+**Favourites full**, remove a star before adding another.
+
 The detail screen shows the film's **tone curve** compared with the camera and a **24-patch colour chart** computed
 from the film itself. **Fine-tune** sets the **strength** (0 = plain camera, 100 = full film), lets you pick
 **other scans of the same stock** where the collection has them, and gives you **Film WB** (applies each stock's

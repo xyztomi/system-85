@@ -1,0 +1,97 @@
+name,punch,colour,warmth
+Portrait 160,3,2,4
+Portrait 160 NC,3,2,3
+Portrait 160 VC,4,2,3
+Portrait 400,4,3,3
+Portrait 400 NC,3,2,3
+Portrait 400 VC,3,2,3
+Portrait 400 UC,4,3,3
+Portrait 800,4,4,3
+Fine Neg 100,3,2,3
+Golden 200,5,5,4
+Max 400,5,5,4
+Consumer 200,4,3,4
+Consumer 400,3,4,4
+Pro 160C,3,3,4
+Pastel 400,3,3,4
+Pro 800Z,3,2,4
+True Neg,2,4,5
+Super 100,3,3,2
+Super 200,3,4,5
+Super 400,4,2,3
+Super 800,4,2,3
+Super 1600,2,1,2
+Extra 800,2,3,5
+Street 200,4,4,4
+Ultra 100,5,4,4
+Retro Neg,4,3,2
+Vivid Slide,3,4,4
+Vivid Slide 100,5,5,4
+Pro Slide 100,3,4,3
+Pro Slide 400F,3,2,3
+Pro Slide 400,2,4,4
+Soft Slide,2,3,5
+Easy Slide,4,3,4
+Doc Chrome,5,2,3
+Chrome 25,3,3,5
+Chrome 64,3,2,2
+Chrome 200,3,2,2
+E-Slide,3,3,2
+E-Slide VS,3,4,5
+Cons Slide 200,4,3,3
+Cons Slide 400,4,3,3
+Extra Colour 100,4,4,4
+Precise 100,4,2,3
+Fine Mono 100,3,0,0
+Grit Mono 400,5,0,0
+Soft Mono 400,5,0,0
+T-Grain 100,4,0,0
+T-Grain 400,4,0,0
+T-Grain 3200,5,0,0
+C41 Mono 400,3,0,0
+IR Mono HS,5,0,0
+Tab Mono 100,4,0,0
+Tab Mono 400,4,0,0
+Tab Mono 3200,4,0,0
+Fine Mono 125,3,0,0
+Slow Mono 50,4,0,0
+Fast Mono 800,5,0,0
+Chromo Mono,4,0,0
+Neo Mono 1600,5,0,0
+Classic Mono 25,4,0,0
+Classic Mono 100,4,0,0
+Retro 80,5,0,0
+Retro 100,3,0,0
+Ortho 25,5,0,0
+IR Mono 400,5,0,0
+L.Monochrome D,5,0,0
+Tungsten 800,2,4,5
+Daylight 50,4,3,4
+Cine 250D,1,2,3
+Cine 500T,2,3,1
+Cine Flat,1,1,2
+Bleach Bypass,5,1,2
+Print 2383,5,3,3
+Print 3513,5,4,3
+Redscale 100,4,2,5
+X-Pro 100,5,4,5
+X-Pro 200S,2,4,1
+X-Pro Slide,5,3,3
+Instant,3,1,5
+Faux IR,4,5,3
+Linear,1,2,3
+Night,3,3,3
+Standard,3,3,3
+Vivid,4,4,3
+Natural,3,3,2
+Scenery,3,4,3
+Portrait,3,4,2
+Monochrome,3,0,0
+L.Monochrome,3,0,0
+Cinelike D,1,4,2
+Cinelike V,3,3,2
+Like709 BT709,2,3,3
+HLG BT2100,1,3,3
+V-709,1,2,5
+V-Log L,1,3,3
+V-Log L (709 colour),1,3,3

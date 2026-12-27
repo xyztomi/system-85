@@ -49,6 +49,9 @@ static void rec_blend(const u8 *a, const u8 *b, int pct, u8 *out)      /* out = 
         out[14 + i] = (u8)d; acc += d;
     }
 }
+typedef struct { u32 lookup_hash, verification_hash; } star_id;
+static star_id fingerprint(char source, const u8 *bytes, int n);
+static star_id card_film_ids[MAX_USER_LOOKS];
 /* looks from the card: a:\LOOK01.GXL .. LOOK12.GXL made with tools/mklook.py ('GXL1', name[16], record[42], s16 saturation %) */
 int n_user_looks; static look user_looks[MAX_USER_LOOKS]; static char user_names[MAX_USER_LOOKS][17]; static short user_sat[MAX_USER_LOOKS];
 const look *look_get(int i) { return i <= n_looks ? &looks[i - 1] : &user_looks[i - 1 - n_looks]; }
@@ -59,6 +62,7 @@ static void user_looks_scan(void)
     for (int i = 1; i <= MAX_USER_LOOKS; i++) {
         path[7] = (char)('0' + i / 10); path[8] = (char)('0' + i % 10);
         if (p_file_read(path, b, 64) != 64 || b[0] != 'G' || b[1] != 'X' || b[2] != 'L' || b[3] != '1') continue;
+        card_film_ids[n_user_looks] = fingerprint('L', b, sizeof b);
         look *L = &user_looks[n_user_looks]; char *nm = user_names[n_user_looks];
         for (int k = 0; k < 16; k++) nm[k] = (char)b[4 + k]; nm[16] = 0; if (!nm[0]) { nm[0] = 'L'; nm[1] = 'o'; nm[2] = 'o'; nm[3] = 'k'; nm[4] = 0; }
         L->name = nm; L->desc = "Look file from the card"; for (int k = 0; k < 42; k++) L->rec[k] = b[20 + k];
@@ -594,41 +598,55 @@ static int n_pack_luts; static u8 user_lut_no[16];         /* LUTs after the pac
 static int first_gx3;                                       /* index of the first .GX3 file (= n_pack_luts + N_VLOG_LUTS) */
 /* Keep missing card identities across rescans. Fingerprint records, never list positions. */
 #define MAX_STARS 48
-typedef struct { u32 lookup_hash, verification_hash; } lut_id;
-static lut_id lut_ids[MAXLUT] FAR, stars[MAX_STARS];
-static int n_stars;
+static star_id lut_ids[MAXLUT] FAR;
+typedef struct { star_id ids[MAX_STARS]; int count; } star_list;
+static star_list lut_stars, film_stars;
 static u8 cube_verified[MAXCUBE];
 static int verify_cube(int idx);
-static int star_index(lut_id id)
+static int star_index(const star_list *list, star_id id)
 {
-    for (int i = 0; i < n_stars; i++)
-        if (stars[i].lookup_hash == id.lookup_hash && stars[i].verification_hash == id.verification_hash) return i;
+    for (int i = 0; i < list->count; i++)
+        if (list->ids[i].lookup_hash == id.lookup_hash && list->ids[i].verification_hash == id.verification_hash) return i;
     return -1;
+}
+static star_result toggle_id(star_list *list, star_id id)
+{
+    int i = star_index(list, id);
+    if (i >= 0) { list->ids[i] = list->ids[--list->count]; return STAR_REMOVED; }
+    if (list->count == MAX_STARS) return STAR_FULL;
+    list->ids[list->count++] = id;
+    return STAR_ADDED;
 }
 int feat_lut_starred(int idx)
 {
     if (idx >= first_cube && !cube_verified[idx - first_cube]) return 0;
-    return star_index(lut_ids[idx]) >= 0;
+    return star_index(&lut_stars, lut_ids[idx]) >= 0;
 }
 star_result feat_lut_toggle_star(int idx)
 {
     if (idx >= first_cube && !verify_cube(idx)) return STAR_READ_FAILED;
-    int i = star_index(lut_ids[idx]);
-    if (i >= 0) { stars[i] = stars[--n_stars]; return STAR_REMOVED; }
-    if (n_stars == MAX_STARS) return STAR_FULL;
-    stars[n_stars++] = lut_ids[idx];
-    return STAR_ADDED;
+    return toggle_id(&lut_stars, lut_ids[idx]);
 }
 static inline u32 fnv_byte(u32 hash, u8 byte) { return (hash ^ byte) * 16777619u; }
-static lut_id fingerprint(char source, const u8 *bytes, int n)
+static star_id fingerprint(char source, const u8 *bytes, int n)
 {
-    lut_id id = { 2166136261u ^ source, 5381u + source };
+    star_id id = { 2166136261u ^ source, 5381u + source };
     for (int j = 0; j < n; j++) {
         id.lookup_hash = fnv_byte(id.lookup_hash, bytes[j]);
         id.verification_hash = id.verification_hash * 33u + bytes[j];
     }
     return id;
 }
+static star_id film_id(int film)
+{
+    if (film > n_looks) return card_film_ids[film - n_looks - 1];
+    const char *name = look_get(film)->name;
+    int len = 0;
+    while (name[len]) len++;
+    return fingerprint('F', (const u8 *)name, len);
+}
+int feat_film_starred(int film) { return film > 0 && star_index(&film_stars, film_id(film)) >= 0; }
+star_result feat_film_toggle_star(int film) { return toggle_id(&film_stars, film_id(film)); }
 void feat_ip_edit(u8 *image, u32 type)
 {
     const plan *p = cur_plan; (void)type;
@@ -668,8 +686,8 @@ static int verify_cube(int idx)
 static void restore_cube_stars(void)
 {
     for (int i = first_cube; i < n_luts; i++)
-        for (int j = 0; j < n_stars; j++)
-            if (stars[j].lookup_hash == lut_ids[i].lookup_hash) { verify_cube(i); break; }
+        for (int j = 0; j < lut_stars.count; j++)
+            if (lut_stars.ids[j].lookup_hash == lut_ids[i].lookup_hash) { verify_cube(i); break; }
 }
 static const char LUT_PATH[] = "a:\\NOVALUTS.BIN";
 static void luts_scan_card(void); static void cube_cache_reset(void);
@@ -1217,7 +1235,7 @@ extern int og_uv; void og_uv_changed(void);
 static config cfg_def;                                    /* the defaults, for out-of-range values */
 void feat_defaults(void)
 {
-    n_stars = 0;
+    lut_stars.count = film_stars.count = 0;
     p_memset(&cfg, 0, sizeof cfg);
     cfg.look_strength = 100; cfg.look_colour = 1; auto_look = auto_lut = 0; stash_on = 0; cfg.opacity = 100; cfg.guide_color = 0; cfg.guide_dim = 2; cfg.hud = 1; cfg.splash = 3; cfg.sscan_hz = 5000;
     cfg.touch = 1;    /* touch pass (night 4): the touch hook is installed by default (not stored in NOVA.CFG); Interface > Touch control (menu_touch_on) only makes the menus ignore taps, the hook stays so nothing leaks to the camera */
@@ -1232,6 +1250,17 @@ static const char CFG_PATH[] = "a:\\NOVA.CFG", NEW_PATH[] = "a:\\NOVA.NEW";
 static const char CFG_HEAD[] = "# NOVA settings v2: written by NOVA automatically. One key per line; unknown keys are ignored; delete the file for defaults.\n";
 static u32 fnv(const char *b, int n) { u32 h = 0x811c9dc5u; for (int i = 0; i < n; i++) h = fnv_byte(h, (u8)b[i]); return h; }
 static char *put_kv(char *p, const char *k, int v) { p = s_cat(p, k); *p++ = '='; p += fmt_int(p, v); *p++ = '\n'; *p = 0; return p; }
+static char *write_stars(char *p, const char *key, const star_list *list)
+{
+    /* One optional v2 key per star. Prefix the hex so the decimal parser skips it. */
+    for (int i = 0; i < list->count; i++) {
+        p = s_cat(p, key);
+        p += fmt_hex(p, list->ids[i].lookup_hash, 8);
+        p += fmt_hex(p, list->ids[i].verification_hash, 8);
+        *p++ = '\n'; *p = 0;
+    }
+    return p;
+}
 static int cfg_serialize(char *buf)
 {
     char *p = buf; *p = 0; p = s_cat(p, CFG_HEAD);
@@ -1243,15 +1272,10 @@ static int cfg_serialize(char *buf)
     EXTRA_ITEMS(X)
 #undef X
     if (cfg.lut > 0 && cfg.lut <= n_luts) { p = s_cat(p, "lutname="); p = s_cat(p, lut_name[cfg.lut - 1]); *p++ = '\n'; *p = 0; }   /* the LUT list depends on the card: found again by name */
-    for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600 - MAX_STARS * 26; i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
+    for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600 - MAX_STARS * (26 + 27); i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
     p = s9_cfg_save(p);                                                  /* S9: options + My Menu (< 256 bytes) */
-    /* One optional v2 key per star. Prefix the hex so the decimal parser skips it. */
-    for (int i = 0; i < n_stars; i++) {
-        p = s_cat(p, "lutstar=x");
-        p += fmt_hex(p, stars[i].lookup_hash, 8);
-        p += fmt_hex(p, stars[i].verification_hash, 8);
-        *p++ = '\n'; *p = 0;
-    }
+    p = write_stars(p, "lutstar=x", &lut_stars);
+    p = write_stars(p, "filmstar=x", &film_stars);
     p = s_cat(p, "end\n");
     return (int)(p - buf);
 }
@@ -1349,10 +1373,10 @@ static int cfg_valid(const char *buf, int n)                            /* v2: h
     if (!v2) return n > 0 && buf[0] != '#';
     return n >= 4 && buf[n - 4] == 'e' && buf[n - 3] == 'n' && buf[n - 2] == 'd' && buf[n - 1] == '\n' && (n == 4 || buf[n - 5] == '\n');
 }
-static void read_star(const char *p)
+static void read_star(const char *p, star_list *list)
 {
-    if (*p++ != 'x' || n_stars == MAX_STARS) return;
-    lut_id id = {0, 0};
+    if (*p++ != 'x' || list->count == MAX_STARS) return;
+    star_id id = {0, 0};
     for (int i = 0; i < 16; i++) {
         int c = *p++, d;
         if (c >= '0' && c <= '9') d = c - '0';
@@ -1361,7 +1385,7 @@ static void read_star(const char *p)
         u32 *word = i < 8 ? &id.lookup_hash : &id.verification_hash;
         *word = (*word << 4) | d;
     }
-    if ((!*p || *p == '\n' || *p == '\r') && star_index(id) < 0) stars[n_stars++] = id;
+    if ((!*p || *p == '\n' || *p == '\r') && star_index(list, id) < 0) list->ids[list->count++] = id;
 }
 static void cfg_parse(char *buf)
 {
@@ -1378,7 +1402,8 @@ static void cfg_parse(char *buf)
 #define X(k, var, lo, hi, def) if (keyeq(l, #k, kl)) var = (bad || v < (lo) || v > (hi)) ? (def) : v;
             EXTRA_ITEMS(X)
 #undef X
-            if (keyeq(l, "lutstar", kl)) read_star(e + 1);
+            if (keyeq(l, "lutstar", kl)) read_star(e + 1, &lut_stars);
+            if (keyeq(l, "filmstar", kl)) read_star(e + 1, &film_stars);
             if (keyeq(l, "lutname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 19; r++) lutname[k++] = *r; lutname[k] = 0; }
             if (kl > 8 && kl < 8 + CUBE_NAME_LEN && l[0] == 'l' && l[1] == 'u' && l[2] == 't' && l[3] == 'b' && l[4] == 'a' && l[5] == 's' && l[6] == 'e' && l[7] == '.') {
                 char nm[CUBE_NAME_LEN]; int k = 0; for (const char *r = l + 8; r < e; r++) nm[k++] = *r; nm[k] = 0; base_store(nm, v); }
