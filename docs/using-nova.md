@@ -106,11 +106,17 @@ The simulator shows progress dots and **Ready** during startup.
 
 ### Classic menu at a glance
 
+SYSTEM 85 groups nine tiles in three rows. From **Film**, go right for **Live LUT** or down for **Fine-tune**.
+The values show configured settings. **Camera menu** means the camera controls that setting.
+In **Interface**, the selected row shows help directly below its name. Other settings pages retain their previews.
+The original NOVA download uses the older layout.
+
 | Tile | What is inside |
 |---|---|
-| **Film** (left) | the film shelf, fine-tune, grain, tone tuner, colour mixer |
+| **Film** | browse film cards, favourites and recent films |
 | **Live LUT** | Real-Time LUTs: built-in and your own `.cube` files |
 | **Video** | 29:59 limit, hidden qualities, 4K bitrate, open gate, 4K 24p, Synchro Scan, audio |
+| **Fine-tune** | film strength, grain, tone tuner and colour mixer |
 | **Exposure & Focus** | EC in M, Auto ISO limits, minimum shutter speed, exposure offset, AF point scope |
 | **Overlays** | frame guides, darkening outside the frame, safe area |
 | **Interface** | language, menu style, start-up indicator, touch, night mode, Fn shortcuts, camera menu theme |

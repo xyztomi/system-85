@@ -21,7 +21,7 @@ Open the frames in `developer/out/screens/`. See the [simulator guide](developer
 
 - **Film shelf** — Press Fn1 or tap the star to keep up to 48 favourites in FAV. RECENT remembers the last eight distinct films loaded. Live previews leave the order unchanged.
 - **Live LUTs** — Press PLAY or tap the star to save a LUT. Favourites appear in a separate view.
-- **Menus** — Choose Classic or S9 in Interface. The S9 view groups additional controls in Extras. About shows the SYSTEM 85 build and original project credit.
+- **Menus** — The new classic grid shows settings on nine tiles. Choose Classic or S9 in Interface. The S9 view groups additional controls in Extras. About shows the SYSTEM 85 build and original project credit.
 - **Desktop tools** — [SYSTEM 85 Installer](developer/INSTALLER.md) and [SYSTEM 85 Webcam](docs/webcam.md) retain the original executable and archive filenames. The macOS [launcher checks](docs/troubleshooting.md#macos-says-the-app-cannot-be-opened) use simulated signing tools.
 
 ## A look inside
@@ -29,7 +29,7 @@ Open the frames in `developer/out/screens/`. See the [simulator guide](developer
 <table>
   <tr>
     <td width="33%"><img src="docs/images/screens/home.png" alt="Home screen with large touch tiles"><br><sub><b>Home</b>: big touch tiles</sub></td>
-    <td width="33%"><img src="docs/images/screens/film-shelf.png" alt="Film shelf with film canisters"><br><sub><b>Film shelf</b>: pick a film like a roll</sub></td>
+    <td width="33%"><img src="docs/images/screens/film-shelf.png" alt="Film cards with punch, colour and grain ratings"><br><sub><b>Film shelf</b>: compare stock ratings</sub></td>
     <td width="33%"><img src="docs/images/screens/film-detail.png" alt="Film detail with tone curve and colour chart"><br><sub><b>Film detail</b>: curve and colour chart</sub></td>
   </tr>
   <tr>
