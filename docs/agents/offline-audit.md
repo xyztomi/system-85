@@ -1,0 +1,18 @@
+# Off-camera audit at e2f93c9
+
+Static analysis for [#33](https://github.com/xyztomi/system-85/issues/33). Reproduce by tracing the [Make targets](../../Makefile) from [Host checks](../../.github/workflows/host.yml) at this revision. Follow each subprocess and its environment. Recheck changed paths before extending the allowlist.
+
+## Reviewed paths
+
+- Local checks on a trusted checkout with default paths: `make check-docs` uses Git and local files. Film and string checks compare generated data. Display, spring, simulator and sanitizer targets compile host binaries and use scripted timing, input, disposable card data and reference frames. They provide no hardware timing evidence.
+- `make check-arm` invokes Clang for Thumb Cortex-A7 objects with NOVA_FW=12. The [build script](../../developer/build.sh) uses a rewritten tree for 13. [Relocation](../../developer/tools/port13/fwreloc.py) depends on private images or derived data. A second macro configuration can check the version branches in fw.c and g9_camset.h. It cannot verify relocated addresses, link or boot. Keep generated objects separate and test missing inputs on a disposable copy.
+- `make check` joins the host targets with tool tests and packaging. Doctor tests substitute repository state. Archive tests extract temporary files and launch scripts with substituted signing and quarantine tools. These substitutions do not validate real signing. The installer subset runs card/platform, CLI and core tests. USB construction uses mocks, card tests use temporary directories and synthetic listings, CLI tests spawn Python for simulations, a missing-prerequisites wizard and byte compilation. Readiness can load a library. SYSTEM85_HOST_ONLY skips a shipped archive assertion and provides no OS isolation. Use trusted interpreters, local temporary paths and no live device overrides.
+- [Flow tests](../../installer/tests/test_flow.py) use fake cameras and a recording runner, stub preflight and card preparation and skip backup for guided scenarios. [Engine tests](../../installer/tests/test_engine.py) spawn the engine with demo mode and scripted replies. [CLI selection](../../installer/gx80inst/cli.py) otherwise constructs a real camera. [Card handling](../../installer/gx80inst/card.py) can enumerate volumes and run diskutil. Keep both suites behind process isolation before adding to CI. Route the [test work root](../../installer/tests/helpers.py) to an empty disposable repository. Count fixture skips separately.
+- Exclude live commands, real installer launches, real device discovery, hardware plans and unrestricted test discovery. Private images, RAM dumps, candidate packages and a release ZIP are optional, absent here. Skip dependent claims. Treat unreviewed tools and user-supplied paths as unknown.
+- CI also runs desktop layout tests, handbook generation, type checking and visual comparison. These can restore dependencies or execute scripts from another revision. Keep them outside the offline core. Review the selected revisions and dependencies independently.
+
+## Controls to verify
+
+Use a default-deny process boundary and synthetic denied paths. Predict that both parent and child fail to read a sibling marker or write outside temporary storage. Stop before running any installer test if a probe succeeds. Inspect the local macOS sandbox-exec manual and installed profiles before relying on this deprecated interface. Check each supported runner independently.
+
+GitHub reported main unprotected with no required status checks and no applicable rules at audit time. Recheck the branch and rules endpoints before claiming enforcement. A successful workflow run alone gives no merge guarantee.

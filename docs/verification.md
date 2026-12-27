@@ -44,3 +44,5 @@ Follow the [approved ticket dependencies](https://github.com/xyztomi/system-85/i
 | 5. Installer failures | Exercise each modeled interruption point with synthetic inputs. Demonstrate that uncertain results never trigger an automatic rewrite or a false success. |
 | 6. Stress tests | Replay a seeded fault sequence and reproduce an intentionally planted test failure from saved inputs. Record counts and uncovered cases. |
 | 7. Merge checks | Compare local and CI results on the same revision and verify that a failed or skipped required check prevents merging. |
+
+See the [baseline access audit](agents/offline-audit.md) before expanding the offline suite.
