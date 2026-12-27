@@ -308,7 +308,7 @@ vsync still need hardware verification.
 | Command (from `developer/`) | What | Needs | Time |
 |---|---|---|---|
 | `make -C .. check-arm` | compile v1.2 camera objects in `out/arm` without linking or generating v1.3 sources | Clang with ARM support | seconds |
-| `make -C .. test-sanitize` | run display cases and compare simulator frames under ASan and UBSan, writing to `out/screens-sanitized` | host sanitizer runtimes | seconds |
+| `make -C .. test-sanitize` | run display and spring cases and compare simulator frames under ASan and UBSan, writing to `out/screens-sanitized` | host sanitizer runtimes | seconds |
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |
 | `python3 test/lut/vlog_check.py` | V-Log base composition of `cube.c` | numpy | seconds |
 | `cd ../tools/release && python3 -m unittest` | release archive and card helper | – | seconds |
