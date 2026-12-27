@@ -326,17 +326,35 @@ README_PLATFORM = {
 }
 
 FIX_MACOS = """#!/bin/sh
-# Run once after downloading: lets macOS open the unsigned NOVA Installer app.
+# Run once after downloading: lets macOS open the unsigned app.
 cd "$(dirname "$0")" || exit 1
-APP="NOVA Installer.app"
+APP="{app_name}"
 [ -d "$APP" ] || { echo "Put this file next to '$APP'."; exit 1; }
 echo "Removing the download quarantine ..."
-xattr -dr com.apple.quarantine "$APP" 2>/dev/null
+if ! xattr -dr com.apple.quarantine "$APP" 2>/dev/null; then
+    echo "Warning: could not confirm removal of the download quarantine." >&2
+fi
 echo "Signing the app on this Mac (ad-hoc, no account needed) ..."
-codesign --force --deep --sign - "$APP" && echo "Done. You can open NOVA Installer now." \\
-    || echo "Signing failed. Try: right-click the app > Open."
-echo; printf 'Press Enter to close. '; read -r _
+if codesign --force --deep --sign - "$APP" && codesign --verify --deep --strict "$APP"; then
+    rc=0
+    echo "Signed and verified $APP."
+else
+    rc=$?
+    echo "Signing or verification failed for $APP (exit $rc)." >&2
+fi
+if [ -t 0 ] && [ -t 1 ]; then
+    printf 'Press Enter to close. '
+    read -r _
+fi
+exit "$rc"
 """
+
+def write_macos_launcher(app: Path) -> None:
+    command = app.parent / "Fix-macOS.command"
+    # Binary output keeps the shebang LF-terminated even on Windows.
+    command.write_bytes(FIX_MACOS.replace("{app_name}", app.name).encode("utf-8"))
+    command.chmod(0o755)
+
 
 INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -422,9 +440,7 @@ def package(key: str, ver: str) -> Path:
         for name, src in LICENSES.items():
             shutil.copy2(src, stage / name)
             shutil.copy2(src, res / name)
-        fix = stage / "Fix-macOS.command"
-        fix.write_text(FIX_MACOS)
-        fix.chmod(0o755)
+        write_macos_launcher(app)
         dest = OUT / f"NOVA-Installer-{ver}-{label}.zip"
         write_zip(stage, dest)
     else:
