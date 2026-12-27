@@ -8,6 +8,8 @@ Read [spec #1](https://github.com/xyztomi/system-85/issues/1) and use the [live 
 
 ## Development baseline
 
+Use the [UI development map](../../developer/docs/DESIGN.md#ui-development-map) for shortcut constraints and screen ownership. See [verification](../../CONTRIBUTING.md#verification) for simulator comparisons, headless desktop checks and live Pages checks.
+
 - [PR #10](https://github.com/xyztomi/system-85/pull/10) established the documentation. The inherited v1.0.0 tag is NOVA at a9cc1b0. Keep upstream hardware reports separate from [SYSTEM 85 simulator results](../../docs/features.md). The [camera interface](../../CONTRIBUTING.md#camera-identity) shows SYSTEM 85 and NOVA credits in About. Preserve [My Menu shortcut keys](../../developer/DEVELOPERS.md#54-native-menu-bridge-s9-style-menu) when changing labels. Keep original filenames and app data paths for compatibility.
 - [Issue #2](https://github.com/xyztomi/system-85/issues/2) tracked six missing simulator symbols. The host build now supplies camera substitutes. See [verification](../../CONTRIBUTING.md#verification) for the clean checkout checks and [simulator commands](../../developer/DEVELOPERS.md#4-the-pc-simulator) for custom previews.
 - [Issue #3](https://github.com/xyztomi/system-85/issues/3) added a shared macOS launcher for Installer and Webcam in [PR #12](https://github.com/xyztomi/system-85/pull/12). Run `make test-packaging` to check both architectures. The tests check the packaged README and run the extracted scripts with simulated signing and quarantine tools. App launch and USB access still need real Mac testing.

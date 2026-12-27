@@ -41,6 +41,9 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional [language fonts](developer/DEVELOPERS.md#language-pack-fonts), release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
 | `make handbook` | Builds the searchable Pages guides with uv and Zensical. Checks rendered links, screenshots and search coverage. Runs in CI. |
+| `make verify-pages` | Rebuilds the handbook and checks the live root, pages, linked assets, search workers and search index with curl. Run after deployment. Retries stale or failed responses with fresh query strings after 2, 4 and 8 seconds. |
+| `make check-desktop` | Builds Installer and Webcam with the .NET 8 SDK and runs headless Avalonia layout checks at minimum and default sizes. Covers welcome, firmware selection, recovery, webcam ready and error states. No device required. |
+| `make visual-review` | Renders a trusted Git revision and the working tree with uv and Pillow. Open `developer/out/visual-review/index.html` for before, after and changed pixels. Leaves baselines untouched. |
 | `make check-ui` | Pre-review UI checks. Compares generated film data and English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
 | `make test-films` | Builds the simulator and runs the film favourites and RECENT interactions. |
 | `make check-films` | Compares filmdb.c and filmdb.h against [offline generation](developer/DEVELOPERS.md#film-favourites) with cached ratings. Runs in `make check` and macOS CI without writing files. |
@@ -61,7 +64,9 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 
 Run `make check-docs` from the Git root. It scans Markdown inline links, ATX headings (starting with `#`), embedded HTML, site HTML and CSS URLs. It checks literal root Makefile targets in inline code and fenced examples, plus simple `make` commands in plain-text READMEs. External URLs and dynamically generated references need separate review.
 
-Review changed frames before accepting a new baseline. Run `make simulator` then `python3 developer/host/screens.py --update` for intentional changes. Review the JSON diff and rerun `make check`. CI uploads PNGs even when comparisons fail. The HUD preview covers the simulated chip only. No host check verifies camera timing.
+Desktop checks and packaging look for dotnet in `DOTNET_ROOT`, on PATH, in `~/.dotnet` and finally in `tools/release/.cache/dotnet`. Install the SDK first. NuGet needs network access on first restore. The repository-local SDK uses `tools/release/.cache/nuget` unless `NUGET_PACKAGES` is set.
+
+Use `make visual-review` for uncommitted edits or `make visual-review BASE=origin/main` for a branch. The command runs the selected revision's build scripts. PRs upload a `visual-review` artifact comparing the merge result to its first parent. Review changed frames before accepting a new baseline. Run `make simulator` then `python3 developer/host/screens.py --update` for intentional changes. Review the JSON diff and rerun `make check`. CI uploads PNGs even when comparisons fail. The HUD preview covers the simulated chip only. No host check verifies camera timing.
 
 ### Optional integration checks
 

@@ -1,10 +1,28 @@
 # SYSTEM 85 menu design
 
-The simulator uses unbranded page titles and a progress indicator. About shows SYSTEM 85, the version and the NOVA credit. The current classic layout uses a 720 × 480 canvas. Home has three columns of 224 × 112 tiles with 8 px gaps. Both hit testing and arrow navigation use `home_rect`. The separate Fine-tune slot keeps Down from Film intact. The dial still follows the original section order.
+## UI development map
 
-The default accent is Lime (settings index 4). Indices 0–3 retain their original meanings. The alternate S9 menu keeps its own selection colour. Interface draws help inside a full-width setting row. Pages with diagrams retain the preview column.
+The camera and simulator share the same 720 × 480 menu. Start with the [A+C study in Figma](https://www.figma.com/design/EtXHsPR3GfXSaX2VwuzSIm?node-id=9-38) for the visual direction. The grid below records the shipped order so the shortcuts work even if the study changes. Keep page titles unbranded. About shows SYSTEM 85, the version and the NOVA credit.
 
-The film shelf uses the existing spring and swipe sensitivity. Tap a side card to move, the centre card to load or unload, or the description for details. Ratings come from `filmdb.c`. Canister rendering remains in the loading animation and detail view.
+| Home (9:38) | Centre | Right |
+| --- | --- | --- |
+| Film | Live LUT | Video |
+| Fine-tune | Exposure & Focus | Overlays |
+| Interface | Tools | About |
+
+- **Home.** In [menu.c](../src/menu.c), `home_rect` places 224 × 112 tiles with 8 px gaps for drawing, touch and arrow navigation. Change `draw_home` and `home_value` for presentation. Check `home_move`, `key_home` and `fire` for input. From Film, Right then SET opens Live LUT and Down then SET opens Fine-tune. The dial follows the original section order. Exercise both paths in [test_grid.py](../host/test_grid.py).
+- **Film shelf (9:119).** Edit `draw_stock_cards` and `menu_touch` together. Keep the spring and swipe sensitivity. Tap a side card to move, the centre to load or unload, or the description for details. During motion, `visible_slot()` can differ from the destination `sh_target`. Fn1 stars the visible film via `stop_on_visible_film`. Check SET to load, PLAY for details, DISP for live view and Fn2 to return. Keep the canister in loading and detail views. Regenerate ratings with [mkfilms.py](../gen/mkfilms.py) and run [film favourites tests](../host/test_film_favourites.py).
+- **Interface (9:224).** Define settings in [pages.c](../src/pages.c). In `menu.c`, trace `build_view` through `draw_page`, `draw_list_rows` and `prow`. Keep help in the full-width row and retain the preview column for diagrams. Regenerate English strings with [mkstrings.py](../gen/mkstrings.py). Preserve [My Menu shortcut keys](../DEVELOPERS.md#54-native-menu-bridge-s9-style-menu).
+
+### Colour and type
+
+[ui.c](../src/ui.c) owns shared controls and colours. In `ui_init`, the background is `#0D1112`, panels `#151D1F`, cards `#1D2426`, lines `#334042`, primary text `#F6F8F9` and secondary text `#B4C2C6`. Trace accent changes through `theme_changed` in `pages.c` and defaults in [feat.c](../src/feat.c). Lime (`#C3F86C`) uses index 4. Keep saved indices 0–3 for Yellow, Red, Teal and Mono. The S9 menu has its own selection colour. Generate Barlow and Barlow Condensed with [mkassets.py](../gen/mkassets.py) when updating `assets.c`.
+
+### Review and related surfaces
+
+- Add simulator scenes to [screens.py](../host/screens.py). Follow [verification](../../CONTRIBUTING.md#verification) to compare frames before changing `screens.json`. Refresh guide PNGs and site WebPs together using `make docs-shots SHOTS=lut` with the relevant filter.
+- For [Installer](../../app/MainWindow.axaml) and [Webcam](../../webcam/app/MainWindow.axaml), edit each app's `App.axaml` for shared styles and `MainWindow.axaml` for layout. Check both light and dark themes. Update the [headless scenarios](../../tools/layout/Program.cs) when actions change and run `make check-desktop`.
+- For the handbook, edit [the landing page](../../site/index.md) and [handbook.css](../../site/assets/handbook.css). [build_handbook.py](../../tools/build_handbook.py) assembles the guides. Run `make handbook` locally and `make verify-pages` after deployment.
 
 ## Historical design notes
 

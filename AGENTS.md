@@ -4,7 +4,7 @@ Use terminal commands, APIs and connected services. Control the desktop or brows
 
 - Start with [the handoff](docs/agents/handoff.md) for repository history and [GitHub Flow](CONTRIBUTING.md#github-flow) for branches, documentation updates, PRs and cleanup. Read the live ticket, parent and blockers. Run `make doctor` before publishing.
 - Before porting upstream work, read the [adoption review](docs/agents/adoption-review.md) and check the current revision.
-- For UI changes, read the [identity guidelines](CONTRIBUTING.md#camera-identity) and [menu design](developer/docs/DESIGN.md). Regenerate derived assets with their inputs.
+- For camera, simulator, desktop or handbook UI changes, read the [identity guidelines](CONTRIBUTING.md#camera-identity) and [UI development map](developer/docs/DESIGN.md#ui-development-map). Regenerate derived assets with their inputs.
 - For builds, mocks and camera modules, start at [DEVELOPERS.md](developer/DEVELOPERS.md). See [TESTPLAN.md](developer/TESTPLAN.md) for hardware coverage.
 - Run `make check` before opening a PR. Follow [verification](CONTRIBUTING.md#verification) for screenshot evidence, optional fixtures and post-merge checks.
 
