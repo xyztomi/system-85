@@ -17,11 +17,12 @@ Keep `main` ready to use. Each change goes through a short-lived branch and a pu
 
 1. Pick an unblocked [ticket](https://github.com/xyztomi/system-85/issues). Read its parent spec and acceptance criteria. Run `make doctor` and preserve unrelated edits.
 2. Fetch the latest main branch and branch from it. For example, for issue #2 run `git fetch origin main` followed by `git switch --no-track -c fix/2-macos-simulator origin/main`.
-3. Make focused commits and run the [relevant checks](#verification). For UI changes, attach before and after frames or link the corresponding CI artifacts. Identify anything that still needs hardware verification.
+3. Make focused commits and run the [relevant checks](#verification). Before UI review, run `make check-ui`. For UI changes, attach before and after frames or link the corresponding CI artifacts. Identify anything that still needs hardware verification.
 4. After implementing the ticket, update the affected user guides and developer instructions in the same PR. Check commands, messages and links against the implementation. Update the [session handoff](docs/agents/handoff.md) when future work depends on a new workflow or limitation. Keep issue status on GitHub.
-5. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
-6. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
-7. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
+5. Have independent reviewers check the same commit against the spec and the repository standards. Separate defects from optional refactors. For a defect, give the failing journey or documented rule and its location. Group related findings from both reviews into one fix, rerun the affected checks and review the updated range. Record why you defer a suggestion. A style preference alone need not trigger another commit.
+6. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
+7. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
+8. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
 
 For changes inspired by upstream PRs, consult the [adoption review](docs/agents/adoption-review.md) and recheck the exact revision before porting.
 
@@ -32,6 +33,9 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | Command | What it checks |
 | --- | --- |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
+| `make check-ui` | Pre-review UI checks. Compares English strings, compiles ARM sources and runs simulator checks, including sanitized interactions and sanitized springs. |
+| `make check-strings` | Checks the generated English template without editing it. Also runs in `make check` and macOS CI. |
+| `make docs-shots SHOTS=lut` | Regenerates matching documentation PNGs and website WebPs using uv, Python 3.13 and pinned Pillow. Review the resulting image diff. |
 | `make simulator` | Builds the menu simulator with host substitutes. |
 | `make screenshot` | Renders ten 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. Exercises LUT favourites through simulated card restarts and a 340-entry library. |

@@ -1,7 +1,16 @@
 .DEFAULT_GOAL := check
-.PHONY: check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
+.PHONY: check-ui check-strings docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
-check: test visual
+check-ui: check-strings visual check-arm visual-sanitize spring-sanitize
+
+check-strings:
+	python3 developer/gen/mkstrings.py --check
+
+docs-shots:
+	@test -n "$(SHOTS)" || { echo "Choose a screenshot filter, e.g. make docs-shots SHOTS=lut"; exit 2; }
+	uv run --no-project --python 3.13 --with pillow==13.0.0 developer/host/readme_shots.py --both "$(SHOTS)"
+
+check: check-strings test visual
 	git diff --check HEAD
 
 doctor:
@@ -67,11 +76,11 @@ developer/host/sim developer/out/sim-sanitized: Makefile $(addprefix developer/,
 
 visual-sanitize: developer/out/sim-sanitized
 	python3 developer/host/screens.py --check --sanitized
-	SANITIZED=1 python3 developer/host/favourites.py
+	SANITIZED=1 python3 developer/host/interactions.py
 
 screenshot: simulator
 	python3 developer/host/screens.py
 
 visual: simulator
 	python3 developer/host/screens.py --check
-	python3 developer/host/favourites.py
+	python3 developer/host/interactions.py
