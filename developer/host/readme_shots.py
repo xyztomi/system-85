@@ -3,21 +3,34 @@
 
     python3 host/readme_shots.py [outdir] [name-filter]      (run from developer/; default outdir ../docs/images/screens)
 
-Builds host/sim first. Needs out/NOVALUTS.BIN (film and LUT pack: films, LUT previews) and out/NOVALANG.BIN
-(python3 gen/mklang.py) for the language shots. Without them the screens still render, with empty previews / in English.
+    make docs-shots SHOTS=lut     (from the Git root, PNG and WebP)
+
+Positional invocation falls back to empty previews or English without the optional packs.
+--both builds the selected translations and requires out/NOVALUTS.BIN for film-detail.
 Script syntax of the simulator: see the comment at the top of host/sim.c."""
-import os, sys, subprocess
+import argparse, os, subprocess, sys, tempfile
+from pathlib import Path
 from PIL import Image
 
 MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..'); os.chdir(MOD)
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath('../docs/images/screens')
-FILT = sys.argv[2] if len(sys.argv) > 2 else ''
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--both", metavar="FILTER", help="update matching documentation PNG and website WebP files")
+parser.add_argument("outdir", nargs="?", default="../docs/images/screens")
+parser.add_argument("filter", nargs="?", default="")
+args = parser.parse_args()
+OUT = Path(args.outdir).resolve()
+SITE = Path("../site/assets/screens")
+FILT = args.both if args.both is not None else args.filter
+if args.both is not None and not FILT:
+    parser.error("choose a screenshot filter")
+os.environ["SIM_CARD"] = "0"
 PPM = 'out/sim/readme'; os.makedirs(PPM, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 
 S9 = 'E1 H O '                      # S9 menu option on, leave NOVA's own menu (open at start), short MENU press
 FT = 'S b30 K100 b10 D S'           # film shelf -> film detail -> Fine-tune
 MY = 'Y3 Y12 Y10 Y50 Y221 Y223 Y277 Y187 Y231 Y35 '   # a few items added to My Menu
+languages = {"it": 2, "de": 3}
 SHOTS = [
     # NOVA's own menu
     ('home',            'M1 b2'),
@@ -49,33 +62,75 @@ SHOTS = [
     ('s9-nova-popup',   S9 + 'Z4,2,1,2 S'),
     ('s9-interface',    S9 + 'Z4,5,0,2'),
     # languages (Interface > Language; needs out/NOVALANG.BIN)
-    ('it-home',         'Zl2 b20 M1'),
-    ('it-s9-nova',      'Zl2 b20 E1 H O b6 Z4,0,0,2 b6'),
-    ('de-video',        'Zl3 b20 M1 T1'),
-    ('de-shelf',        'Zl3 b20 S b30'),
+    ('it-home',         'b20 M1'),
+    ('it-s9-nova',      'b20 E1 H O b6 Z4,0,0,2 b6'),
+    ('de-video',        'b20 M1 T1'),
+    ('de-shelf',        'b20 S b30'),
 ]
 STARTUP = 'H b3 Zi Zp1 b2 !p1 Zp2 b1 !p2 Zp3 b1 !p3 Zr b30 @r1'   # start-up indicator stages (live view, menu closed)
 
 
-def save(ppm, name):
-    im = Image.open(ppm).convert('RGB')
-    im.save(os.path.join(OUT, name + '.png'), optimize=True)
+def save(im, name):
+    im.save(OUT / (name + ".png"), optimize=True)
+    if args.both:
+        SITE.mkdir(parents=True, exist_ok=True)
+        im.save(SITE / (name + ".webp"), quality=92)
 
 
-for name, script in SHOTS:
-    if FILT and FILT not in name: continue
-    r = subprocess.run(['host/sim', PPM, script + ' !' + name], capture_output=True, text=True)
-    p = os.path.join(PPM, name + '.ppm')
-    if r.returncode or not os.path.exists(p): print('FAILED', name, r.returncode); continue
-    save(p, name); print('ok', name)
+startup = {name for name in ("startup-starting", "startup-ready", "startup-sequence") if FILT in name}
+selected = {name: script for name, script in SHOTS if FILT in name}
+if not startup and not selected:
+    parser.error(f"no screenshot matches {FILT!r}")
 
-if not FILT or 'startup' in FILT:
-    subprocess.run(['host/sim', PPM, STARTUP], check=True, stdout=subprocess.DEVNULL)
+with tempfile.TemporaryDirectory() as tmp:
+    work = Path(tmp) / "empty" / "run"
+    work.mkdir(parents=True)
+    if args.both:
+        if "film-detail" in selected:
+            pack = Path("out/NOVALUTS.BIN").resolve()
+            if not pack.is_file():
+                parser.error("film-detail needs developer/out/NOVALUTS.BIN for the film preview")
+            (work / "film/out").mkdir(parents=True)
+            (work / "film/out/NOVALUTS.BIN").symlink_to(pack)
+        needed = sorted({name.split("-")[0] for name in selected} & languages.keys())
+        os.environ["NOVALANG"] = str(work / "languages.bin")
+        if needed:
+            sys.path.insert(0, os.path.join(MOD, "gen"))
+            import mklang
+            mklang.build(os.environ["NOVALANG"], needed)
+
+    def render(script, film=False):
+        cwd = (work / "film" if film else work) if args.both else MOD
+        subprocess.run([Path(MOD) / "host/sim", Path(PPM).resolve(), script],
+                       cwd=cwd, check=True, stdout=subprocess.DEVNULL)
+
+    for name, script in selected.items():
+        command = script + " !" + name
+        code = name.split("-")[0]
+        if code in languages:
+            command = f"Zl{languages[code]} " + command
+            if args.both:
+                command += f" require-lang={languages[code]}"
+        if args.both and name == "film-detail":
+            command += " require-film"
+        render(command, film=name == "film-detail")
+    if startup:
+        render(STARTUP)
+
+for name in selected:
+    with Image.open(os.path.join(PPM, name + ".ppm")) as frame:
+        save(frame.convert("RGB"), name)
+    print("ok", name)
+
+if startup:
     frames = [Image.open('%s/%s.ppm' % (PPM, n)).convert('RGB') for n in ('p1', 'p2', 'p3', 'r1')]
-    frames[1].save(os.path.join(OUT, 'startup-starting.png'), optimize=True)
-    frames[3].save(os.path.join(OUT, 'startup-ready.png'), optimize=True)
+    if "startup-starting" in startup:
+        save(frames[1], "startup-starting")
+    if "startup-ready" in startup:
+        save(frames[3], "startup-ready")
+if "startup-sequence" in startup:
     # the chip only: a strip of the four stages, 2x nearest neighbour
     crops = [f.crop((200, 112, 392, 156)).resize((384, 88), Image.NEAREST) for f in frames]
     strip = Image.new('RGB', (384, 4 * 88 + 3 * 8), (18, 18, 18))
     for i, c in enumerate(crops): strip.paste(c, (0, i * 96))
-    strip.save(os.path.join(OUT, 'startup-sequence.png'), optimize=True); print('ok startup')
+    save(strip, 'startup-sequence'); print('ok startup')

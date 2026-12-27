@@ -130,13 +130,23 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 | `Zi`, `Zp<n>`, `Zr` | start-up indicator stages |
 | `#1` | draw the touch targets on screenshots |
 
+### Simulator interaction tests
+
+Run `make check-ui` from the Git root before review. Add a `host/test_*.py` file with an `InteractionCase` subclass. Set `entry` to the keys that open the screen. Each `play(script)` starts a fresh process with the same temporary card and returns labels printed by `?`. See [test_favourites.py](host/test_favourites.py) for double taps, drags in both directions, hint presses, empty lists and preview comparisons. Use `assert_same_region` for stable screen areas and `assert_double_tap` or `assert_drag_cancelled` to check the resulting selection.
+
+The runner saves named frames and each launch’s last frame for failed cases under `out/interaction-failures/`. Normal and sanitized runs replace only their own evidence. A crash can leave only the frames captured before it. Failed macOS jobs upload the available PPMs as `failed-interactions`. Temporary card files stay local.
+
 ### Live LUT favourites
 
-From the repository root, `make visual` runs `developer/host/favourites.py` and compares ten rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
+From the repository root, `make visual` runs `developer/host/interactions.py` and compares ten rendered frames. To preview a favourite from `developer/`, run `host/sim out "R S R K100 B S D S ? !starred"`. `K100` presses PLAY and `?` prints the selected row label.
 
 The tests use `SIM_CARD=1` in a temporary working directory. This enables GX3 reads and real autosaves to `out/NOVA.NEW` and `out/NOVA.CFG` on menu close. Leave it unset for ordinary screenshots. The host directory stub lists uppercase short `.CUB` names in `out/LUTS/`.
 
 Stars use optional `lutstar=x` lines with two eight-digit hex words in the existing v2 settings. The maximum is 48 lines (1,248 bytes). Pack and GX3 identities include record bytes, built-in V-Log identities use table bytes and CUB identities pair the short filename fingerprint with a content checksum. Only matching filenames need a full read at restart or card rescan. First starring a new cube also reads the file. Identical records share a star. The displayed count includes only visible rows. Keep the settings scratch budget in mind when adding film history.
+
+### Documentation screenshots
+
+From the Git root, `make docs-shots SHOTS=lut` updates both Live LUT screenshots in `docs/images/screens/` and `site/assets/screens/`. The filter matches shot names by substring. Use `SHOTS=startup` for the startup sequence. The command uses uv to provide Python 3.13 and Pillow 13.0.0. Check the diff before committing. For film detail provide `developer/out/NOVALUTS.BIN`. The command builds the requested Italian and German translations in its own output directory and checks that the simulator loaded the requested language and film preview.
 
 Screenshot scripts:
 

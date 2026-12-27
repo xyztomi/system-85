@@ -1,43 +1,26 @@
 """Exercise Live LUT through the simulator's keys, touch targets and rendered frames."""
 from hashlib import sha256
-import os
-from pathlib import Path
 import struct
-import subprocess
-import tempfile
 import unittest
 
-HOST = Path(__file__).resolve().parent
-SIM = HOST.parent / "out/sim-sanitized" if os.getenv("SANITIZED") else HOST / "sim"
+from interaction_case import InteractionCase
 
 
-class Favourites(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.work = Path(tmp.name) / "empty" / "run"
-        (self.work / "out").mkdir(parents=True)
-
-    def play(self, script):
-        result = subprocess.run([SIM, ".", "R S " + script], cwd=self.work, check=True,
-                       env={**os.environ, "SIM_CARD": "1", "NOVALANG": "absent"}, timeout=60,
-                       stdout=subprocess.PIPE, text=True)
-        return [line[5:] for line in result.stdout.splitlines() if line.startswith("row: ")]
-
-    def crop(self, name, x, y, width, height):
-        data = (self.work / (name + ".ppm")).read_bytes().split(b"\n", 1)[1]
-        return b"".join(data[i:i + width * 3] for row in range(y, y + height)
-                        for i in [(row * 720 + x) * 3])
+class Favourites(InteractionCase):
+    entry = "R S"
+    title = (120, 8, 194, 52)
+    rows = (12, 86, 468, 350)
 
     def list_area(self, name):
-        return self.crop(name, 120, 8, 194, 52) + self.crop(name, 12, 86, 468, 350)
+        return self.crop(name, *self.title) + self.crop(name, *self.rows)
 
     def test_touch_and_keys_share_the_filtered_list(self):
         self.play("D S Q !empty S R Q t448,395 M0 B S D S Q !one "
                   "t448,210 M0 Q !removed S R K100 B S D S Q !keys")
         self.assertTrue(self.list_area("one") != self.list_area("empty"))
         self.assertTrue(self.list_area("one") == self.list_area("keys"))
-        self.assertTrue(self.list_area("removed") == self.list_area("empty"))
+        self.assert_same_region("empty", "removed", self.rows)
+        self.assert_same_region("empty", "removed", self.title)
 
     def test_full_library(self):
         names = [f"Look {i:03}" for i in range(338)]
@@ -53,7 +36,7 @@ class Favourites(unittest.TestCase):
         self.assertEqual(sha256(self.crop("full", 278, 395, 152, 34)).hexdigest(),
                          "2a80fff7394e2966aecacf16bb2ed4299d7620a9eed640ed185a78895a6c2513")
         self.assertEqual(self.play("D S Q !count " + "? D " * 49), order[:48] + ["All LUTs"])
-        self.assertEqual(sha256(self.crop("count", 120, 8, 194, 52)).hexdigest(),
+        self.assertEqual(sha256(self.crop("count", *self.title)).hexdigest(),
                          "cdb602c61e7f40a3b8d47be5221e1b78d3f3ce668ed561c0b0bead9066e476a7")
         self.assertEqual(self.play("R " + "? D " * 341), order + ["Off"])
 
@@ -98,22 +81,19 @@ class Favourites(unittest.TestCase):
         selected = self.play("R K100 B S D S S b45 P !active L ? !edge P K100 P !empty")
         self.assertEqual(selected, ["V-Log L V-Gamut"])
         for name in ("edge", "empty"):
-            self.assertTrue(self.crop(name, 190, 420, 340, 40) == self.crop("active", 190, 420, 340, 40))
+            self.assert_same_region("active", name, (190, 420, 340, 40))
 
     def test_second_hint_tap_cannot_change_the_next_row(self):
         labels = self.play("R K100 D K100 B S D S Q t610,460 ? t610,460 ?")
         self.assertEqual(labels, ["V-Log L lift", "V-Log L lift"])
-        self.assertEqual(self.play("R K100 B S D Q t260,460 t260,460 B S ?"), ["Off"])
+        self.assert_double_tap("R K100 B S D", (260, 460), "B S ?", ["Off"])
 
     def test_second_tap_cannot_fall_through_filter(self):
         for x in (448, 200):
-            labels = self.play(f"R K100 B S Q t{x},210 t{x},210 ? B S ?")
-            self.assertEqual(labels, ["V-Log L V-Gamut", "Off"])
+            self.assert_double_tap("R K100 B S", (x, 210), "? B S ?", ["V-Log L V-Gamut", "Off"])
 
     def test_drag_between_star_and_name_does_not_activate_either(self):
-        for start, end in ((448, 200), (200, 448)):
-            self.assertEqual(self.play(f"R Q d{start},395,{end},395 B S ? D S ?"),
-                             ["Off", "All LUTs"])
+        self.assert_drag_cancelled("R", (448, 395), (200, 395), "B S ? D S ?", ["Off", "All LUTs"])
 
     def test_play_hint_stars_and_unstars(self):
         self.assertEqual(self.play("R Q p570,460 u570,460 B S D S ?"), ["V-Log L V-Gamut"])
