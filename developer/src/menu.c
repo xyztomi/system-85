@@ -1476,6 +1476,10 @@ static const char *test_label(int i)
     default: return 0;
     }
 }
+int menu_test_film_preview(void)
+{
+    return g_open && stk[sp].scr == SC_DETAIL && dt_tab_ok && dt_tab_key == dt_film * 8 + dt_var(dt_film);
+}
 const char *menu_test_label(void)
 {
     return g_open && L.sel >= 0 && L.sel < L.n ? test_label(L.sel) : 0;

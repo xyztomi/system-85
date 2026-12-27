@@ -44,12 +44,11 @@ def english():
         if line and not line.startswith('#'): out.append(unesc(line))
     return out
 def pad4(b): return b + b'\0' * ((-len(b)) % 4)
-def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(MOD, 'out', 'NOVALANG.BIN')
+def build(out, languages):
     res = json.load(open(os.path.join(HERE, 'resident.json'), encoding='utf-8'))        # written by mkassets.py
     EN = english(); ens = set(EN); blocks = []
     fonts = [(n, 'barlow', f, sz) for n, f, sz in fontlib.TEXT_FONTS] + [('F_S9L', 's9', fontlib.S9L, 0)]
-    for code in LANGS:
+    for code in languages:
         p = os.path.join(MOD, 'lang', code + '.txt')
         if not os.path.exists(p): continue
         meta, tr, unsure = parse(p)
@@ -94,4 +93,6 @@ def main():
         arena = 0x90a800 - ((end[0] + 63) & ~63)
         worst = max(blocks, key=lambda b: len(b[2]))
         print('%s: arena %d B, largest block %s %d B: %s' % (sym, arena, worst[0], big, 'fits (%d B spare)' % (arena - big) if big <= arena else 'DOES NOT FIT'))
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(MOD, 'out', 'NOVALANG.BIN')
+    build(out, LANGS)

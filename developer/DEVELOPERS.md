@@ -146,7 +146,7 @@ Stars use optional `lutstar=x` lines with two eight-digit hex words in the exist
 
 ### Documentation screenshots
 
-From the Git root, `make docs-shots SHOTS=lut` updates both Live LUT screenshots in `docs/images/screens/` and `site/assets/screens/`. The filter matches shot names by substring. Use `SHOTS=startup` for the startup sequence. The command uses uv to provide Python 3.13 and Pillow 13.0.0. Check the diff before committing. For film previews provide `developer/out/NOVALUTS.BIN`, and for translated shots run `python3 gen/mklang.py` from `developer/` first.
+From the Git root, `make docs-shots SHOTS=lut` updates both Live LUT screenshots in `docs/images/screens/` and `site/assets/screens/`. The filter matches shot names by substring. Use `SHOTS=startup` for the startup sequence. The command uses uv to provide Python 3.13 and Pillow 13.0.0. Check the diff before committing. For film detail provide `developer/out/NOVALUTS.BIN`. The command builds the requested Italian and German translations in its own output directory and checks that the simulator loaded the requested language and film preview.
 
 Screenshot scripts:
 

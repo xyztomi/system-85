@@ -33,7 +33,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | Command | What it checks |
 | --- | --- |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
-| `make check-ui` | Pre-review UI checks. Compares English strings, compiles ARM sources and runs simulator checks, including sanitized interactions and sanitized springs. |
+| `make check-ui` | Pre-review UI checks. Compares English strings, compiles ARM sources and runs simulator checks, including sanitized interactions, springs and display handoffs. |
 | `make check-strings` | Checks the generated English template without editing it. Also runs in `make check` and macOS CI. |
 | `make docs-shots SHOTS=lut` | Regenerates matching documentation PNGs and website WebPs using uv, Python 3.13 and pinned Pillow. Review the resulting image diff. |
 | `make simulator` | Builds the menu simulator with host substitutes. |

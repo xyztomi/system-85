@@ -231,6 +231,14 @@ int main(int argc, char **argv)
     const char *dir = argc > 1 ? argv[1] : "."; char *sc = argc > 2 ? argv[2] : "!main";
     for (char *t = strtok(sc, " "); t; t = strtok(0, " ")) {
         u32 k = 0; int frames = 6;
+        if (!strcmp(t, "require-film")) {
+            if (!menu_test_film_preview()) { fputs("Film preview unavailable in NOVALUTS.BIN\n", stderr); return 1; }
+            continue;
+        }
+        if (!strncmp(t, "require-lang=", 13)) {
+            if (i18n_lang() != atoi(t + 13)) { fputs("Requested language unavailable\n", stderr); return 1; }
+            continue;
+        }
         if (t[0] == '?') {
             const char *label = menu_test_label();
             printf("row: %s\n", label ? label : "-");

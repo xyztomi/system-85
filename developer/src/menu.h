@@ -32,6 +32,7 @@ extern int menu_smooth;                                  /* kept for compatibili
 /* test entry points (emu.py): -1 closed, else screen | depth << 8 | peek << 12; select a row / film by label */
 extern int menu_touch_on;                                /* touch pass: Interface > Touch control (1 by default); the touch hook itself stays installed (cfg.touch) */
 void menu_set_touch_mode(int on);                        /* touch pass: the simulator shows a screen as after a touch (no key hints) */
+int menu_test_film_preview(void);
 const char *menu_test_label(void);
 int menu_test_screen(void); int menu_test_sel(void); int menu_test_select(const char *label); int menu_test_row_y(int i);
 /* S9: added for the S9-style menu (s9menu.c) */

@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := check
 .PHONY: check-ui check-strings docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
-check-ui: check-strings visual check-arm visual-sanitize spring-sanitize
+check-ui: check-strings visual check-arm test-sanitize
 
 check-strings:
 	python3 developer/gen/mkstrings.py --check

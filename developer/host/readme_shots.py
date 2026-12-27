@@ -5,10 +5,10 @@
 
     make docs-shots SHOTS=lut     (from the Git root, PNG and WebP)
 
-Builds host/sim first. Needs out/NOVALUTS.BIN (film and LUT pack: films, LUT previews) and out/NOVALANG.BIN
-(python3 gen/mklang.py) for the language shots. Without them the screens still render, with empty previews / in English.
+Positional invocation falls back to empty previews or English without the optional packs.
+--both builds the selected translations and requires out/NOVALUTS.BIN for film-detail.
 Script syntax of the simulator: see the comment at the top of host/sim.c."""
-import argparse, os, subprocess
+import argparse, os, subprocess, sys
 from pathlib import Path
 from PIL import Image
 
@@ -24,8 +24,6 @@ FILT = args.both if args.both is not None else args.filter
 if args.both is not None and not FILT:
     parser.error("choose a screenshot filter")
 os.environ["SIM_CARD"] = "0"
-if args.both:
-    os.environ["NOVALANG"] = "out/NOVALANG.BIN"
 PPM = 'out/sim/readme'; os.makedirs(PPM, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 subprocess.run(['make', '-C', os.path.join(MOD, '..'), 'simulator'], check=True)
 
@@ -79,20 +77,35 @@ def save(im, name):
 
 
 startup = {name for name in ("startup-starting", "startup-ready", "startup-sequence") if FILT in name}
-if args.both and FILT in "film-detail" and not Path("out/NOVALUTS.BIN").is_file():
-    parser.error("film-detail needs developer/out/NOVALUTS.BIN for the film preview")
-if args.both and any(name.startswith(("it-", "de-")) and FILT in name for name, _ in SHOTS):
-    if not Path("out/NOVALANG.BIN").is_file():
-        parser.error("run python3 gen/mklang.py from developer/ for language shots")
-if not startup and not any(FILT in name for name, _ in SHOTS):
+selected = {name: script for name, script in SHOTS if FILT in name}
+if not startup and not selected:
     parser.error(f"no screenshot matches {FILT!r}")
 
+if args.both:
+    if "film-detail" in selected and not Path("out/NOVALUTS.BIN").is_file():
+        parser.error("film-detail needs developer/out/NOVALUTS.BIN for the film preview")
+    languages = {"it": 2, "de": 3}
+    needed = sorted({name.split("-")[0] for name in selected} & languages.keys())
+    if needed:
+        sys.path.insert(0, os.path.join(MOD, "gen"))
+        import mklang
+        os.environ["NOVALANG"] = os.path.join(PPM, "languages.bin")
+        mklang.build(os.environ["NOVALANG"], needed)
 
-for name, script in SHOTS:
-    if FILT and FILT not in name: continue
-    subprocess.run(['host/sim', PPM, script + ' !' + name], check=True, stdout=subprocess.DEVNULL)
-    p = os.path.join(PPM, name + '.ppm')
-    save(Image.open(p).convert("RGB"), name); print('ok', name)
+for name, script in selected.items():
+    command = script + " !" + name
+    if args.both:
+        code = name.split("-")[0]
+        if code in languages:
+            command += f" require-lang={languages[code]}"
+        if name == "film-detail":
+            command += " require-film"
+    subprocess.run(["host/sim", PPM, command], check=True, stdout=subprocess.DEVNULL)
+
+for name in selected:
+    with Image.open(os.path.join(PPM, name + ".ppm")) as frame:
+        save(frame.convert("RGB"), name)
+    print("ok", name)
 
 if startup:
     subprocess.run(['host/sim', PPM, STARTUP], check=True, stdout=subprocess.DEVNULL)
