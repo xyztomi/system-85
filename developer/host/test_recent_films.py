@@ -1,9 +1,8 @@
 """Applied films through the simulator's Film Simulation menu."""
-from interaction_case import InteractionCase
+from interaction_case import FilmShelfCase
 
 
-class RecentFilms(InteractionCase):
-    entry = "S"
+class RecentFilms(FilmShelfCase):
 
     def test_preview_cancel_and_browse_leave_history_empty(self):
         for exit_key in ("B", "P", "S"):
@@ -24,7 +23,7 @@ class RecentFilms(InteractionCase):
         first = self.work / "out/LOOK01.GXL"
         last = self.work / "out/LOOK12.GXL"
         first.write_bytes(b"GXL1Sunset".ljust(64, b"\0"))
-        self.assertEqual(self.play("U U U ? S b60 H b30"), ["Sunset"])
+        self.assertEqual(self.play(f"{self.to_card} ? S b60 H b30"), ["Sunset"])
         first.rename(last)
         first.write_bytes(b"GXL1Dawn".ljust(64, b"\0"))
         self.assertEqual(self.play("? R ?"), ["Sunset"] * 2)
@@ -34,7 +33,7 @@ class RecentFilms(InteractionCase):
     def test_old_settings_touch_load_and_preview_after_restart(self):
         cfg = self.work / "out/NOVA.CFG"
         cfg.write_text("# NOVA settings v2\nguides=3\nend\n")
-        self.assertEqual(self.play("U ? D Q t360,180 b60 R S b60 P L B U ? R ? H b30"),
+        self.assertEqual(self.play(f"{self.to_recent} ? D Q t360,180 b60 R S b60 P L B U ? R ? H b30"),
                          ["No recent films", "Elite Color 200", "Ektar 100"])
         # The live look stays active. Unloading it doesn't change RECENT.
         self.assertEqual(self.play("? S L ? R ? R ?"), ["Ektar 100", "Elite Color 200",

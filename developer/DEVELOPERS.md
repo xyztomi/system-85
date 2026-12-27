@@ -135,6 +135,12 @@ Run: `host/sim <outdir> "<script>"`. The script is a list of tokens, for example
 
 Run `make check-ui` from the Git root before review. Add a `host/test_*.py` file with an `InteractionCase` subclass. Set `entry` to the keys that open the screen. Each `play(script)` starts a fresh process with the same temporary card and returns labels printed by `?`. See [test_favourites.py](host/test_favourites.py) for double taps, drags in both directions, hint presses, empty lists and preview comparisons. Use `assert_same_region` for stable screen areas and `assert_double_tap` or `assert_drag_cancelled` to check the resulting selection.
 
+Run `make test-films` from the Git root to build the simulator and run just film favourites and RECENT.
+Failures return a nonzero status and save frames under `developer/out/interaction-failures/normal-films/`.
+For shelf tests, inherit `FilmShelfCase` and use `self.play(f"{self.to_fav} ?")` when starting on Colour.
+The shortcuts `to_recent`, `to_card` and `to_lumix` also send real keys from Colour.
+Keep explicit inputs when testing navigation or starting on another shelf after a restart.
+
 For mixed input, use `held_touch((654, 336), "b6")` inside a script to hold the star for six extra frames. Use `assert_interrupted_touch(setup, point, key, inspect, expected, move_to=...)` to press a physical key before releasing a touch. Omit `move_to` for a stationary press. See the [shelf tests](host/test_film_favourites.py) for a held hint, a drag interrupted by Fn1 and rapid taps after removal.
 
 The runner saves named frames and each launch’s last frame for failed cases under `out/interaction-failures/`. Normal and sanitized runs replace only their own evidence. A crash can leave only the frames captured before it. Failed macOS jobs upload the available PPMs as `failed-interactions`. Temporary card files stay local.

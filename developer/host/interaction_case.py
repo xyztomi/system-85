@@ -58,3 +58,12 @@ class InteractionCase(unittest.TestCase):
     def assert_same_region(self, before, after, region):
         self.assertTrue(self.crop(before, *region) == self.crop(after, *region),
                         f"{region} changed between {before} and {after}")
+
+
+class FilmShelfCase(InteractionCase):
+    """Open Film Simulation. Use these key sequences only when starting on Colour."""
+    entry = "S"
+    to_recent = "U"
+    to_fav = to_recent + " U"
+    to_card = to_fav + " U"  # Requires a card look.
+    to_lumix = "D D D D"

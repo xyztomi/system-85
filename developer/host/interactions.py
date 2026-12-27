@@ -1,4 +1,5 @@
 """Run simulator interactions and retain only failed cases' frames."""
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -6,7 +7,7 @@ import sys
 import unittest
 
 HOST = Path(__file__).resolve().parent
-FAILURES = HOST.parent / "out/interaction-failures" / ("sanitized" if os.getenv("SANITIZED") else "normal")
+FAILURES = HOST.parent / "out/interaction-failures"
 
 
 class EvidenceResult(unittest.TextTestResult):
@@ -35,9 +36,18 @@ class EvidenceResult(unittest.TextTestResult):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--films", action="store_true", help="run film favourites and recent films only")
+    args = parser.parse_args()
+    mode = "sanitized" if os.getenv("SANITIZED") else "normal"
+    FAILURES = FAILURES / (mode + "-films" if args.films else mode)
     if FAILURES.exists():
         shutil.rmtree(FAILURES)
-    suite = unittest.defaultTestLoader.discover(str(HOST))
+    loader = unittest.defaultTestLoader
+    if args.films:
+        suite = loader.loadTestsFromNames(["test_film_favourites", "test_recent_films"])
+    else:
+        suite = loader.discover(str(HOST))
     if not suite.countTestCases():
         sys.exit("No interaction tests found")
     result = unittest.TextTestRunner(resultclass=EvidenceResult).run(suite)
