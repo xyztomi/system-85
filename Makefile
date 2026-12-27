@@ -1,7 +1,10 @@
 .DEFAULT_GOAL := check
-.PHONY: check-ui check-strings docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
+.PHONY: check-ui check-strings check-films docs-shots check check-arm test-sanitize visual-sanitize doctor finish simulator screenshot visual test test-display test-spring spring-sanitize test-packaging test-release typecheck
 
-check-ui: check-strings visual check-arm test-sanitize
+check-ui: check-strings check-films visual check-arm test-sanitize
+
+check-films:
+	python3 developer/gen/mkfilms.py --check
 
 check-strings:
 	python3 developer/gen/mkstrings.py --check
@@ -10,7 +13,7 @@ docs-shots:
 	@test -n "$(SHOTS)" || { echo "Choose a screenshot filter, e.g. make docs-shots SHOTS=lut"; exit 2; }
 	uv run --no-project --python 3.13 --with pillow==13.0.0 developer/host/readme_shots.py --both "$(SHOTS)"
 
-check: check-strings test visual
+check: check-strings check-films test visual
 	git diff --check HEAD
 
 doctor:
