@@ -78,8 +78,12 @@ check-arm:
 check-arm-12 check-arm-13: check-arm-%:
 	python3 -I tools/check_arm.py $*
 
+.PHONY: test-arm-failure
+test-arm-failure:
+	cd tools && python3 -m unittest test_arm.ArmCompilerFailure
+
 test: test-display test-spring test-packaging
-	cd tools && python3 -m unittest test_arm test_doctor test_verify test_check_docs test_languages test_verify_pages
+	cd tools && python3 -m unittest test_arm.ArmBuild test_doctor test_verify test_check_docs test_languages test_verify_pages
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:
