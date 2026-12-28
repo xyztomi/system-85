@@ -31,7 +31,7 @@ test-arm-failure) if [ "$MODE" = missing_control ]; then exit 0; fi; n=1 ;;
 check) n=4 ;;
 check-offline) n=3 ;;
 test-spring-controls)
-    echo 'Ran 4 tests in 0.1s'
+    echo 'Ran 5 tests in 0.1s'
     echo OK
     exit 0 ;;
 test-arm-spring)

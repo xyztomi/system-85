@@ -12,12 +12,13 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from spring_config import WORKFLOW_TESTS
 
+TEMP_ROOT = "/private/tmp"
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class SpringWorkflow(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(dir="/private/tmp")
+        temp = tempfile.TemporaryDirectory(dir=TEMP_ROOT)
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
@@ -32,6 +33,7 @@ class SpringWorkflow(unittest.TestCase):
     def prepare(self):
         for name in ("tools/offline.py", "tools/offline.sb", "tools/check_arm.py",
                      "tools/arm_spring.py", "tools/spring_config.py", "tools/verify.py",
+                     "tools/test_spring_workflow.py",
                      "installer/tests/offline_suite.py", "developer/test/ui/spring.c"):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -57,24 +59,45 @@ class SpringWorkflow(unittest.TestCase):
         path.chmod(0o700)
 
     def test_interrupt_compiler_tree(self):
-        self.prepare()
-        self.env["PATH"] = str(self.root) + os.pathsep + self.env["PATH"]
+        self.prepare_reporter()
         self.executable("clang", """
+if [ "$1" = --version ]; then exec /usr/bin/clang "$@"; fi
 for output do :; done
 sleep 15 &
 echo "$! ${output%/work/*}" > ready
 wait
 """)
-        self.interrupt([sys.executable, "-I", "tools/offline.py", "--spring"])
+        self.interrupt_reporter()
 
-    def test_interrupt_reporter_during_sandbox(self):
+    def test_interrupt_workflow_runner(self):
+        self.prepare_reporter()
+        # Stop the outer reporter while a nested fixture is preparing its host build.
+        self.env["WORKFLOW_CONTROL"] = str(self.root)
+        self.executable("cc", """
+if [ "$1" = --version ]; then exec /usr/bin/cc "$@"; fi
+echo "$$ $PWD" > "$WORKFLOW_CONTROL/ready"
+exec sleep 15
+""")
+        self.interrupt_reporter()
+
+    def prepare_reporter(self):
         self.prepare()
         self.env["PATH"] = str(self.root) + os.pathsep + self.env["PATH"]
         self.executable("git", "echo fixture\n")
         # Use real Make at the outer and spring boundaries. Stand in for earlier checks.
         self.executable("make", """
 case "$1" in
-    test-arm-spring) echo "$PPID" > reporter; exec /usr/bin/make "$@" ;;
+    test-arm-spring)
+        if [ "$WORKFLOW_CONTROL" = "$PWD" ]; then
+            echo 'Ran 5 tests in 0.1s'
+            echo OK
+            exit 0
+        fi
+        echo "$PPID" > reporter
+        exec /usr/bin/make "$@" ;;
+    test-spring-controls)
+        echo "$PPID" > reporter
+        exec python3 -I tools/test_spring_workflow.py SpringWorkflow.test_interrupt_compiler_tree ;;
     check) n=4 ;;
     check-offline) n=3 ;;
     test-arm-failure) n=1 ;;
@@ -86,7 +109,11 @@ while [ "$n" -gt 0 ]; do
     n=$((n-1))
 done
 """)
+
+    def test_interrupt_reporter_during_sandbox(self):
+        self.prepare_reporter()
         self.executable("clang", """
+if [ "$1" = --version ]; then exec /usr/bin/clang "$@"; fi
 for output do :; done
 case "$output" in
     */work/ui13.o) echo "${output%/work/*}" > workspace ;;
@@ -101,18 +128,17 @@ probe()
 Path("ready").write_text(f"{os.getpid()} {Path.cwd().parent}\\n")
 time.sleep(15)
 """)
+        self.interrupt_reporter()
+
+    def interrupt_reporter(self):
         report = self.root / "developer/out/verification.json"
         report.write_text('{"passed":true}')
-        self.interrupt(["/usr/bin/make", "verify"], reporter=True)
-        self.assertFalse(report.exists())
-
-    def interrupt(self, command, reporter=False):
-        with subprocess.Popen(command, cwd=self.root, env=self.env,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as process:
+        with subprocess.Popen(["/usr/bin/make", "verify"], cwd=self.root, env=self.env,
+                              start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as process:
             marker = self.root / "ready"
             try:
                 for _ in range(200):
-                    if reporter and (self.root / "workspace").exists():
+                    if (self.root / "workspace").exists():
                         marker = Path((self.root / "workspace").read_text().strip()) / "work/ready"
                     if marker.exists() and marker.read_text().endswith("\n"):
                         break
@@ -122,13 +148,14 @@ time.sleep(15)
                 child, workspace = marker.read_text().split()
                 self.assertTrue(Path(workspace).is_dir())
             finally:
-                if reporter and (self.root / "reporter").exists() and process.poll() is None:
+                if (self.root / "reporter").exists() and process.poll() is None:
                     os.kill(int((self.root / "reporter").read_text()), signal.SIGTERM)
                 else:
                     process.send_signal(signal.SIGTERM)
             process.communicate(timeout=5)
             self.assertNotEqual(process.returncode, 0)
-            self.assertFalse(Path(workspace).exists())
+            self.assertFalse(report.exists())
+            self.assertFalse(Path(workspace).exists(), workspace)
             for _ in range(100):
                 try:
                     os.kill(int(child), 0)
@@ -139,6 +166,12 @@ time.sleep(15)
 
 
 if __name__ == "__main__":
-    result = unittest.main(exit=False).result
+    # SIGTERM normally skips unittest cleanup. Unwind the suite-owned directory
+    # even if the signal arrives during setUp or while copying the dependencies.
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(sig, signal.default_int_handler)
+    with tempfile.TemporaryDirectory(dir="/private/tmp") as session:
+        TEMP_ROOT = session
+        result = unittest.main(exit=False).result
     if not result.wasSuccessful() or result.testsRun != WORKFLOW_TESTS or result.skipped:
         raise SystemExit(f"Expected {WORKFLOW_TESTS} passing workflow tests without skips")
