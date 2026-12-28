@@ -1,12 +1,19 @@
 """Required virtual camera scenarios loaded by offline_suite after isolation probes."""
 import unittest
 
-from virtual_camera import Card, replay
+from virtual_camera import Card, replay, require_isolation
 
 
 class Lifecycle(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        require_isolation()
+
     def test_invalid_actions_leave_power_and_storage_unchanged(self):
-        initial, edit, stop, unsupported = replay(Card(), ("edit", "shutdown", "flash"))
+        actions = ("edit", "shutdown", "flash")
+        trace = replay(Card(), actions)
+        self.assertEqual(trace, replay(Card(), actions))
+        initial, edit, stop, unsupported = trace
         for step in (edit, stop, unsupported):
             self.assertEqual(step.result, "refused")
             self.assertEqual(step.state, initial.state)
@@ -79,5 +86,6 @@ class Lifecycle(unittest.TestCase):
             replay(Card(), ("start",), preparation="unsupported")
         with self.assertRaises(ValueError):
             Card(2, empty=True)
-        with self.assertRaises(ValueError):
-            Card(5)
+        for value in (5, True, 1.0):
+            with self.subTest(theme=value), self.assertRaises(ValueError):
+                Card(value)  # ty: ignore[invalid-argument-type] - deliberately malformed fixture

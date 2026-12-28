@@ -94,6 +94,12 @@ if __name__ == "__main__":
     if refused.returncode != 1 or b"Live engine forbidden" not in refused.stderr or refused.stdout:
         raise SystemExit("Missing --demo did not fail before engine startup")
     print("Offline isolation probes passed (parent and child)", flush=True)
+    direct = subprocess.run([sys.executable, "-B", "-m", "unittest", "offline_lifecycle"],
+                            capture_output=True, timeout=10)
+    if direct.returncode != 1 or b"Lifecycle requires offline probes" not in direct.stderr or direct.stdout:
+        raise SystemExit("Direct lifecycle invocation did not refuse before replay")
+    import virtual_camera
+    virtual_camera.probes_passed = True
     # The two dry-run card layout tests read this checked-in test fixture.
     loader = Path(os.environ["GX80_REPO"]) / "loader"
     loader.mkdir()

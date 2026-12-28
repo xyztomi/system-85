@@ -1,6 +1,9 @@
 """In-memory lifecycle model. No installer, filesystem or transport dependencies."""
 from dataclasses import dataclass, replace
 
+# Process-local permission from offline_suite, never inherited through the environment.
+probes_passed: bool = False
+
 
 @dataclass(frozen=True)
 class Card:
@@ -12,7 +15,9 @@ class Card:
     def __post_init__(self):
         if self.empty and self.corrupt:
             raise ValueError("Empty storage cannot contain damaged settings")
-        if self.theme is not None and (self.empty or self.corrupt or self.theme not in range(5)):
+        if self.theme is not None and (
+            self.empty or self.corrupt or type(self.theme) is not int or self.theme not in range(5)
+        ):
             raise ValueError("Expected readable settings with theme 0 through 4")
 
 
@@ -34,7 +39,7 @@ class Step:
     state: State
 
 
-def advance(state: State, action: Action) -> Step:
+def _advance(state: State, action: Action) -> Step:
     card = state.card
     if state.interface == "off":
         if isinstance(action, Card):
@@ -63,12 +68,18 @@ def advance(state: State, action: Action) -> Step:
     return Step(action, "refused", state)
 
 
+def require_isolation():
+    if not probes_passed:
+        raise RuntimeError("Lifecycle requires offline probes")
+
+
 def replay(card: Card | None, actions: tuple[Action, ...], *, preparation: str = "prepared") -> list[Step]:
     """Start powered off. A Card action swaps storage, edit selects theme 1."""
+    require_isolation()
     if preparation not in ("prepared", "unknown"):
         raise ValueError("Unsupported preparation state")
     state = State(card, preparation)
     trace = [Step("initial", "ready", state)]
     for action in actions:
-        trace.append(advance(trace[-1].state, action))
+        trace.append(_advance(trace[-1].state, action))
     return trace
