@@ -157,4 +157,6 @@ class Controls(unittest.TestCase):
             step(machine(b"\xfe\xe7"), 0, 16, 300, 95)
 
 
-unittest.main(argv=[sys.argv[0]])
+result = unittest.main(argv=[sys.argv[0]], exit=False).result
+if not result.wasSuccessful() or result.testsRun != 5 or result.skipped:
+    raise SystemExit("ARM spring verification requires five passing tests without skips")
