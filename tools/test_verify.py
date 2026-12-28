@@ -23,6 +23,7 @@ class HostEvidence(unittest.TestCase):
             make.write_text("""#!/bin/sh
 echo private-marker
 case "$1" in
+check-arm-12) if [ "$MODE" = arm12 ]; then exit 2; fi; exit 0 ;;
 check) n=4 ;;
 check-offline) n=3 ;;
 test-sanitize) n=1 ;;
@@ -79,11 +80,18 @@ done
         self.assertNotEqual(code, 0)
         self.assertFalse(report["passed"])
 
+    def test_arm_failure_keeps_independent_result(self):
+        code, report = self.invoke("arm12")
+        self.assertNotEqual(code, 0)
+        self.assertFalse(report["passed"])
+        self.assertEqual([(step["command"], step["passed"]) for step in report["checks"][2:]],
+                         [(["make", "check-arm-12"], False), (["make", "check-arm-13"], True)])
+
     def test_complete_run(self):
         code, report = self.invoke("ok")
         self.assertEqual(code, 0)
         self.assertEqual(report["compiler"], "Apple clang 21.0.0")
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
-        self.assertEqual(len(report["checks"]), 5)
-        self.assertEqual(report["checks"][3]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))
+        self.assertEqual(len(report["checks"]), 6)
+        self.assertEqual(report["checks"][4]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))
