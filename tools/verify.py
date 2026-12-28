@@ -18,6 +18,7 @@ CHECKS = (
     ("check-arm-13", 0, "static analysis", "1.3 shared tree compilation only, unrelocated"),
     ("test-arm-failure", 1, "static analysis", "Controlled 1.2 compile failure and independent 1.3 output"),
     ("check-offline", 3, "simulation verified", "Sandbox controls, guided flow and demo engine"),
+    ("test-arm-spring", 1, "emulation verified", "Unicorn 2.1.4 Cortex-A7 Thumb, NOVA_FW=13, 26 spring cases"),
     ("test-sanitize", 1, "simulation verified", "Sanitized host display, spring and simulator"),
 )
 
@@ -69,6 +70,8 @@ def run_check(target, expected, evidence, scope):
             summaries += 1
             total = None
     passed = child.returncode == 0 and valid and summaries == expected and total is None
+    if target == "test-arm-spring":
+        passed &= ran_total == 5 and skipped_total == 0
     # Multiple failing subtests can belong to a single test method.
     counts = dict(ran=ran_total, failure_events=failure_events, skipped=skipped_total,
                   passed=ran_total - skipped_total if passed else None)

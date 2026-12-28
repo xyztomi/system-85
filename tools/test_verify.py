@@ -30,6 +30,11 @@ check-arm-12) if [ "$MODE" = arm12 ]; then exit 2; fi; exit 0 ;;
 test-arm-failure) if [ "$MODE" = missing_control ]; then exit 0; fi; n=1 ;;
 check) n=4 ;;
 check-offline) n=3 ;;
+test-arm-spring)
+    if [ "$MODE" = missing_spring ]; then exit 0; fi
+    echo 'Ran 5 tests in 0.1s'
+    if [ "$MODE" = skip_spring ]; then echo 'OK (skipped=1)'; else echo 'OK'; fi
+    exit 0 ;;
 test-sanitize) n=1 ;;
 *) exit 0 ;;
 esac
@@ -97,6 +102,16 @@ done
         self.assertEqual(report["checks"][-1]["command"], ["make", "test-arm-failure"])
         self.assertFalse(report["passed"])
 
+    def test_missing_emulation_summary_fails_verification(self):
+        code, report = self.invoke("missing_spring")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["checks"][-1]["command"], ["make", "test-arm-spring"])
+
+    def test_skipped_spring_control_fails_verification(self):
+        code, report = self.invoke("skip_spring")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["checks"][-1]["evidence"], "unverified")
+
     def test_complete_run(self):
         code, report = self.invoke("ok")
         self.assertEqual(code, 0)
@@ -104,5 +119,5 @@ done
         self.assertEqual(report["arm_compiler"], "clang 19.1.2")
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
-        self.assertEqual(len(report["checks"]), 7)
+        self.assertEqual(len(report["checks"]), 8)
         self.assertEqual(report["checks"][5]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))
