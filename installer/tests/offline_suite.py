@@ -94,10 +94,25 @@ if __name__ == "__main__":
     if refused.returncode != 1 or b"Live engine forbidden" not in refused.stderr or refused.stdout:
         raise SystemExit("Missing --demo did not fail before engine startup")
     print("Offline isolation probes passed (parent and child)", flush=True)
-    # The two dry-run card layout tests read this checked-in test fixture.
-    loader = Path(os.environ["GX80_REPO"]) / "loader"
-    loader.mkdir()
-    shutil.copyfile(Path(__file__).resolve().parents[1] / "project/loader/payload_a.bin", loader / "payload_a.bin")
+    direct = subprocess.run([sys.executable, "-B", "-m", "unittest", "offline_lifecycle"],
+                            capture_output=True, timeout=10)
+    if direct.returncode != 1 or b"Lifecycle requires offline probes" not in direct.stderr or direct.stdout:
+        raise SystemExit("Direct lifecycle invocation did not refuse before replay")
+    direct = subprocess.run([sys.executable, "-B", "-c",
+                             "from virtual_camera import Card, replay; replay(Card(), ('start',))"],
+                            capture_output=True, timeout=10)
+    if (direct.returncode != 1 or direct.stdout
+            or not direct.stderr.rstrip().endswith(b"RuntimeError: Lifecycle requires offline probes")):
+        raise SystemExit("Direct replay did not refuse without isolation probes")
+    import virtual_camera
+    virtual_camera.probes_passed = True
+    from offline_config import LIFECYCLE, OFFLINE_MODULES
+    focused = sys.argv[2:] == ["--lifecycle"]
+    if not focused:
+        # The two dry-run card layout tests read this checked-in test fixture.
+        loader = Path(os.environ["GX80_REPO"]) / "loader"
+        loader.mkdir()
+        shutil.copyfile(Path(__file__).resolve().parents[1] / "project/loader/payload_a.bin", loader / "payload_a.bin")
     optional = {
         "test_flow.TestDryRun.test_dry_run_both_versions_write_nothing",
         "test_flow.TestEndToEndReplay.test_replayed_install_both_versions",
@@ -110,7 +125,8 @@ if __name__ == "__main__":
         "test_flow.TestRamKeyBuiltin.test_unexpected_block_writes_nothing",
         "test_flow.TestUninstall.test_removes_nova_from_an_installed_camera",
     }
-    for module in ("test_flow", "test_engine"):
+    modules = (LIFECYCLE,) if focused else OFFLINE_MODULES
+    for module in modules:
         suite = unittest.defaultTestLoader.loadTestsFromName(module)
         result = unittest.TextTestRunner(verbosity=2).run(suite)
         unexpected = [case.id() for case, _ in result.skipped if case.id() not in optional]

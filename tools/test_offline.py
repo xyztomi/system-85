@@ -1,4 +1,5 @@
-"""Exercise the real launcher with an inert scenario in a disposable checkout."""
+"""Exercise the real launcher in a disposable checkout."""
+from contextlib import suppress
 import os
 from pathlib import Path
 import select
@@ -10,6 +11,7 @@ import tempfile
 import time
 import unittest
 
+TEMP_ROOT = "/private/tmp"
 TOOLS = Path(__file__).resolve().parent
 SCENARIO = """
 import os, subprocess, sys
@@ -25,7 +27,7 @@ subprocess.run([sys.argv[1], '-c', 'import os,time; print(os.getpid(), flush=Tru
 
 class OfflineLauncher(unittest.TestCase):
     def setUp(self):
-        checkout = tempfile.TemporaryDirectory(dir="/private/tmp")
+        checkout = tempfile.TemporaryDirectory(dir=TEMP_ROOT)
         self.addCleanup(checkout.cleanup)
         root = Path(checkout.name)
         tools = root / "tools"
@@ -38,12 +40,79 @@ class OfflineLauncher(unittest.TestCase):
         self.script = tests / "offline_suite.py"
         self.script.write_text(SCENARIO)
         self.command = [sys.executable, "-I", str(tools / "offline.py")]
-        self.env = dict(os.environ, GX80_REPO=str(root), GX80_LIBUSB=str(root / "usb"),
-                        GX80_WORKDIR=str(root), GX80_DATADIR=str(root), GX80_BACKUPDIR=str(root))
+        self.env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
+        self.env.update(GX80_REPO=str(root), GX80_LIBUSB=str(root / "usb"), GX80_WORKDIR=str(root),
+                        GX80_DATADIR=str(root), GX80_BACKUPDIR=str(root))
+
+    def run_control(self, command, timeout=30):
+        with subprocess.Popen(command, cwd=self.profile.parents[1], env=self.env, start_new_session=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except BaseException:
+                # Allow the launcher to reap its separate sandbox session before escalation.
+                with suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGTERM)
+                try:
+                    process.communicate(timeout=3)
+                except subprocess.TimeoutExpired:
+                    with suppress(ProcessLookupError):
+                        os.killpg(process.pid, signal.SIGKILL)
+                raise
+            return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+
+    def prepare_lifecycle(self):
+        root = self.profile.parents[1]
+        shutil.copy(TOOLS.parent / "Makefile", root)
+        shutil.copy(TOOLS / "offline.sb", self.profile)
+        installer = TOOLS.parent / "installer"
+        package = installer / "gx80inst"
+        self.assertFalse(package.is_symlink())
+        destination = root / "installer/gx80inst"
+        destination.mkdir()
+        for source in package.glob("*.py"):
+            shutil.copy(source, destination, follow_symlinks=False)
+        for name in ("offline_config", "offline_suite", "offline_engine", "offline_lifecycle", "virtual_camera"):
+            source = installer / "tests" / f"{name}.py"
+            self.assertFalse(source.is_symlink())
+            shutil.copy(source, self.script.parent)
+
+    def test_focused_target_runs_only_lifecycle_after_probes(self):
+        self.prepare_lifecycle()
+        result = self.run_control(["make", "test-lifecycle"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
+        self.assertIn("Virtual camera initial", result.stdout)
+        self.assertEqual(result.stderr.count("Ran "), 1)
+        self.assertNotIn("test_flow.", result.stderr)
+        self.assertNotIn("test_engine.", result.stderr)
+
+    def test_replay_guard_is_checked_independently_of_unittest(self):
+        self.prepare_lifecycle()
+        model = self.script.with_name("virtual_camera.py")
+        model.write_text(model.read_text().replace("    require_isolation()\n", ""))
+        result = self.run_control([*self.command, "--lifecycle"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Direct replay did not refuse", result.stderr)
+        self.assertNotIn("Virtual camera initial", result.stdout)
+
+    def test_stalled_lifecycle_controls_reap_sandbox(self):
+        self.prepare_lifecycle()
+        self.script.write_text(SCENARIO + INTERRUPT)
+        for command in (["make", "test-lifecycle"], [*self.command, "--lifecycle"]):
+            with self.subTest(command=command):
+                with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                    self.run_control(command, timeout=2)
+                output = caught.exception.stdout
+                assert output is not None
+                workspace, pid = output.decode().splitlines()[-2:]
+                self.assertEqual(Path(workspace).parent, Path("/private/tmp"))
+                self.assertFalse(Path(workspace).exists())
+                self.assert_child_gone(int(pid))
 
     def test_missing_profile_stops_before_scenario(self):
         self.script.write_text("print('started')")
-        result = subprocess.run(self.command, env=self.env, capture_output=True, text=True, timeout=10)
+        result = self.run_control(self.command, timeout=10)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Offline sandbox profile unavailable", result.stderr)
         self.assertEqual(result.stdout, "")
@@ -52,15 +121,15 @@ class OfflineLauncher(unittest.TestCase):
         # Only the inert checkout gets a grant to this single temporary marker.
         policy = (TOOLS / "offline.sb").read_text()
         self.profile.write_text(policy + '(allow file-read* (literal (param "DISK_MARKER")))\n')
-        result = subprocess.run(self.command, env=self.env, capture_output=True, text=True, timeout=10)
+        result = self.run_control(self.command, timeout=10)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Isolation failure: sibling file accessible", result.stderr)
         self.assertEqual(result.stdout, "")
 
     def test_success_removes_workspace(self):
         shutil.copy(TOOLS / "offline.sb", self.profile)
-        result = subprocess.run(self.command, env=self.env, check=True, stdout=subprocess.PIPE,
-                                text=True, timeout=10)
+        result = self.run_control(self.command, timeout=10)
+        result.check_returncode()
         root = Path(result.stdout.strip())
         self.assertEqual(root.parent, Path("/private/tmp"))
         self.assertFalse(root.exists())
@@ -69,6 +138,15 @@ class OfflineLauncher(unittest.TestCase):
         for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             with self.subTest(signal=sig):
                 self.check_interrupt(sig)
+
+    def test_repeated_signal_does_not_interrupt_cleanup(self):
+        # Make may forward a signal already delivered to the process group.
+        launcher = self.profile.with_name("offline.py")
+        kill = "os.killpg(process.pid, signal.SIGKILL)"
+        source = launcher.read_text()
+        self.assertIn(kill, source)
+        launcher.write_text(source.replace(kill, kill + "\n            os.kill(os.getpid(), signal.SIGTERM)"))
+        self.check_interrupt(signal.SIGINT)
 
     def check_interrupt(self, sig):
         shutil.copy(TOOLS / "offline.sb", self.profile)
@@ -87,15 +165,29 @@ class OfflineLauncher(unittest.TestCase):
             process.communicate(timeout=10)
             self.assertEqual(process.returncode, 128 + sig)
             self.assertFalse(root.exists())
-            # The OS may still be reaping the orphan after pipe closure.
-            for _ in range(100):
-                try:
-                    os.kill(child, 0)
-                except ProcessLookupError:
-                    return
-                time.sleep(0.01)
-            self.fail("Isolated child survived interruption")
+            self.assert_child_gone(child)
+
+    def assert_child_gone(self, child):
+        # The OS may still be reaping the orphan after pipe closure.
+        for _ in range(100):
+            try:
+                os.kill(child, 0)
+            except ProcessLookupError:
+                return
+            time.sleep(0.01)
+        self.fail("Isolated child survived interruption")
 
 
 if __name__ == "__main__":
-    unittest.main()
+    # Unwind the disposable checkouts even if Make cancels during fixture setup.
+    def cancel(signum, frame):
+        for sig in signals:
+            signal.signal(sig, signal.SIG_IGN)
+        raise KeyboardInterrupt
+
+    signals = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
+    for sig in signals:
+        signal.signal(sig, cancel)
+    with tempfile.TemporaryDirectory(dir=TEMP_ROOT) as session:
+        TEMP_ROOT = session
+        unittest.main()
