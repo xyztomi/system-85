@@ -22,7 +22,7 @@ CHECKS = (
     ("check-arm-12", 0, "static analysis", "1.2 shared tree compilation only"),
     ("check-arm-13", 0, "static analysis", "1.3 shared tree compilation only, unrelocated"),
     ("test-arm-failure", 1, "static analysis", "Controlled 1.2 compile failure and independent 1.3 output"),
-    ("check-offline", 3, "simulation verified", "Sandbox controls, guided flow and demo engine"),
+    ("check-offline", 4, "simulation verified", "Sandbox controls, virtual camera lifecycle, guided flow and demo engine"),
     ("test-arm-spring", 1, "emulation verified", f"Unicorn {UNICORN} Cortex-A7 Thumb, NOVA_FW=13, 26 spring cases"),
     ("test-spring-controls", 1, "simulation verified", "Spring entry points, skip refusal and cancellation"),
     ("test-sanitize", 1, "simulation verified", "Sanitized host display, spring and simulator"),

@@ -35,7 +35,7 @@ finish:
 typecheck:
 	@test -f developer/out/spring-deps/unicorn/__init__.py && test -f developer/out/spring-deps/elftools/elf/elffile.py || { echo "Missing spring dependencies. Run make setup-spring first."; exit 1; }
 	uvx ty@1.5.0 check --extra-search-path developer/out/spring-deps --extra-search-path installer/tests tools/arm_spring.py tools/spring_config.py tools/test_spring_workflow.py
-	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/verify.py tools/test_verify.py tools/check_arm.py tools/test_arm.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/verify.py tools/test_verify.py tools/check_arm.py tools/test_arm.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py installer/tests/virtual_camera.py installer/tests/offline_lifecycle.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest

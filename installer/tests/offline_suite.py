@@ -110,7 +110,7 @@ if __name__ == "__main__":
         "test_flow.TestRamKeyBuiltin.test_unexpected_block_writes_nothing",
         "test_flow.TestUninstall.test_removes_nova_from_an_installed_camera",
     }
-    for module in ("test_flow", "test_engine"):
+    for module in ("offline_lifecycle", "test_flow", "test_engine"):
         suite = unittest.defaultTestLoader.loadTestsFromName(module)
         result = unittest.TextTestRunner(verbosity=2).run(suite)
         unexpected = [case.id() for case, _ in result.skipped if case.id() not in optional]

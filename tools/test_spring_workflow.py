@@ -99,7 +99,7 @@ case "$1" in
         echo "$PPID" > reporter
         exec python3 -I tools/test_spring_workflow.py SpringWorkflow.test_interrupt_compiler_tree ;;
     check) n=4 ;;
-    check-offline) n=3 ;;
+    check-offline) n=4 ;;
     test-arm-failure) n=1 ;;
     *) exit 0 ;;
 esac

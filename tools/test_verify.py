@@ -29,7 +29,7 @@ case "$1" in
 check-arm-12) if [ "$MODE" = arm12 ]; then exit 2; fi; exit 0 ;;
 test-arm-failure) if [ "$MODE" = missing_control ]; then exit 0; fi; n=1 ;;
 check) n=4 ;;
-check-offline) n=3 ;;
+check-offline) n=4 ;;
 test-spring-controls)
     echo 'Ran 5 tests in 0.1s'
     echo OK
@@ -46,9 +46,10 @@ if [ "$1" = check-offline ]; then
     case "$MODE" in
     fail) echo 'Ran 3 tests in 0.1s'; echo 'FAILED (failures=1, skipped=1)'; exit 2 ;;
     empty) exit 0 ;;
+    missing_lifecycle) n=3 ;;
     truncated) echo 'Ran 1 test in 0.1s' ;;
     subtests) echo 'Ran 2 tests in 0.1s'; echo 'FAILED (failures=3)'; exit 2 ;;
-    skip) echo 'Ran 1 test in 0.1s'; echo 'OK (skipped=1)'; n=2 ;;
+    skip) echo 'Ran 1 test in 0.1s'; echo 'OK (skipped=1)'; n=3 ;;
     esac
 fi
 while [ "$n" -gt 0 ]; do
@@ -66,7 +67,7 @@ done
             self.assertEqual("private-marker" in result.stdout + result.stderr, verbose)
             self.assertIn("typecheck PASS", result.stdout)
             if mode == "ok":
-                self.assertIn("check-offline PASS (9 tests, 3 skipped)", result.stdout)
+                self.assertIn("check-offline PASS (12 tests, 4 skipped)", result.stdout)
             return result.returncode, json.loads(report.read_text())
 
     def test_failure_is_recorded(self):
@@ -86,6 +87,12 @@ done
         code, report = self.invoke("truncated")
         self.assertNotEqual(code, 0)
         self.assertFalse(report["passed"])
+
+    def test_missing_lifecycle_summary_fails_verification(self):
+        code, report = self.invoke("missing_lifecycle")
+        self.assertNotEqual(code, 0)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["checks"][-1]["command"], ["make", "check-offline"])
 
     def test_empty_offline_output_is_not_evidence(self):
         code, report = self.invoke("empty")
@@ -133,4 +140,4 @@ done
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
         self.assertEqual(len(report["checks"]), 9)
-        self.assertEqual(report["checks"][5]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))
+        self.assertEqual(report["checks"][5]["unittest"], dict(ran=12, passed=8, failure_events=0, skipped=4))

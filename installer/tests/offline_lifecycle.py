@@ -1,0 +1,83 @@
+"""Required virtual camera scenarios loaded by offline_suite after isolation probes."""
+import unittest
+
+from virtual_camera import Card, replay
+
+
+class Lifecycle(unittest.TestCase):
+    def test_invalid_actions_leave_power_and_storage_unchanged(self):
+        initial, edit, stop, unsupported = replay(Card(), ("edit", "shutdown", "flash"))
+        for step in (edit, stop, unsupported):
+            self.assertEqual(step.result, "refused")
+            self.assertEqual(step.state, initial.state)
+
+    def test_only_saved_theme_survives_restart(self):
+        actions = ("start", "edit", "shutdown", "start", "edit", "close", "shutdown", "start")
+        trace = replay(Card(), actions)
+        for step in trace:
+            print(f"Virtual camera {step.action} -> {step.result} {step.state}", flush=True)
+        self.assertEqual([step.action for step in trace], ["initial", *actions])
+        self.assertEqual([step.state.theme for step in trace], [None, 4, 1, None, 4, 1, 1, None, 1])
+        self.assertEqual(trace[2].state.interface, "menu")
+        self.assertEqual(trace[3].state.card, Card())
+        self.assertEqual(trace[6].result, "saved")
+        self.assertEqual(trace[7].state.card, Card(1))
+        self.assertEqual(trace[8].state.interface, "shooting")
+        self.assertEqual(trace, replay(Card(), actions))
+
+    def test_storage_failures_and_replacement(self):
+        original = Card(0, read_only=True)
+        damaged = Card(corrupt=True)
+        actions = ("start", "edit", "close", "shutdown", "start", "shutdown",
+                   damaged, "start", "shutdown", Card(2), "start")
+        trace = replay(original, actions)
+        self.assertEqual(trace[1].state.theme, 0)
+        self.assertEqual(trace[3].result, "read-only")
+        self.assertEqual(trace[3].state.card, original)
+        self.assertEqual(trace[5].state.theme, 0)
+        self.assertEqual(trace[8].result, "corrupt")
+        self.assertEqual(trace[8].state.theme, 4)
+        self.assertEqual(trace[9].state.card, damaged)
+        self.assertEqual(trace[-1].state.theme, 2)
+        self.assertEqual(trace, replay(original, actions))
+
+    def test_card_removal_changes_interface_only(self):
+        saved = replay(Card(), ("start", "edit", "close", "shutdown"))[-1].state.card
+        assert saved is not None
+        self.assertEqual(saved, Card(1))
+        actions = ("start", "remove", Card(3), "start", "shutdown", "remove",
+                   "start", "edit", "shutdown", Card(empty=True), "start", "shutdown", saved, "start")
+        trace = replay(saved, actions)
+        for step in trace[2:5]:
+            self.assertEqual(step.result, "refused")
+            self.assertEqual(step.state, trace[1].state)
+        self.assertIsNone(trace[6].state.card)
+        self.assertEqual(trace[7].result, "missing")
+        self.assertEqual(trace[8].result, "refused")
+        self.assertEqual(trace[11].result, "empty")
+        for step in (trace[7], trace[11]):
+            self.assertEqual(step.state.interface, "stock")
+            self.assertIsNone(step.state.theme)
+        self.assertTrue(all(step.state.preparation == "prepared" for step in trace))
+        self.assertEqual(trace[-1].state, trace[1].state)
+        self.assertEqual(replay(Card(), ("start",))[-1].state.theme, 4)
+        self.assertEqual(trace, replay(saved, actions))
+
+    def test_unknown_preparation_survives_restart_without_retry(self):
+        actions = ("start", "edit", "close", "shutdown", "remove", "start", "flash")
+        trace = replay(Card(2), actions, preparation="unknown")
+        self.assertEqual([step.result for step in trace[1:]],
+                         ["unknown", "refused", "refused", "stopped", "removed", "unknown", "refused"])
+        self.assertTrue(all(step.state.preparation == "unknown" for step in trace))
+        self.assertTrue(all(step.state.theme is None for step in trace))
+        self.assertEqual(trace[4].state, trace[0].state)
+        self.assertEqual(trace[-1].state.interface, "unknown")
+        self.assertEqual(trace, replay(Card(2), actions, preparation="unknown"))
+
+    def test_invalid_fixtures_cannot_imply_a_valid_boot(self):
+        with self.assertRaises(ValueError):
+            replay(Card(), ("start",), preparation="unsupported")
+        with self.assertRaises(ValueError):
+            Card(2, empty=True)
+        with self.assertRaises(ValueError):
+            Card(5)
