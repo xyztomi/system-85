@@ -9,7 +9,7 @@ import unittest
 
 
 class HostEvidence(unittest.TestCase):
-    def invoke(self, mode):
+    def invoke(self, mode, verbose=False):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             # Synthetic Git responses keep fixture commits out of the contributor checkout.
@@ -30,6 +30,10 @@ check-arm-12) if [ "$MODE" = arm12 ]; then exit 2; fi; exit 0 ;;
 test-arm-failure) if [ "$MODE" = missing_control ]; then exit 0; fi; n=1 ;;
 check) n=4 ;;
 check-offline) n=3 ;;
+test-spring-controls)
+    echo 'Ran 4 tests in 0.1s'
+    echo OK
+    exit 0 ;;
 test-arm-spring)
     if [ "$MODE" = missing_spring ]; then exit 0; fi
     echo 'Ran 5 tests in 0.1s'
@@ -56,9 +60,13 @@ done
             make.chmod(0o700)
             result = subprocess.run([sys.executable, str(Path(__file__).with_name("verify.py").resolve())],
                                     cwd=root, env=dict(os.environ, PATH=temp + os.pathsep + os.environ["PATH"],
-                                                       MODE=mode), capture_output=True, text=True)
+                                                       MODE=mode, VERBOSE=str(int(verbose))), capture_output=True, text=True)
             report = root / "developer/out/verification.json"
             self.assertNotIn("private-marker", report.read_text())
+            self.assertEqual("private-marker" in result.stdout + result.stderr, verbose)
+            self.assertIn("typecheck PASS", result.stdout)
+            if mode == "ok":
+                self.assertIn("check-offline PASS (9 tests, 3 skipped)", result.stdout)
             return result.returncode, json.loads(report.read_text())
 
     def test_failure_is_recorded(self):
@@ -112,6 +120,11 @@ done
         self.assertNotEqual(code, 0)
         self.assertEqual(report["checks"][-1]["evidence"], "unverified")
 
+    def test_verbose_output_stays_out_of_report(self):
+        code, report = self.invoke("ok", verbose=True)
+        self.assertEqual(code, 0)
+        self.assertTrue(report["passed"])
+
     def test_complete_run(self):
         code, report = self.invoke("ok")
         self.assertEqual(code, 0)
@@ -119,5 +132,5 @@ done
         self.assertEqual(report["arm_compiler"], "clang 19.1.2")
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
-        self.assertEqual(len(report["checks"]), 8)
+        self.assertEqual(len(report["checks"]), 9)
         self.assertEqual(report["checks"][5]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))

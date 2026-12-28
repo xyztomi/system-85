@@ -6,6 +6,7 @@ import sys
 import unittest
 
 from offline_suite import probe
+from spring_config import PYELFTOOLS, REQUIRED_TESTS, UNICORN
 
 probe()
 sys.path.insert(0, sys.argv[1])
@@ -18,7 +19,7 @@ from unicorn.arm_const import (UC_CPU_ARM_CORTEX_A7, UC_ARM_REG_LR, UC_ARM_REG_P
                                UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_SP)
 
 
-if unicorn.__version__ != "2.1.4" or elftools.__version__ != "0.32":
+if unicorn.__version__ != UNICORN or elftools.__version__ != PYELFTOOLS:
     raise SystemExit("Unexpected ARM dependencies. Run make setup-spring.")
 
 Q = 65536
@@ -158,5 +159,5 @@ class Controls(unittest.TestCase):
 
 
 result = unittest.main(argv=[sys.argv[0]], exit=False).result
-if not result.wasSuccessful() or result.testsRun != 5 or result.skipped:
-    raise SystemExit("ARM spring verification requires five passing tests without skips")
+if not result.wasSuccessful() or result.testsRun != REQUIRED_TESTS or result.skipped:
+    raise SystemExit(f"ARM spring verification requires {REQUIRED_TESTS} passing tests without skips")
