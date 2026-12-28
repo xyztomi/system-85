@@ -48,6 +48,15 @@ class OfflineLauncher(unittest.TestCase):
         self.assertIn("Offline sandbox profile unavailable", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_probe_rejects_readable_synthetic_disk(self):
+        # Only the inert checkout gets a grant to this single temporary marker.
+        policy = (TOOLS / "offline.sb").read_text()
+        self.profile.write_text(policy + '(allow file-read* (literal (param "DISK_MARKER")))\n')
+        result = subprocess.run(self.command, env=self.env, capture_output=True, text=True, timeout=10)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Isolation failure: sibling file accessible", result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_success_removes_workspace(self):
         shutil.copy(TOOLS / "offline.sb", self.profile)
         result = subprocess.run(self.command, env=self.env, check=True, stdout=subprocess.PIPE,

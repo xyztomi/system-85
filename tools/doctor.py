@@ -5,6 +5,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,25 +38,73 @@ def report_fixtures():
         print("Optional firmware", profile["id"], "candidate found" if found else "missing")
 
 
-def check_host_run(sha):
+def verify_delivery(number, reviewed, sha):
+    fields = "state,baseRefName,headRefName,headRefOid,mergeCommit,closingIssuesReferences"
+    pr = json.loads(run("gh", "pr", "view", str(number), "-R", REPO, "--json", fields))
+    require(pr["state"] == "MERGED" and pr["baseRefName"] == "main"
+            and pr["mergeCommit"]["oid"] == sha, "Expected the PR merge at the tip of main")
+    require(pr["headRefOid"] == reviewed and run("git", "rev-parse", "HEAD^2") == reviewed,
+            "Merge does not contain the reviewed head as second parent")
+    branch = pr["headRefName"]
+    require(branch and branch not in run("git", "branch", "--format=%(refname:short)").splitlines()
+            and not run("git", "ls-remote", "--heads", "origin", f"refs/heads/{branch}"),
+            f"Check local and remote branch cleanup for {branch}")
+    for issue in pr["closingIssuesReferences"]:
+        repo = issue["repository"]
+        require(repo["owner"]["login"] + "/" + repo["name"] == REPO, "Check external issue manually")
+        ticket = str(issue["number"])
+        require(run("gh", "issue", "view", ticket, "-R", REPO, "--json", "state", "--jq", ".state")
+                == "CLOSED", f"Issue #{ticket} still open")
+    print(f"Verified PR #{number} at {sha}")
+
+
+def report_unblocked():
+    issues = json.loads(run("gh", "issue", "list", "-R", REPO, "--state", "open", "--limit", "500",
+                            "--json", "number,title,parent,blockedBy"))
+    print("Unblocked children of #31:")
+    for issue in issues:
+        if (issue["parent"] or {}).get("number") != 31:
+            continue
+        blockers = issue["blockedBy"]
+        require(len(blockers["nodes"]) == blockers["totalCount"], "Incomplete blocker list")
+        if all(item["state"] == "CLOSED" for item in blockers["nodes"]):
+            print(f"#{issue['number']} {issue['title']}")
+
+
+def check_host_run(sha, wait=False):
+    deadline = time.monotonic() + 900
+    while True:
+        latest = host_run(sha)
+        if latest and latest["status"] == "completed":
+            require(latest["conclusion"] == "success", f"Host checks {latest['conclusion']} at {latest['url']}")
+            print("Host checks passed:", latest["url"])
+            return
+        status = f"{latest['status']} at {latest['url']}" if latest else f"No Host checks push run for {sha}"
+        require(wait and time.monotonic() < deadline, f"{status}. Retry make finish when complete.")
+        print(status, flush=True)
+        time.sleep(15)
+
+
+def host_run(sha):
     runs = json.loads(run("gh", "run", "list", "-R", REPO, "--workflow", "host.yml",
                           "--branch", "main", "--event", "push", "--commit", sha,
                           "--limit", "1", "--json", "headSha,status,conclusion,url"))
-    require(runs, f"No Host checks push run found for main {sha}. Retry make finish.")
+    if not runs:
+        return None
     latest = runs[0]
     require(latest["headSha"] == sha, f"Host checks returned a different commit than {sha}")
-    status = latest["status"]
-    url = latest["url"]
-    require(status == "completed", f"Host checks {status} at {url}. Retry make finish when complete.")
-    conclusion = latest["conclusion"]
-    require(conclusion == "success", f"Host checks {conclusion} at {url}")
-    print("Host checks passed:", url)
+    return latest
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--finish", action="store_true")
+    parser.add_argument("--pr", type=int)
+    parser.add_argument("--reviewed")
     args = parser.parse_args()
+    if args.pr is not None or args.reviewed is not None:
+        require(args.finish and args.pr and args.pr > 0 and args.reviewed,
+                "Use --finish --pr NUMBER --reviewed FULL_SHA together")
     for tool in ("cc", "make", "git", "gh"):
         require(shutil.which(tool), f"Missing {tool}")
     require(sys.version_info >= (3, 11), "Use Python 3.11 or newer")
@@ -83,8 +132,15 @@ def main():
         require(not leftover, f"Review merged local branches: {sorted(leftover)}")
         print("Remaining local branches:", run("git", "branch", "--format=%(refname:short)"))
         print("Open pull requests:", run("gh", "pr", "list", "-R", REPO) or "none")
-        print("Open issues:", run("gh", "issue", "list", "-R", REPO) or "none")
-        check_host_run(remote)
+        if args.pr:
+            verify_delivery(args.pr, args.reviewed, remote)
+            check_host_run(remote, wait=True)
+            require(run("git", "ls-remote", "--exit-code", "origin", "refs/heads/main").split()[0] == remote,
+                    "GitHub main moved during verification")
+            report_unblocked()
+        else:
+            print("Open issues:", run("gh", "issue", "list", "-R", REPO) or "none")
+            check_host_run(remote)
 
 
 if __name__ == "__main__":

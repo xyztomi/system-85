@@ -60,3 +60,34 @@ This boundary applies to this command. The existing host checks and manual insta
 - Simulation on macOS 27.2.1 with Python 3.15.3 ran 54 guided flow and demo tests with 44 passes and 10 fixture skips. A deliberately failing test in a temporary checkout propagated a nonzero result. A nested launch refused before test execution. Hosted macOS results remain pending.
 - `make check-arm` compiled 38 objects per configuration with Apple Clang 21. The camera settings objects differed between configurations. A temporary copy missing tramp.S failed compilation. These are compile checks on the shared tree. The full 1.3 source rewrite still needs separate relocation inputs.
 - A local read-only comparison of the owner-supplied GX85_V13.bin with the [target manifest](../installer/data/targets.json) matched the 1.3 entry named GX80_V13.bin in both size (75,681,792 bytes) and SHA-256. No package is needed for the offline suite. This observation supports package identity only.
+
+## Maintainer verification experiment
+
+Static review at fe6575a after [PR #45](https://github.com/xyztomi/system-85/pull/45). The [host workflow](../.github/workflows/host.yml) runs five separate local targets plus desktop, handbook and artifact steps. Local Python 3.15.3 unittest output for those targets had four host summaries, three offline summaries and one sanitizer summary. Compiler checks have no case counts. The first isolation review found a missing revision and two lookup paths sharing a marker. [Isolation evidence](agents/offline-isolation.md) describes the resulting controls. The [finish command](../tools/doctor.py) checks the main push run once. Read-only GitHub CLI inspection confirmed that PR #45 exposes the head and merge commits and closing references, but those references omit issue state.
+
+Predict that a fake Make executable can produce an unsuccessful or incomplete suite that a host report detects without retaining its raw private output. Compare totals against known synthetic counts and the standalone commands. In the inert launcher fixture only, allow one disposable sibling marker and require the normal probe to refuse before the sentinel. Keep device and service denials intact. Use simulated GitHub responses for pending runs, mismatched commits, open issues and leftover branches. Stop on unexpected access, false success or leaked output. The host report has no results for future virtual camera, seeded faults or ARM execution. [#42](https://github.com/xyztomi/system-85/issues/42) still depends on those inputs.
+
+### Local host report
+
+Run `make verify` from a trusted local macOS checkout with the [host prerequisites](../CONTRIBUTING.md#verification) and default paths. Cache the pinned type checker with `make typecheck` before going offline. The [reporter](../tools/verify.py) runs typecheck, check, check-arm, check-offline and test-sanitize serially. Only the isolated installer stage runs under the offline sandbox. Desktop, handbook, CI artifacts and merge enforcement remain separate.
+
+Read `developer/out/verification.json` after the command exits. Each attempt replaces the previous report. The report records the starting revision and dirty flag, host and compiler versions, commands, elapsed seconds, exit codes, evidence scope and unittest counts. A dirty run cannot identify the exact source from the revision alone. Re-run on a clean commit for review. The runner stops at the first failure or incomplete set of summaries. Later steps have no result. A null unittest section means no summary was collected. On failure the pass count stays unknown because several subtest failure events can belong to one method. Only a recognized compiler name and numeric version are retained. Compiled checks and simulator frame comparisons contribute command status only. Keep the expected summary counts in sync with the Make targets. Only the installer suite checks individual optional skips against its allowlist.
+
+For temporary scripts, raw logs and review briefs, use a fresh private directory for each session. Use Python's `tempfile.TemporaryDirectory(dir="/private/tmp")` in a context manager for a single experiment. For a shell session, use a subshell with a private directory and an exit trap after verifying that the directory was created.
+
+```sh
+(
+    session=$(mktemp -d /private/tmp/system85.XXXXXXXX) || exit 1
+    readonly session
+    trap 'rm -rf -- "$session"' EXIT
+    # Keep temporary scripts and logs in "$session". Extract sanitized results before exit.
+)
+```
+
+Keep raw output outside the report and checkout.
+
+### Delivery verification
+
+After an approved merge commit, sync main and clean up the merged branches. Use the reviewed 40-character head SHA recorded before merging. For example, at the merge of PR #45 the command was `make finish PR=45 REVIEWED=eba98bd45a7dea32f8ce4636bca60553e9476aea`.
+
+The read-only check requires that merge at the tip of main with the reviewed head as its second parent. It checks the task branch locally and on origin, verifies closing references returned by GitHub, waits up to 15 minutes for the matching main push workflow and lists open children of #31 with no open blockers. It cannot verify squash or rebase merges. Plain `make finish` retains its immediate main check.
