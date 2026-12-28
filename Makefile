@@ -33,7 +33,7 @@ finish:
 	python3 tools/doctor.py --finish $(if $(or $(PR),$(REVIEWED)),--pr "$$PR" --reviewed "$$REVIEWED")
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/verify.py tools/test_verify.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/verify.py tools/test_verify.py tools/check_arm.py tools/test_arm.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest
@@ -72,20 +72,14 @@ check-offline:
 	python3 -I tools/offline.py
 
 # Compile the shared tree only. The release relocation step needs private inputs.
-check-arm: check-arm-12 check-arm-13
-ARM_REQUIRED := assets can cube disp expo feat filmdb fw fwdisp g9_ae g9_afscope g9_camset g9_fnx \
-	g9_folder g9_night g9_rating g9grain g9menu gfx grain hud i18n looks lut3d lutc menu monograin \
-	native natmenu opengate ovl pages pstyle s9menu theme2 ui usbcam
-check-arm-12 check-arm-13: check-arm-%: $(addsuffix .c,$(addprefix developer/src/,$(ARM_REQUIRED))) developer/src/tramp.S
-	@echo "Cortex-A7 NOVA_FW=$* (compile only, unrelocated)"
-	mkdir -p developer/out/arm/$*
-	cd developer/out/arm/$* && clang --target=armv7a-none-eabi -mthumb -mcpu=cortex-a7 -mfloat-abi=soft \
-		-O3 -ffreestanding -fno-builtin -nostdlib -fno-unwind-tables -fno-asynchronous-unwind-tables \
-		-fno-pic -mno-unaligned-access -ffunction-sections -fdata-sections -I../../../sdk -I../../../src \
-		-DNOVA_FW=$* -c ../../../src/*.c ../../../src/tramp.S
+check-arm:
+	$(MAKE) -k check-arm-12 check-arm-13
+
+check-arm-12 check-arm-13: check-arm-%:
+	python3 -I tools/check_arm.py $*
 
 test: test-display test-spring test-packaging
-	cd tools && python3 -m unittest test_doctor test_verify test_check_docs test_languages test_verify_pages
+	cd tools && python3 -m unittest test_arm test_doctor test_verify test_check_docs test_languages test_verify_pages
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:

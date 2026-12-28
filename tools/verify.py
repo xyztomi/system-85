@@ -14,7 +14,8 @@ REPORT = Path("developer/out/verification.json")
 CHECKS = (
     ("typecheck", 0, "static analysis", "Pinned ty checks on selected tools"),
     ("check", 4, "simulation verified", "Host suites, packaging substitutes and simulator"),
-    ("check-arm", 0, "static analysis", "1.2 and 1.3 shared tree compilation only"),
+    ("check-arm-12", 0, "static analysis", "1.2 shared tree compilation only"),
+    ("check-arm-13", 0, "static analysis", "1.3 shared tree compilation only, unrelocated"),
     ("check-offline", 3, "simulation verified", "Sandbox controls, guided flow and demo engine"),
     ("test-sanitize", 1, "simulation verified", "Sanitized host display, spring and simulator"),
 )
@@ -87,6 +88,8 @@ def main():
         checks.append(result)
         if not result["passed"]:
             print("Failed command or incomplete test evidence:", check[0], file=sys.stderr)
+        # Finish the ARM pair even when the first configuration fails.
+        if check[0] != "check-arm-12" and not all(step["passed"] for step in checks):
             break
     else:
         report["passed"] = (report["revision"] == output("git", "rev-parse", "HEAD")
