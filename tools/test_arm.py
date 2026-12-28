@@ -1,4 +1,4 @@
-"""Exercise the public ARM targets on disposable sources with real Clang."""
+"""Check missing inputs and redirected outputs on disposable ARM build trees."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,3 +31,17 @@ class ArmBuild(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("tramp.S", result.stderr)
         self.assertEqual(list(self.out.rglob("*.o")), [])
+
+    def test_redirected_developer_preserves_existing_objects(self):
+        source = self.root / "developer"
+        redirected = self.root / "other"
+        source.rename(redirected)
+        source.symlink_to(redirected, target_is_directory=True)
+        (redirected / "src/tramp.S").unlink()
+        sentinel = redirected / "out/arm/13/keep.o"
+        sentinel.parent.mkdir(parents=True)
+        sentinel.touch()
+        result = subprocess.run(["make", "check-arm-13"], cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(sentinel.exists())
+        self.assertIn("Refusing redirected output", result.stderr)

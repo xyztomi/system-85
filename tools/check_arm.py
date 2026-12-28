@@ -17,7 +17,7 @@ FLAGS = """
 
 
 def compile_arm(version):
-    root = Path("developer").resolve()
+    root = Path.cwd() / "developer"
     src = root / "src"
     dest = root / "out/arm" / version
     if dest.resolve() != dest:
