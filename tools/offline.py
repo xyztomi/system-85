@@ -59,8 +59,8 @@ def prepare_spring(root, work, profile):
 
 
 def run():
-    if sys.argv[1:] not in ([], ["--spring"]):
-        raise SystemExit("Expected no arguments or --spring")
+    if sys.argv[1:] not in ([], ["--spring"], ["--lifecycle"]):
+        raise SystemExit("Expected no arguments, --lifecycle or --spring")
     if sys.platform != "darwin" or not SANDBOX.is_file():
         raise SystemExit("macOS sandbox unavailable. Refusing to run.")
     profile = HERE / "offline.sb"
@@ -90,7 +90,7 @@ def run():
         params = dict(PYTHON=PYTHON, RUNTIME=RUNTIME, SOURCE=INSTALLER, WORK=work, DISK_MARKER=disk,
                       APP=RUNTIME / "Resources/Python.app/Contents/MacOS/Python")
         cwd = INSTALLER / "tests"
-        command = ["offline_suite.py", PYTHON]
+        command = ["offline_suite.py", PYTHON, *sys.argv[1:]]
         if sys.argv[1:] == ["--spring"]:
             profile, extra = prepare_spring(root, work, profile)
             params.update(extra)
@@ -104,7 +104,14 @@ def run():
 
 
 if __name__ == "__main__":
+    terminating = False
+
     def terminate(signum, frame):
+        # Make can forward a group signal again while we reap children.
+        global terminating
+        if terminating:
+            return
+        terminating = True
         raise SystemExit(128 + signum)
 
     for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
