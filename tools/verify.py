@@ -16,6 +16,7 @@ CHECKS = (
     ("check", 4, "simulation verified", "Host suites, packaging substitutes and simulator"),
     ("check-arm-12", 0, "static analysis", "1.2 shared tree compilation only"),
     ("check-arm-13", 0, "static analysis", "1.3 shared tree compilation only, unrelocated"),
+    ("test-arm-failure", 1, "static analysis", "Controlled 1.2 compile failure and independent 1.3 output"),
     ("check-offline", 3, "simulation verified", "Sandbox controls, guided flow and demo engine"),
     ("test-sanitize", 1, "simulation verified", "Sanitized host display, spring and simulator"),
 )
@@ -25,8 +26,12 @@ def output(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
-def compiler_version():
-    banner = output("cc", "--version")
+def compiler_version(command):
+    try:
+        banner = subprocess.check_output([command, "--version"], text=True, errors="replace",
+                                         stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
     match = re.match(r"((?:Apple )?clang|gcc|cc) (?:version )?(\d+(?:\.\d+){1,3})\b", banner)
     return f"{match[1]} {match[2]}" if match else "unknown"
 
@@ -80,7 +85,7 @@ def main():
                   dirty=bool(output("git", "status", "--porcelain")),
                   system=platform.system(), version=platform.mac_ver()[0] or platform.release(),
                   machine=platform.machine(), python=platform.python_version(),
-                  compiler=compiler_version(),
+                  compiler=compiler_version("cc"), arm_compiler=compiler_version("clang"),
                   limits="Counts cover unittest summaries only. No hardware, firmware execution or recovery evidence.",
                   passed=False, checks=checks)
     for check in CHECKS:

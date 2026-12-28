@@ -41,6 +41,7 @@ jobs:
       - run: make typecheck
       - run: make -j2 check
       - run: make check-arm
+      - run: make test-arm-failure
       - run: make check-offline
       - run: make test-sanitize
       - if: github.event_name == 'pull_request'

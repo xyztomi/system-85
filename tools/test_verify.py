@@ -19,11 +19,15 @@ class HostEvidence(unittest.TestCase):
             cc = root / "cc"
             cc.write_text("#!/bin/sh\necho 'Apple clang version 21.0.0 /private-marker/compiler'\n")
             cc.chmod(0o700)
+            clang = root / "clang"
+            clang.write_text("#!/bin/sh\necho 'clang version 19.1.2 /private-marker/arm'\n")
+            clang.chmod(0o700)
             make = root / "make"
             make.write_text("""#!/bin/sh
 echo private-marker
 case "$1" in
 check-arm-12) if [ "$MODE" = arm12 ]; then exit 2; fi; exit 0 ;;
+test-arm-failure) if [ "$MODE" = missing_control ]; then exit 0; fi; n=1 ;;
 check) n=4 ;;
 check-offline) n=3 ;;
 test-sanitize) n=1 ;;
@@ -87,11 +91,18 @@ done
         self.assertEqual([(step["command"], step["passed"]) for step in report["checks"][2:]],
                          [(["make", "check-arm-12"], False), (["make", "check-arm-13"], True)])
 
+    def test_missing_arm_control_summary_fails_verification(self):
+        code, report = self.invoke("missing_control")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["checks"][-1]["command"], ["make", "test-arm-failure"])
+        self.assertFalse(report["passed"])
+
     def test_complete_run(self):
         code, report = self.invoke("ok")
         self.assertEqual(code, 0)
         self.assertEqual(report["compiler"], "Apple clang 21.0.0")
+        self.assertEqual(report["arm_compiler"], "clang 19.1.2")
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
-        self.assertEqual(len(report["checks"]), 6)
-        self.assertEqual(report["checks"][4]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))
+        self.assertEqual(len(report["checks"]), 7)
+        self.assertEqual(report["checks"][5]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))

@@ -1,4 +1,5 @@
-"""Check missing inputs and redirected outputs on disposable ARM build trees."""
+"""Check ARM build isolation and failure handling on disposable source trees."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class ArmBuild(unittest.TestCase):
+class ArmWorkspace(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -21,6 +22,8 @@ class ArmBuild(unittest.TestCase):
         self.src = self.root / "developer/src"
         self.out = self.root / "developer/out/arm"
 
+
+class ArmBuild(ArmWorkspace):
     def test_missing_assembly_invalidates_previous_objects(self):
         self.src.joinpath("tramp.S").unlink()
         for version in ("12", "13"):
@@ -45,3 +48,25 @@ class ArmBuild(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(sentinel.exists())
         self.assertIn("Refusing redirected output", result.stderr)
+
+
+class ArmCompilerFailure(ArmWorkspace):
+    def test_version_12_error_preserves_complete_version_13_build(self):
+        firmware = self.src / "fw.c"
+        firmware.write_bytes(b"""#if NOVA_FW == 12
+#error controlled version 12 failure
+#elif NOVA_FW != 13
+#error unexpected firmware version
+#endif
+""" + firmware.read_bytes())
+        # Serial Make must reach the second build without help from an outer -j or -k.
+        env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "GNUMAKEFLAGS")}
+        result = subprocess.run(["make", "check-arm"], cwd=self.root, env=env,
+                                capture_output=True, text=True)
+        log = result.stdout + result.stderr
+        self.assertNotEqual(result.returncode, 0, log)
+        self.assertIn("controlled version 12 failure", result.stderr, log)
+        self.assertEqual(list((self.out / "12").glob("*.o")), [], log)
+        expected = {path.with_suffix(".o").name for path in self.src.glob("*.c")} | {"tramp.o"}
+        objects = {obj.name for obj in (self.out / "13").glob("*.o") if obj.stat().st_size}
+        self.assertEqual(objects, expected, log)
