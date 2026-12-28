@@ -41,7 +41,7 @@ def run():
                    GX80_DATADIR=str(work), PYTHONDONTWRITEBYTECODE="1",
                    PYTHONNOUSERSITE="1", LANG="en_US.UTF-8", PATH="/usr/bin:/bin")
         args = [SANDBOX, "-f", profile]
-        params = dict(PYTHON=PYTHON, RUNTIME=RUNTIME, INSTALLER=INSTALLER, WORK=work,
+        params = dict(PYTHON=PYTHON, RUNTIME=RUNTIME, INSTALLER=INSTALLER, WORK=work, DISK_MARKER=disk,
                       APP=RUNTIME / "Resources/Python.app/Contents/MacOS/Python")
         for key, path in params.items():
             args.extend(["-D", f"{key}={path}"])

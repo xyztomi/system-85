@@ -1,0 +1,94 @@
+"""Run the local host checks serially and save sanitized, revision-specific evidence."""
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+REPORT = Path("developer/out/verification.json")
+# Required unittest summaries per target. C checks report only command status.
+CHECKS = (
+    ("typecheck", 0, "static analysis", "Pinned ty checks on selected tools"),
+    ("check", 4, "simulation verified", "Host suites, packaging substitutes and simulator"),
+    ("check-arm", 0, "static analysis", "1.2 and 1.3 shared tree compilation only"),
+    ("check-offline", 3, "simulation verified", "Sandbox controls, guided flow and demo engine"),
+    ("test-sanitize", 1, "simulation verified", "Sanitized host display, spring and simulator"),
+)
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def run_check(target, expected, evidence, scope):
+    command = ["make", target]
+    print("+", *command, flush=True)
+    start = time.monotonic()
+    counts = dict(passed=0, failed=0, skipped=0)
+    summaries = 0
+    total = None
+    valid = True
+    # Separate stdout summaries even when the outer make was invoked in parallel.
+    env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "GNUMAKEFLAGS")}
+    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, errors="replace") as child:
+        assert child.stdout is not None
+        for line in child.stdout:
+            print(line, end="", flush=True)
+            ran = re.fullmatch(r"Ran (\d+) tests? in .*", line.strip())
+            if ran:
+                total = int(ran[1])
+            outcome = re.fullmatch(r"(OK|FAILED)(?: \((.*)\))?", line.strip())
+            if total is None or not outcome:
+                continue
+            details = {k.strip(): int(v) for k, v in re.findall(r"([a-z ]+?)=(\d+)", outcome[2] or "")}
+            skipped = details.pop("skipped", 0)
+            failed = sum(details.values())
+            valid &= outcome[1] == "OK" and total > skipped and not failed
+            counts["passed"] += max(0, total - failed - skipped)
+            counts["failed"] += failed
+            counts["skipped"] += skipped
+            summaries += 1
+            total = None
+    passed = child.returncode == 0 and valid and summaries == expected and total is None
+    return dict(command=command, exit_code=child.returncode, seconds=round(time.monotonic() - start, 3),
+                scope=scope, evidence=evidence if passed else "unverified", passed=passed,
+                unittest=counts if summaries else None, summaries=summaries, expected_summaries=expected)
+
+
+def main():
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.unlink(missing_ok=True)
+    checks = []
+    report = dict(revision=output("git", "rev-parse", "HEAD"),
+                  dirty=bool(output("git", "status", "--porcelain")),
+                  system=platform.system(), version=platform.mac_ver()[0] or platform.release(),
+                  machine=platform.machine(), python=platform.python_version(),
+                  compiler=output("cc", "--version").splitlines()[0],
+                  limits="Counts cover unittest summaries only. No hardware, firmware execution or recovery evidence.",
+                  passed=False, checks=checks)
+    for check in CHECKS:
+        result = run_check(*check)
+        checks.append(result)
+        if not result["passed"]:
+            print("Failed command or incomplete test evidence:", check[0], file=sys.stderr)
+            break
+    else:
+        report["passed"] = (report["revision"] == output("git", "rev-parse", "HEAD")
+                            and report["dirty"] == bool(output("git", "status", "--porcelain")))
+        if not report["passed"]:
+            print("Revision or working tree status changed during verification", file=sys.stderr)
+    with tempfile.TemporaryDirectory(dir=REPORT.parent) as temp:
+        draft = Path(temp) / REPORT.name
+        draft.write_text(json.dumps(report, indent=2) + "\n")
+        draft.replace(REPORT)
+    print("Host evidence:", REPORT)
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -38,6 +38,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 
 | Command | What it checks |
 | --- | --- |
+| `make verify` | Runs the five local checks below in sequence. See [host evidence](docs/verification.md#local-host-report) for JSON output and limitations. |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional [language fonts](developer/DEVELOPERS.md#language-pack-fonts), release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
 | `make handbook` | Builds the searchable Pages guides with uv and Zensical. Checks rendered links, screenshots and search coverage. Runs in CI. |
@@ -61,7 +62,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make test-spring` | Checks list and highlight jumps, reversals, single rows and picker sheets on the host. |
 | `make test` | Runs display, spring, maintainer preflight and finish, release tooling and installer platform, CLI and core suites. Missing optional fixtures are reported as skips. |
 | `make check` | Runs host tests, visual comparisons and a working tree whitespace check. |
-| `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. Requires the latest Host checks push run for that exact main commit to succeed. If the run is missing or pending, wait for it to finish and rerun `make finish`. |
+| `make finish` | After merge, checks for a clean main matching GitHub and leftover merged local branches. Lists local branches, open issues and PRs for review. Requires the latest Host checks push run for that exact main commit to succeed. For a merge commit, pass `PR` and `REVIEWED` as described under [delivery verification](docs/verification.md#delivery-verification) to wait for CI and check the reviewed head, branches and closing issues. |
 
 Run `make check-docs` from the Git root. It scans Markdown inline links, ATX headings (starting with `#`), embedded HTML, site HTML and CSS URLs. It checks literal root Makefile targets in inline code and fenced examples, plus simple `make` commands in plain-text READMEs. External URLs and dynamically generated references need separate review.
 

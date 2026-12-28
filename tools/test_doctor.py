@@ -16,14 +16,16 @@ URL = "https://github.com/xyztomi/system-85/actions/runs/123"
 
 
 class FinishTests(unittest.TestCase):
-    def invoke(self, runs, *args):
+    def invoke(self, runs, *args, responses=None):
         def command(*cmd):
+            if responses and cmd[:3] in responses:
+                return responses[cmd[:3]]
             if cmd[:3] == ("gh", "run", "list"):
                 for flag, value in (("-R", doctor.REPO), ("--workflow", "host.yml"),
                                     ("--event", "push"), ("--branch", "main"),
                                     ("--commit", SHA), ("--limit", "1")):
                     self.assertEqual(cmd[cmd.index(flag) + 1], value)
-                return json.dumps(runs)
+                return json.dumps(next(runs) if hasattr(runs, "__next__") else runs)
             return {
                 ("cc", "--version"): "cc",
                 ("git", "branch", "--show-current"): "main",
@@ -58,6 +60,40 @@ class FinishTests(unittest.TestCase):
     def test_success_reports_evidence(self):
         output = self.invoke([dict(headSha=SHA, status="completed", conclusion="success", url=URL)], "--finish")
         self.assertIn(URL, output)
+
+    def delivery(self, issue_state="CLOSED", remote_branch="", **changes):
+        head = "b" * 40
+        pr = dict(state="MERGED", mergeCommit=dict(oid=SHA), headRefName="topic",
+                  headRefOid=head, baseRefName="main", closingIssuesReferences=[
+                      dict(number=34, repository=dict(name="system-85", owner=dict(login="xyztomi")))])
+        pr.update(changes)
+        responses = {
+            ("gh", "pr", "view"): json.dumps(pr),
+            ("git", "rev-parse", "HEAD^2"): head,
+            ("gh", "issue", "view"): issue_state,
+            ("git", "ls-remote", "--heads"): remote_branch,
+            ("gh", "issue", "list"): json.dumps([dict(number=35, title="ARM", parent=dict(number=31),
+                                                      blockedBy=dict(nodes=[], totalCount=0))]),
+        }
+        runs = iter([[dict(headSha=SHA, status=status, conclusion="success", url=URL)]
+                     for status in ("in_progress", "completed")])
+        with patch("time.sleep"):
+            return self.invoke(runs, "--finish", "--pr", "45", "--reviewed", head, responses=responses)
+
+    def test_pr_requires_reviewed_head(self):
+        with self.assertRaisesRegex(SystemExit, "reviewed"):
+            self.delivery(headRefOid="c" * 40)
+
+    def test_pr_rejects_incomplete_cleanup(self):
+        with self.assertRaisesRegex(SystemExit, "branch cleanup"):
+            self.delivery(remote_branch="refs/heads/topic")
+        with self.assertRaisesRegex(SystemExit, "still open"):
+            self.delivery(issue_state="OPEN")
+
+    def test_pr_waits_and_lists_unblocked_children(self):
+        output = self.delivery()
+        self.assertIn(URL, output)
+        self.assertIn("#35 ARM", output)
 
     def test_preflight_does_not_require_a_run(self):
         self.invoke([])

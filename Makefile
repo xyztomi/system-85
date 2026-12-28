@@ -22,14 +22,18 @@ check-docs:
 check: check-docs check-strings check-films test visual
 	git diff --check HEAD
 
+.PHONY: verify
+verify:
+	python3 -I tools/verify.py
+
 doctor:
 	python3 tools/doctor.py
 
 finish:
-	python3 tools/doctor.py --finish
+	python3 tools/doctor.py --finish $(if $(or $(PR),$(REVIEWED)),--pr "$$PR" --reviewed "$$REVIEWED")
 
 typecheck:
-	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
+	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/verify.py tools/test_verify.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
 
 test-packaging:
 	cd tools/release && python3 -m unittest
@@ -81,7 +85,7 @@ check-arm-12 check-arm-13: check-arm-%: $(addsuffix .c,$(addprefix developer/src
 		-DNOVA_FW=$* -c ../../../src/*.c ../../../src/tramp.S
 
 test: test-display test-spring test-packaging
-	cd tools && python3 -m unittest test_doctor test_check_docs test_languages test_verify_pages
+	cd tools && python3 -m unittest test_doctor test_verify test_check_docs test_languages test_verify_pages
 	cd installer/tests && SYSTEM85_HOST_ONLY=1 python3 -m unittest test_card_platform test_cli test_core
 
 test-release:
