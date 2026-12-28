@@ -18,7 +18,7 @@ or `1.0.0-rc.1`. Raise `--api-level` whenever the payload needs a newer loader o
 - [ ] Update with an existing `NOVA.CFG` from the previous release: settings still load.
 
 ## 2. Tests
-- [ ] From the repository root, run `make typecheck` and `make check`. Use `make test-packaging` for a focused rerun.
+- [ ] From the repository root, run `make setup-spring` once before `make typecheck` and `make check`. Use `make test-packaging` for a focused rerun.
 - [ ] Check the packaged Mac README instructions against the launcher messages for both apps.
       The archive tests cover Intel and Apple Silicon with simulated signing and quarantine tools.
       Record real Mac app launches separately.

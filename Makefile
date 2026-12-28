@@ -33,7 +33,8 @@ finish:
 	python3 tools/doctor.py --finish $(if $(or $(PR),$(REVIEWED)),--pr "$$PR" --reviewed "$$REVIEWED")
 
 typecheck:
-	$(if $(wildcard developer/out/spring-deps),uvx ty@1.5.0 check --extra-search-path developer/out/spring-deps --extra-search-path installer/tests tools/arm_spring.py)
+	@test -f developer/out/spring-deps/unicorn/__init__.py && test -f developer/out/spring-deps/elftools/elf/elffile.py || { echo "Missing spring dependencies. Run make setup-spring first."; exit 1; }
+	uvx ty@1.5.0 check --extra-search-path developer/out/spring-deps --extra-search-path installer/tests tools/arm_spring.py tools/spring_config.py tools/test_spring_workflow.py
 	uvx ty@1.5.0 check --extra-search-path installer --extra-search-path developer/gen developer/gen/font_paths.py tools/release tools/doctor.py tools/test_doctor.py tools/verify.py tools/test_verify.py tools/check_arm.py tools/test_arm.py tools/check_docs.py tools/build_handbook.py tools/test_check_docs.py tools/test_languages.py tools/verify_pages.py tools/test_verify_pages.py tools/offline.py tools/test_offline.py installer/tests/offline_suite.py installer/tests/offline_engine.py
 
 test-packaging:
@@ -120,9 +121,12 @@ verify-pages: handbook
 visual-review: simulator
 	uv run --no-project --python 3.13 --with pillow==13.0.0 developer/host/visual_review.py
 
-.PHONY: setup-spring test-arm-spring
+.PHONY: setup-spring test-arm-spring test-spring-controls
 setup-spring:
-	uv pip install --only-binary :all: --target developer/out/spring-deps unicorn==2.1.4 pyelftools==0.32
+	python3 -I tools/spring_config.py
+
+test-spring-controls:
+	python3 -I tools/test_spring_workflow.py
 
 test-arm-spring:
 	python3 -I tools/offline.py --spring

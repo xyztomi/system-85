@@ -15,6 +15,22 @@ PYTHON = Path(sys.executable).resolve()
 RUNTIME = Path(sys.base_prefix).resolve()
 
 
+def run_group(command, **kwargs):
+    with subprocess.Popen(command, start_new_session=True, **kwargs) as process:
+        try:
+            return process.wait(timeout=180)
+        finally:
+            # Compiler helpers and sandbox children may outlive their parent.
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+
+
+def compile_spring(command):
+    status = run_group(command)
+    if status:
+        raise subprocess.CalledProcessError(status, command)
+
+
 def prepare_spring(root, work, profile):
     # Keep the installer policy unchanged. Only this run can load Unicorn
     # and execute the freshly built host reference.
@@ -26,12 +42,13 @@ def prepare_spring(root, work, profile):
 
     dev = HERE.parent / "developer"
     host = root / "spring"
-    subprocess.run(["cc", "-O2", "-ffunction-sections", "-fdata-sections", "-Wl,-dead_strip",
-                    f"-I{dev}/src", dev / "test/ui/spring.c", dev / "src/ui.c", "-o", host], check=True)
+    compile_spring(["cc", "-O2", "-ffunction-sections", "-fdata-sections", "-Wl,-dead_strip",
+                    f"-I{dev}/src", dev / "test/ui/spring.c", dev / "src/ui.c", "-o", host])
     for version in (12, 13):
-        subprocess.run(["clang", *FLAGS, f"-DNOVA_FW={version}", f"-I{dev}/sdk", f"-I{dev}/src",
-                        "-c", dev / "src/ui.c", "-o", work / f"ui{version}.o"], check=True)
+        compile_spring(["clang", *FLAGS, f"-DNOVA_FW={version}", f"-I{dev}/sdk", f"-I{dev}/src",
+                        "-c", dev / "src/ui.c", "-o", work / f"ui{version}.o"])
     shutil.copy(HERE / "arm_spring.py", work)
+    shutil.copy(HERE / "spring_config.py", work)
     shutil.copy(INSTALLER / "tests/offline_suite.py", work)
     policy = root / "spring.sb"
     policy.write_text(profile.read_text() + """
@@ -83,14 +100,7 @@ def run():
         for key, path in params.items():
             args.extend(["-D", f"{key}={path}"])
         args.extend([PYTHON, "-B", *command])
-        with subprocess.Popen(args, cwd=cwd, env=env,
-                              stdin=subprocess.DEVNULL, start_new_session=True) as process:
-            try:
-                return process.wait(timeout=180)
-            finally:
-                # Reap the isolated group before disposing of its temporary state.
-                with suppress(ProcessLookupError):
-                    os.killpg(process.pid, signal.SIGKILL)
+        return run_group(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL)
 
 
 if __name__ == "__main__":

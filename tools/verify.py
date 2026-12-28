@@ -1,13 +1,18 @@
 """Run the local host checks serially and save sanitized, revision-specific evidence."""
+from contextlib import contextmanager, suppress
 import json
 import os
 from pathlib import Path
 import platform
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from spring_config import REQUIRED_TESTS, UNICORN, WORKFLOW_TESTS
 
 REPORT = Path("developer/out/verification.json")
 # Required unittest summaries per target. C checks report only command status.
@@ -18,7 +23,8 @@ CHECKS = (
     ("check-arm-13", 0, "static analysis", "1.3 shared tree compilation only, unrelocated"),
     ("test-arm-failure", 1, "static analysis", "Controlled 1.2 compile failure and independent 1.3 output"),
     ("check-offline", 3, "simulation verified", "Sandbox controls, guided flow and demo engine"),
-    ("test-arm-spring", 1, "emulation verified", "Unicorn 2.1.4 Cortex-A7 Thumb, NOVA_FW=13, 26 spring cases"),
+    ("test-arm-spring", 1, "emulation verified", f"Unicorn {UNICORN} Cortex-A7 Thumb, NOVA_FW=13, 26 spring cases"),
+    ("test-spring-controls", 1, "simulation verified", "Spring entry points, skip refusal and cancellation"),
     ("test-sanitize", 1, "simulation verified", "Sanitized host display, spring and simulator"),
 )
 
@@ -37,6 +43,26 @@ def compiler_version(command):
     return f"{match[1]} {match[2]}" if match else "unknown"
 
 
+@contextmanager
+def stage(command, env):
+    # Signal the Make group together. Give the launcher time to reap its own
+    # session and dispose of the workspace before escalating.
+    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, errors="replace", start_new_session=True) as child:
+        try:
+            yield child
+            child.wait()
+        except BaseException:
+            with suppress(ProcessLookupError):
+                os.killpg(child.pid, signal.SIGTERM)
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                with suppress(ProcessLookupError):
+                    os.killpg(child.pid, signal.SIGKILL)
+            raise
+
+
 def run_check(target, expected, evidence, scope):
     command = ["make", target]
     print("+", *command, flush=True)
@@ -47,11 +73,11 @@ def run_check(target, expected, evidence, scope):
     valid = True
     # Separate stdout summaries even when the outer make was invoked in parallel.
     env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "GNUMAKEFLAGS")}
-    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          text=True, errors="replace") as child:
+    with stage(command, env) as child:
         assert child.stdout is not None
         for line in child.stdout:
-            print(line, end="", flush=True)
+            if env.get("VERBOSE") == "1":
+                print(line, end="", flush=True)
             ran = re.fullmatch(r"Ran (\d+) tests? in .*", line.strip())
             if ran:
                 if total is not None:
@@ -70,11 +96,14 @@ def run_check(target, expected, evidence, scope):
             summaries += 1
             total = None
     passed = child.returncode == 0 and valid and summaries == expected and total is None
-    if target == "test-arm-spring":
-        passed &= ran_total == 5 and skipped_total == 0
+    required = {"test-arm-spring": REQUIRED_TESTS, "test-spring-controls": WORKFLOW_TESTS}
+    if target in required:
+        passed &= ran_total == required[target] and skipped_total == 0
     # Multiple failing subtests can belong to a single test method.
     counts = dict(ran=ran_total, failure_events=failure_events, skipped=skipped_total,
                   passed=ran_total - skipped_total if passed else None)
+    summary = f" ({ran_total} tests, {skipped_total} skipped)" if summaries else ""
+    print(target, ("PASS" if passed else "FAIL") + summary, flush=True)
     return dict(command=command, exit_code=child.returncode, seconds=round(time.monotonic() - start, 3),
                 scope=scope, evidence=evidence if passed else "unverified", passed=passed,
                 unittest=counts if summaries else None, summaries=summaries, expected_summaries=expected)
@@ -95,7 +124,7 @@ def main():
         result = run_check(*check)
         checks.append(result)
         if not result["passed"]:
-            print("Failed command or incomplete test evidence:", check[0], file=sys.stderr)
+            print(f"Failed or incomplete evidence. Rerun make {check[0]} for details.", file=sys.stderr)
         # Finish the ARM pair even when the first configuration fails.
         if check[0] != "check-arm-12" and not all(step["passed"] for step in checks):
             break
@@ -113,4 +142,9 @@ def main():
 
 
 if __name__ == "__main__":
+    def terminate(signum, frame):
+        raise SystemExit(128 + signum)
+
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(sig, terminate)
     sys.exit(main())

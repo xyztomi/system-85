@@ -45,6 +45,7 @@ jobs:
       - run: make test-arm-failure
       - run: make check-offline
       - run: make test-arm-spring
+      - run: make test-spring-controls
       - run: make test-sanitize
       - if: github.event_name == 'pull_request'
         run: git diff --check HEAD^1 HEAD

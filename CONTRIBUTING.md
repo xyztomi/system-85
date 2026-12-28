@@ -34,11 +34,11 @@ For changes inspired by upstream PRs, consult the [adoption review](docs/agents/
 
 ## Verification
 
-Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. To reproduce it, run `make setup-spring`, `make typecheck`, `make -j2 check`, `make check-arm`, `make test-arm-failure`, `make check-offline`, `make test-arm-spring` and `make test-sanitize`. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
+Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. To reproduce it, run `make setup-spring`, `make typecheck`, `make -j2 check`, `make check-arm`, `make test-arm-failure`, `make check-offline`, `make test-arm-spring`, `make test-spring-controls` and `make test-sanitize`. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
 
 | Command | What it checks |
 | --- | --- |
-| `make verify` | Runs typecheck, check, check-arm-12, check-arm-13, test-arm-failure, check-offline, test-arm-spring and test-sanitize in sequence. See [host evidence](docs/verification.md#local-host-report) for JSON output and limitations. |
+| `make verify` | Runs typecheck, check, check-arm-12, check-arm-13, test-arm-failure, check-offline, test-arm-spring, test-spring-controls and test-sanitize in sequence. Use `make verify VERBOSE=1` to stream raw output. See [host evidence](docs/verification.md#local-host-report) for JSON output and limitations. |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional [language fonts](developer/DEVELOPERS.md#language-pack-fonts), release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
 | `make handbook` | Builds the searchable Pages guides with uv and Zensical. Checks rendered links, screenshots and search coverage. Runs in CI. |
@@ -53,10 +53,11 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make simulator` | Builds the menu simulator with host substitutes. |
 | `make screenshot` | Renders fifteen 720 × 480 PPMs under `developer/out/screens/` without optional firmware or packs. |
 | `make visual` | Checks dimensions and RGB hashes for Home, film shelf, Live LUT, Interface, the HUD startup chip and Video reached by touch and buttons. Checks empty, populated and reordered RECENT frames. Checks the unstarred, starred and empty film shelves and exercises film and LUT favourites through simulated card restarts and a 340-entry library. |
-| `make typecheck` | Runs pinned ty on release tools, maintainer checks and their tests. The first run may download ty. |
+| `make typecheck` | Requires `make setup-spring` first. Runs pinned ty on the ARM runner, release tools, maintainer checks and their tests. The first run may download ty. |
 | `make check-arm` | Attempts both shared Cortex-A7 builds even if one fails. Run `make check-arm-12` or `make check-arm-13` for one version. No address relocation, linking or execution. |
 | `make test-arm-failure` | Injects a 1.2 compiler error in a temporary source copy and requires a failed combined command, no 1.2 objects and complete 1.3 output. |
 | `make setup-spring` | Install pinned Unicorn and pyelftools wheels with uv for offline verification and spring type checking. |
+| `make test-spring-controls` | Exercise missing setup, a forced skip and cancellation during compilation and sandbox execution in disposable checkouts. |
 | `make test-arm-spring` | Compare all 26 host cases with [sandboxed ARM execution](docs/verification.md#arm-spring-experiment-for-36). |
 | `make check-offline` | Runs guided flow and demo engine tests in an isolated macOS process. See [isolation and skips](docs/verification.md#isolated-installer-checks). |
 | `make test-sanitize` | Runs display handoffs, spring checks and all simulator checks with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
