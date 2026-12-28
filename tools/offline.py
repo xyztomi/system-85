@@ -1,7 +1,8 @@
-"""Run only synthetic installer tests under a per-process macOS sandbox."""
+"""Run synthetic tests under a per-process macOS sandbox."""
 from contextlib import suppress
 from pathlib import Path
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -14,7 +15,35 @@ PYTHON = Path(sys.executable).resolve()
 RUNTIME = Path(sys.base_prefix).resolve()
 
 
+def prepare_spring(root, work, profile):
+    # Keep the installer policy unchanged. Only this run can load Unicorn
+    # and execute the freshly built host reference.
+    deps = HERE.parent / "developer/out/spring-deps"
+    if deps.resolve() != deps or not (deps / "unicorn/lib/libunicorn.2.dylib").is_file():
+        raise SystemExit("Missing local dependencies. Run make setup-spring first.")
+    sys.path.insert(0, str(HERE))
+    from check_arm import FLAGS
+
+    dev = HERE.parent / "developer"
+    host = root / "spring"
+    subprocess.run(["cc", "-O2", "-ffunction-sections", "-fdata-sections", "-Wl,-dead_strip",
+                    f"-I{dev}/src", dev / "test/ui/spring.c", dev / "src/ui.c", "-o", host], check=True)
+    for version in (12, 13):
+        subprocess.run(["clang", *FLAGS, f"-DNOVA_FW={version}", f"-I{dev}/sdk", f"-I{dev}/src",
+                        "-c", dev / "src/ui.c", "-o", work / f"ui{version}.o"], check=True)
+    shutil.copy(HERE / "arm_spring.py", work)
+    shutil.copy(INSTALLER / "tests/offline_suite.py", work)
+    policy = root / "spring.sb"
+    policy.write_text(profile.read_text() + """
+(allow file-read* file-map-executable process-exec (literal (param "HOST")))
+(allow file-map-executable (literal (param "UNICORN")))
+""")
+    return policy, dict(SOURCE=deps, HOST=host, UNICORN=deps / "unicorn/lib/libunicorn.2.dylib")
+
+
 def run():
+    if sys.argv[1:] not in ([], ["--spring"]):
+        raise SystemExit("Expected no arguments or --spring")
     if sys.platform != "darwin" or not SANDBOX.is_file():
         raise SystemExit("macOS sandbox unavailable. Refusing to run.")
     profile = HERE / "offline.sb"
@@ -40,13 +69,21 @@ def run():
         env = dict(SYSTEM85_HOST_ONLY="1", HOME=str(work), TMPDIR=str(work), GX80_REPO=str(work),
                    GX80_DATADIR=str(work), PYTHONDONTWRITEBYTECODE="1",
                    PYTHONNOUSERSITE="1", LANG="en_US.UTF-8", PATH="/usr/bin:/bin")
-        args = [SANDBOX, "-f", profile]
-        params = dict(PYTHON=PYTHON, RUNTIME=RUNTIME, INSTALLER=INSTALLER, WORK=work, DISK_MARKER=disk,
+
+        params = dict(PYTHON=PYTHON, RUNTIME=RUNTIME, SOURCE=INSTALLER, WORK=work, DISK_MARKER=disk,
                       APP=RUNTIME / "Resources/Python.app/Contents/MacOS/Python")
+        cwd = INSTALLER / "tests"
+        command = ["offline_suite.py", PYTHON]
+        if sys.argv[1:] == ["--spring"]:
+            profile, extra = prepare_spring(root, work, profile)
+            params.update(extra)
+            cwd = work
+            command = ["arm_spring.py", params["SOURCE"]]
+        args = [SANDBOX, "-f", profile]
         for key, path in params.items():
             args.extend(["-D", f"{key}={path}"])
-        args.extend([PYTHON, "-B", "offline_suite.py", PYTHON])
-        with subprocess.Popen(args, cwd=INSTALLER / "tests", env=env,
+        args.extend([PYTHON, "-B", *command])
+        with subprocess.Popen(args, cwd=cwd, env=env,
                               stdin=subprocess.DEVNULL, start_new_session=True) as process:
             try:
                 return process.wait(timeout=180)

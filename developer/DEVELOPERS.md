@@ -370,6 +370,8 @@ are git-ignored there. `emu.py` and the tests look in `GX80_ROOT` first, then wa
 
 ### 6.2 Test list
 
+For [ARM spring verification](../docs/verification.md#arm-spring-experiment-for-36), run `make setup-spring` once on macOS and `make test-arm-spring` offline from the Git root. This test needs no firmware workspace.
+
 Run `make test-spring` from the Git root with a host C compiler. The check calls
 `spring_step` from `src/ui.c` at the list and highlight settings. It allows 60 px of
 overshoot on jumps of 300, 2,049, 28,000 and 32,000 px in either direction and

@@ -38,11 +38,13 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install uv==0.8.20
       - run: make handbook
+      - run: make setup-spring
       - run: make typecheck
       - run: make -j2 check
       - run: make check-arm
       - run: make test-arm-failure
       - run: make check-offline
+      - run: make test-arm-spring
       - run: make test-sanitize
       - if: github.event_name == 'pull_request'
         run: git diff --check HEAD^1 HEAD
