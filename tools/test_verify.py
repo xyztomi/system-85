@@ -16,6 +16,9 @@ class HostEvidence(unittest.TestCase):
             git = root / "git"
             git.write_text("#!/bin/sh\ncase $1 in rev-parse) echo " + "a" * 40 + " ;; status) echo dirty ;; esac\n")
             git.chmod(0o700)
+            cc = root / "cc"
+            cc.write_text("#!/bin/sh\necho 'Apple clang version 21.0.0 /private-marker/compiler'\n")
+            cc.chmod(0o700)
             make = root / "make"
             make.write_text("""#!/bin/sh
 echo private-marker
@@ -29,6 +32,8 @@ if [ "$1" = check-offline ]; then
     case "$MODE" in
     fail) echo 'Ran 3 tests in 0.1s'; echo 'FAILED (failures=1, skipped=1)'; exit 2 ;;
     empty) exit 0 ;;
+    truncated) echo 'Ran 1 test in 0.1s' ;;
+    subtests) echo 'Ran 2 tests in 0.1s'; echo 'FAILED (failures=3)'; exit 2 ;;
     skip) echo 'Ran 1 test in 0.1s'; echo 'OK (skipped=1)'; n=2 ;;
     esac
 fi
@@ -51,7 +56,18 @@ done
         self.assertNotEqual(code, 0)
         step = report["checks"][-1]
         self.assertEqual(step["exit_code"], 2)
-        self.assertEqual(step["unittest"], dict(passed=1, failed=1, skipped=1))
+        self.assertEqual(step["unittest"], dict(ran=3, passed=None, failure_events=1, skipped=1))
+
+    def test_subtest_events_do_not_imply_failed_case_count(self):
+        code, report = self.invoke("subtests")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["checks"][-1]["unittest"],
+                         dict(ran=2, passed=None, failure_events=3, skipped=0))
+
+    def test_truncated_summary_invalidates_the_run(self):
+        code, report = self.invoke("truncated")
+        self.assertNotEqual(code, 0)
+        self.assertFalse(report["passed"])
 
     def test_empty_offline_output_is_not_evidence(self):
         code, report = self.invoke("empty")
@@ -66,7 +82,8 @@ done
     def test_complete_run(self):
         code, report = self.invoke("ok")
         self.assertEqual(code, 0)
+        self.assertEqual(report["compiler"], "Apple clang 21.0.0")
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
         self.assertEqual(len(report["checks"]), 5)
-        self.assertEqual(report["checks"][3]["unittest"], dict(passed=6, failed=0, skipped=3))
+        self.assertEqual(report["checks"][3]["unittest"], dict(ran=9, passed=6, failure_events=0, skipped=3))

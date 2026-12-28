@@ -38,7 +38,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 
 | Command | What it checks |
 | --- | --- |
-| `make verify` | Runs the five local checks below in sequence. See [host evidence](docs/verification.md#local-host-report) for JSON output and limitations. |
+| `make verify` | Runs typecheck, check, check-arm, check-offline and test-sanitize in sequence. See [host evidence](docs/verification.md#local-host-report) for JSON output and limitations. |
 | `make doctor` | Read-only maintainer preflight. Reports branch, edits, compiler, Python, unzip, optional [language fonts](developer/DEVELOPERS.md#language-pack-fonts), release ZIP and firmware availability, signed-in GitHub account and permission. Fixture checks report presence only. Checks origin fetch and push URLs and the GitHub CLI target. Requires network access. |
 | `make check-docs` | Checks local links, heading anchors, screenshots, website assets and documented Make targets offline. Runs in `make check`. |
 | `make handbook` | Builds the searchable Pages guides with uv and Zensical. Checks rendered links, screenshots and search coverage. Runs in CI. |

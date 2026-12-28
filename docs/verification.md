@@ -71,9 +71,20 @@ Predict that a fake Make executable can produce an unsuccessful or incomplete su
 
 Run `make verify` from a trusted local macOS checkout with the [host prerequisites](../CONTRIBUTING.md#verification) and default paths. Cache the pinned type checker with `make typecheck` before going offline. The [reporter](../tools/verify.py) runs typecheck, check, check-arm, check-offline and test-sanitize serially. Only the isolated installer stage runs under the offline sandbox. Desktop, handbook, CI artifacts and merge enforcement remain separate.
 
-Read `developer/out/verification.json` after the command exits. Each attempt replaces the previous report. The report records the starting revision and dirty flag, host and compiler versions, commands, elapsed seconds, exit codes, evidence scope and unittest counts. A dirty run cannot identify the exact source from the revision alone. Re-run on a clean commit for review. The runner stops at the first failure or incomplete set of summaries. Later steps have no result. Null counts mean no unittest summary was collected. Compiled checks and simulator frame comparisons contribute command status only. Keep the expected summary counts in sync with the Make targets. Only the installer suite checks individual optional skips against its allowlist.
+Read `developer/out/verification.json` after the command exits. Each attempt replaces the previous report. The report records the starting revision and dirty flag, host and compiler versions, commands, elapsed seconds, exit codes, evidence scope and unittest counts. A dirty run cannot identify the exact source from the revision alone. Re-run on a clean commit for review. The runner stops at the first failure or incomplete set of summaries. Later steps have no result. A null unittest section means no summary was collected. On failure the pass count stays unknown because several subtest failure events can belong to one method. Only a recognized compiler name and numeric version are retained. Compiled checks and simulator frame comparisons contribute command status only. Keep the expected summary counts in sync with the Make targets. Only the installer suite checks individual optional skips against its allowlist.
 
-For temporary scripts, raw logs and review briefs, use a fresh private directory for each session. Use Python's `tempfile.TemporaryDirectory(dir="/private/tmp")` in a context manager for a single experiment. For a shell session use `mktemp -d /private/tmp/system85.XXXXXXXX` and remove only that session directory after extracting sanitized results. Keep raw output outside the report and checkout.
+For temporary scripts, raw logs and review briefs, use a fresh private directory for each session. Use Python's `tempfile.TemporaryDirectory(dir="/private/tmp")` in a context manager for a single experiment. For a shell session, use a subshell with a private directory and an exit trap after verifying that the directory was created.
+
+```sh
+(
+    session=$(mktemp -d /private/tmp/system85.XXXXXXXX) || exit 1
+    readonly session
+    trap 'rm -rf -- "$session"' EXIT
+    # Keep temporary scripts and logs in "$session". Extract sanitized results before exit.
+)
+```
+
+Keep raw output outside the report and checkout.
 
 ### Delivery verification
 

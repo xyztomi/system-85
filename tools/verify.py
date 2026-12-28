@@ -24,11 +24,17 @@ def output(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
+def compiler_version():
+    banner = output("cc", "--version")
+    match = re.match(r"((?:Apple )?clang|gcc|cc) (?:version )?(\d+(?:\.\d+){1,3})\b", banner)
+    return f"{match[1]} {match[2]}" if match else "unknown"
+
+
 def run_check(target, expected, evidence, scope):
     command = ["make", target]
     print("+", *command, flush=True)
     start = time.monotonic()
-    counts = dict(passed=0, failed=0, skipped=0)
+    ran_total = failure_events = skipped_total = 0
     summaries = 0
     total = None
     valid = True
@@ -41,6 +47,8 @@ def run_check(target, expected, evidence, scope):
             print(line, end="", flush=True)
             ran = re.fullmatch(r"Ran (\d+) tests? in .*", line.strip())
             if ran:
+                if total is not None:
+                    valid = False
                 total = int(ran[1])
             outcome = re.fullmatch(r"(OK|FAILED)(?: \((.*)\))?", line.strip())
             if total is None or not outcome:
@@ -49,12 +57,15 @@ def run_check(target, expected, evidence, scope):
             skipped = details.pop("skipped", 0)
             failed = sum(details.values())
             valid &= outcome[1] == "OK" and total > skipped and not failed
-            counts["passed"] += max(0, total - failed - skipped)
-            counts["failed"] += failed
-            counts["skipped"] += skipped
+            ran_total += total
+            failure_events += failed
+            skipped_total += skipped
             summaries += 1
             total = None
     passed = child.returncode == 0 and valid and summaries == expected and total is None
+    # Multiple failing subtests can belong to a single test method.
+    counts = dict(ran=ran_total, failure_events=failure_events, skipped=skipped_total,
+                  passed=ran_total - skipped_total if passed else None)
     return dict(command=command, exit_code=child.returncode, seconds=round(time.monotonic() - start, 3),
                 scope=scope, evidence=evidence if passed else "unverified", passed=passed,
                 unittest=counts if summaries else None, summaries=summaries, expected_summaries=expected)
@@ -68,7 +79,7 @@ def main():
                   dirty=bool(output("git", "status", "--porcelain")),
                   system=platform.system(), version=platform.mac_ver()[0] or platform.release(),
                   machine=platform.machine(), python=platform.python_version(),
-                  compiler=output("cc", "--version").splitlines()[0],
+                  compiler=compiler_version(),
                   limits="Counts cover unittest summaries only. No hardware, firmware execution or recovery evidence.",
                   passed=False, checks=checks)
     for check in CHECKS:
