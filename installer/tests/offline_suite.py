@@ -137,6 +137,8 @@ if __name__ == "__main__":
         unexpected = [case.id() for case, _ in result.skipped if case.id() not in OPTIONAL_INSTALLER]
         if unexpected:
             raise SystemExit(f"Required cases skipped: {unexpected}")
+        if result.expectedFailures:
+            raise SystemExit("Expected failures: " + ", ".join(case.id() for case, _ in result.expectedFailures))
         if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
             raise SystemExit(f"{module} failed or ran no cases")
         if module != LIFECYCLE:

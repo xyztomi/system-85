@@ -64,3 +64,10 @@ guided cases skipped. Low battery produced the charge warning and status 3,
 cancel and decline returned 5, and the guided reconnect completed.
 No production installer discrepancy was observed in those scenarios.
 Readiness, physical writes, device behavior and recovery remain unverified.
+
+Review at `64b93a4` identified two false positives. Repeated cancel messages
+could mask a missed cancellation. A disposable flow test marked
+`expectedFailure` failed its assertion but the command returned zero.
+Require a single cancel at prompt three, the stop message and no further
+question. Reject expected failures before printing a pass count. Repeat
+`make check-offline` to include the extra launcher control.

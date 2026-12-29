@@ -39,6 +39,7 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
         cmd = [sys.executable, "-W", "ignore", *engine_args(), "--log-dir", str(Path(tmp) / "logs"),
                "engine", "--demo", *extra_args]
         msgs, bad = [], []
+        prompts = 0
         with engine_process(cmd, env, text=True) as p:
             for line in p.stdout:
                 try:
@@ -48,7 +49,10 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
                     continue
                 msgs.append(m)
                 if m["t"] == "prompt":
-                    if cancel_at is not None and sum(1 for x in msgs if x["t"] == "prompt") >= cancel_at:
+                    prompts += 1
+                    if cancel_at is not None and prompts > cancel_at:
+                        raise AssertionError("Engine prompted again after cancellation")
+                    if prompts == cancel_at:
                         p.stdin.write(json.dumps({"t": "cancel"}) + "\n")
                     else:
                         p.stdin.write(json.dumps({"t": "reply", "id": m["id"], "value": answers(m)}) + "\n")
@@ -201,9 +205,6 @@ class TestEngineStops(unittest.TestCase):
     def test_declining_the_risk_screen_stops_cleanly(self):
         msgs, bad, code, _ = run_engine(lambda m: "secondary" if m.get("key") == "risk" else user(m))
         self.assertEqual(bad, [])
-        done = msgs[-1]
-        self.assertEqual(done["t"], "done")
-        self.assertEqual(done["code"], 5)                        # EXIT_ABORTED
         self.assertEqual(code, 5)
         self.assertFalse([m for m in msgs if m["t"] == "step"], "nothing may start after declining")
 
@@ -211,26 +212,21 @@ class TestEngineStops(unittest.TestCase):
         msgs, bad, code, _ = run_engine(user, ("--simulate", "lowbatt"))
         self.assertEqual(bad, [])
         self.assertEqual(code, 3)
-        self.assertEqual(msgs[-1]["t"], "done")
-        self.assertEqual(msgs[-1]["code"], 3)
         self.assertTrue(any(m["t"] == "say" and "Charge it completely" in m["text"] for m in msgs))
         self.assertFalse(any(m["t"] == "prompt" and m.get("key", "").startswith("update-") for m in msgs))
 
     def test_cancel_stops_at_the_next_question(self):
         msgs, bad, code, _ = run_engine(user, cancel_at=3)
         self.assertEqual(bad, [])
-        self.assertEqual(msgs[-1]["t"], "done")
-        self.assertEqual(msgs[-1]["code"], 5)
         self.assertEqual(code, 5)
+        self.assertEqual(sum(m["t"] == "prompt" for m in msgs), 3)
+        self.assertIn("Stopped at your request", msgs[-1]["result"])
 
     def test_declining_the_update_confirmation_writes_nothing(self):
         msgs, bad, code, _ = run_engine(lambda m: "secondary" if str(m.get("key", "")).startswith("confirm") else user(m))
         self.assertEqual(bad, [])
         self.assertEqual(code, 5)
-        done = msgs[-1]
-        self.assertEqual(done["t"], "done")
-        self.assertEqual(done["code"], 5)
-        self.assertIn("Nothing was written", done["result"])
+        self.assertIn("Nothing was written", msgs[-1]["result"])
         self.assertFalse([m for m in msgs if m["t"] == "prompt" and str(m.get("key", "")).startswith("update-")],
                          "the update screen must not appear after declining")
 

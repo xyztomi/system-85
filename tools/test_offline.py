@@ -95,6 +95,20 @@ class OfflineLauncher(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Missing audited cases: test_engine.TestEngineProtocol.test_stdout_is_only_protocol", result.stderr)
 
+    def test_expected_failure_cannot_count_as_a_pass(self):
+        self.prepare_installer()
+        with self.script.with_name("test_flow.py").open("a") as stream:
+            stream.write("""
+class PlantedFailure(unittest.TestCase):
+    @unittest.expectedFailure
+    def test_failure(self):
+        self.fail("controlled failure")
+""")
+        result = self.run_control(self.command, timeout=90)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Expected failures: test_flow.PlantedFailure.test_failure", result.stderr)
+        self.assertNotIn("test_flow: 31 passed", result.stdout)
+
     def test_trailing_engine_output_fails_runner_and_cleans_up(self):
         self.prepare_installer()
         bootstrap = self.script.with_name("offline_engine.py")
