@@ -61,7 +61,7 @@ class OfflineLauncher(unittest.TestCase):
                 raise
             return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
-    def prepare_lifecycle(self):
+    def prepare_checkout(self):
         root = self.profile.parents[1]
         shutil.copy(TOOLS.parent / "Makefile", root)
         shutil.copy(TOOLS / "offline.sb", self.profile)
@@ -77,8 +77,72 @@ class OfflineLauncher(unittest.TestCase):
             self.assertFalse(source.is_symlink())
             shutil.copy(source, self.script.parent)
 
+    def prepare_installer(self):
+        self.prepare_checkout()
+        source = TOOLS.parent / "installer"
+        for name in ("tests/helpers.py", "tests/test_flow.py", "tests/test_engine.py",
+                     "data/targets.json", "project/loader/payload_a.bin"):
+            target = self.script.parent.parent / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            self.assertFalse((source / name).is_symlink())
+            shutil.copy(source / name, target)
+
+    def test_missing_engine_case_fails_runner(self):
+        self.prepare_installer()
+        engine = self.script.with_name("test_engine.py")
+        engine.write_text(engine.read_text().replace("def test_stdout_is_only_protocol(", "def omitted("))
+        result = self.run_control(self.command)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Missing audited cases: test_engine.TestEngineProtocol.test_stdout_is_only_protocol", result.stderr)
+
+    def test_expected_failure_cannot_count_as_a_pass(self):
+        self.prepare_installer()
+        with self.script.with_name("test_flow.py").open("a") as stream:
+            stream.write("""
+class PlantedFailure(unittest.TestCase):
+    @unittest.expectedFailure
+    def test_failure(self):
+        self.fail("controlled failure")
+""")
+        result = self.run_control(self.command, timeout=90)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Expected failures: test_flow.PlantedFailure.test_failure", result.stderr)
+        self.assertNotIn("test_flow: 31 passed", result.stdout)
+
+    def test_trailing_engine_output_fails_runner_and_cleans_up(self):
+        self.prepare_installer()
+        bootstrap = self.script.with_name("offline_engine.py")
+        # Corrupt just the low-battery reply after the terminal JSON message.
+        bootstrap.write_text("""
+import atexit, os, sys
+if "lowbatt" in sys.argv:
+    atexit.register(print, "unexpected trailer", file=sys.__stdout__, flush=True)
+    from pathlib import Path
+    (Path(os.environ["TMPDIR"]) / "child").write_text(str(os.getpid()))
+""" + bootstrap.read_text())
+        engine = self.script.with_name("test_engine.py")
+        with engine.open("a") as stream:
+            stream.write("""
+def report_child():
+    root = Path(os.environ["TMPDIR"])
+    print("Engine child", (root / "child").read_text(), root.parent, flush=True)
+
+import atexit
+atexit.register(report_child)
+""")
+        result = self.run_control(self.command, timeout=90)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("test_engine failed", result.stderr)
+        self.assertIn("FAIL: test_low_battery_refuses_before_update", result.stderr)
+        self.assertIn("Unexpected engine output after done", result.stderr)
+        marker = next(line for line in result.stdout.splitlines() if line.startswith("Engine child "))
+        _, _, pid, workspace = marker.split()
+        self.assert_child_gone(int(pid))
+        self.assertEqual(Path(workspace).parent, Path("/private/tmp"))
+        self.assertFalse(Path(workspace).exists())
+
     def test_focused_target_runs_only_lifecycle_after_probes(self):
-        self.prepare_lifecycle()
+        self.prepare_checkout()
         result = self.run_control(["make", "test-lifecycle"])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
@@ -88,7 +152,7 @@ class OfflineLauncher(unittest.TestCase):
         self.assertNotIn("test_engine.", result.stderr)
 
     def test_replay_guard_is_checked_independently_of_unittest(self):
-        self.prepare_lifecycle()
+        self.prepare_checkout()
         model = self.script.with_name("virtual_camera.py")
         model.write_text(model.read_text().replace("    require_isolation()\n", ""))
         result = self.run_control([*self.command, "--lifecycle"])
@@ -97,7 +161,7 @@ class OfflineLauncher(unittest.TestCase):
         self.assertNotIn("Virtual camera initial", result.stdout)
 
     def test_stalled_lifecycle_controls_reap_sandbox(self):
-        self.prepare_lifecycle()
+        self.prepare_checkout()
         self.script.write_text(SCENARIO + INTERRUPT)
         for command in (["make", "test-lifecycle"], [*self.command, "--lifecycle"]):
             with self.subTest(command=command):

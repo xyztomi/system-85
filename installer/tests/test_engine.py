@@ -1,5 +1,6 @@
 """The engine protocol the native app speaks (gx80inst/engine.py): run the real installation against the simulated camera
 in a subprocess, answer every question like a user would, and check what comes out on stdout."""
+from contextlib import contextmanager
 import json
 import os
 import subprocess
@@ -19,6 +20,17 @@ def engine_args():
     return ["-m", "gx80inst"]
 
 
+@contextmanager
+def engine_process(cmd, env, **options):
+    with subprocess.Popen(cmd, cwd=str(INSTALLER), env=env, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options) as process:
+        try:
+            yield process
+        finally:
+            if process.poll() is None:
+                process.kill()
+
+
 def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
     """Start `engine --demo`, answer prompts with `answers(msg) -> value`, return (messages, exit code, stderr)."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -26,10 +38,9 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
                    GX80_WORKDIR=str(Path(tmp) / "work"), PYTHONDONTWRITEBYTECODE="1")
         cmd = [sys.executable, "-W", "ignore", *engine_args(), "--log-dir", str(Path(tmp) / "logs"),
                "engine", "--demo", *extra_args]
-        p = subprocess.Popen(cmd, cwd=str(INSTALLER), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE, text=True)
         msgs, bad = [], []
-        try:
+        prompts = 0
+        with engine_process(cmd, env, text=True) as p:
             for line in p.stdout:
                 try:
                     m = json.loads(line)
@@ -38,7 +49,10 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
                     continue
                 msgs.append(m)
                 if m["t"] == "prompt":
-                    if cancel_at is not None and sum(1 for x in msgs if x["t"] == "prompt") >= cancel_at:
+                    prompts += 1
+                    if cancel_at is not None and prompts > cancel_at:
+                        raise AssertionError("Engine prompted again after cancellation")
+                    if prompts == cancel_at:
                         p.stdin.write(json.dumps({"t": "cancel"}) + "\n")
                     else:
                         p.stdin.write(json.dumps({"t": "reply", "id": m["id"], "value": answers(m)}) + "\n")
@@ -47,12 +61,14 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
                     break
             p.stdin.close()
             p.wait(timeout=timeout)
-        finally:
-            if p.poll() is None:
-                p.kill()
-        err = p.stderr.read()
+            # The native client expects done to be the last line, even on refusal.
+            if p.stdout.read():
+                raise AssertionError("Unexpected engine output after done")
+            err = p.stderr.read()
         if not msgs:
             raise AssertionError(f"Demo engine exited without messages ({p.returncode}): {err}")
+        if msgs[-1]["t"] != "done" or msgs[-1]["code"] != p.returncode:
+            raise AssertionError(f"Missing or inconsistent terminal status (exit {p.returncode})")
         return msgs, bad, p.returncode, err
 
 
@@ -131,19 +147,18 @@ class TestEngineEncoding(unittest.TestCase):
                        PYTHONIOENCODING="cp1252", PYTHONUTF8="0", PYTHONDONTWRITEBYTECODE="1")
             cmd = [sys.executable, "-W", "ignore", "-X", "utf8=0", *engine_args(), "--log-dir", str(Path(tmp) / "l"),
                    "engine", "--demo"]
-            p = subprocess.Popen(cmd, cwd=str(INSTALLER), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                 stderr=subprocess.PIPE)
-            raw = []
-            for line in p.stdout:
-                raw.append(line)
-                m = json.loads(line.decode("utf-8"))               # must be valid UTF-8, not cp1252
-                if m["t"] == "prompt":
-                    answer = "primary" if m["kind"] == "screen" else (0 if m["kind"] == "select" else "")
-                    p.stdin.write((json.dumps({"t": "reply", "id": m["id"], "value": answer}) + "\n").encode("utf-8"))
-                    p.stdin.flush()
-                if m["t"] == "working":
-                    break
-            p.communicate(timeout=15)  # Closing stdin cancels the demo at its next safe point.
+            with engine_process(cmd, env) as p:
+                raw = []
+                for line in p.stdout:
+                    raw.append(line)
+                    m = json.loads(line.decode("utf-8"))               # must be valid UTF-8, not cp1252
+                    if m["t"] == "prompt":
+                        answer = "primary" if m["kind"] == "screen" else (0 if m["kind"] == "select" else "")
+                        p.stdin.write((json.dumps({"t": "reply", "id": m["id"], "value": answer}) + "\n").encode("utf-8"))
+                        p.stdin.flush()
+                    if m["t"] == "working":
+                        break
+                p.communicate(timeout=15)  # Closing stdin cancels the demo at its next safe point.
             text = b"".join(raw).decode("utf-8")
             self.assertIn("\u2026", text, "the ellipsis must arrive as UTF-8")
             self.assertNotIn(b"\r\n", b"".join(raw), "plain newlines")
@@ -166,6 +181,7 @@ class TestEngineUninstall(unittest.TestCase):
 
     def test_uninstall_on_a_stock_camera_changes_nothing(self):
         msgs, bad, code, _ = run_engine(user, extra_args=("--mode", "uninstall", "--simulate", "stock"))
+        self.assertEqual(bad, [])
         self.assertEqual(msgs[-1]["code"], 0)
         self.assertIn("already has Panasonic", msgs[-1]["result"])
         self.assertNotIn("uninstall-confirm", [m.get("key") for m in msgs if m["t"] == "prompt"])
@@ -177,6 +193,7 @@ class TestEngineUninstall(unittest.TestCase):
                 return "secondary"
             return user(m)
         msgs, bad, code, _ = run_engine(choose_remove, extra_args=("--simulate", "installed"))
+        self.assertEqual(bad, [])
         self.assertEqual(msgs[-1]["code"], 0)
         self.assertIn("back to Panasonic", msgs[-1]["result"])
         mode = next(m for m in msgs if m["t"] == "prompt" and m.get("key") == "mode")
@@ -188,23 +205,28 @@ class TestEngineStops(unittest.TestCase):
     def test_declining_the_risk_screen_stops_cleanly(self):
         msgs, bad, code, _ = run_engine(lambda m: "secondary" if m.get("key") == "risk" else user(m))
         self.assertEqual(bad, [])
-        done = msgs[-1]
-        self.assertEqual(done["t"], "done")
-        self.assertEqual(done["code"], 5)                        # EXIT_ABORTED
         self.assertEqual(code, 5)
         self.assertFalse([m for m in msgs if m["t"] == "step"], "nothing may start after declining")
+
+    def test_low_battery_refuses_before_update(self):
+        msgs, bad, code, _ = run_engine(user, ("--simulate", "lowbatt"))
+        self.assertEqual(bad, [])
+        self.assertEqual(code, 3)
+        self.assertTrue(any(m["t"] == "say" and "Charge it completely" in m["text"] for m in msgs))
+        self.assertFalse(any(m["t"] == "prompt" and m.get("key", "").startswith("update-") for m in msgs))
 
     def test_cancel_stops_at_the_next_question(self):
         msgs, bad, code, _ = run_engine(user, cancel_at=3)
         self.assertEqual(bad, [])
-        self.assertEqual(msgs[-1]["t"], "done")
-        self.assertEqual(msgs[-1]["code"], 5)
+        self.assertEqual(code, 5)
+        self.assertEqual(sum(m["t"] == "prompt" for m in msgs), 3)
+        self.assertIn("Stopped at your request", msgs[-1]["result"])
 
     def test_declining_the_update_confirmation_writes_nothing(self):
         msgs, bad, code, _ = run_engine(lambda m: "secondary" if str(m.get("key", "")).startswith("confirm") else user(m))
-        done = msgs[-1]
-        self.assertEqual(done["code"], 5)
-        self.assertIn("Nothing was written", done["result"])
+        self.assertEqual(bad, [])
+        self.assertEqual(code, 5)
+        self.assertIn("Nothing was written", msgs[-1]["result"])
         self.assertFalse([m for m in msgs if m["t"] == "prompt" and str(m.get("key", "")).startswith("update-")],
                          "the update screen must not appear after declining")
 

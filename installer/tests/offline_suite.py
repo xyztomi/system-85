@@ -79,6 +79,14 @@ def probe():
     raise SystemExit("Unexpected external executable access")
 
 
+def case_ids(suite):
+    for test in suite:
+        if isinstance(test, unittest.TestSuite):
+            yield from case_ids(test)
+        else:
+            yield test.id()
+
+
 if __name__ == "__main__":
     probe()
     if sys.argv[1:] == ["--probe"]:
@@ -106,31 +114,33 @@ if __name__ == "__main__":
         raise SystemExit("Direct replay did not refuse without isolation probes")
     import virtual_camera
     virtual_camera.probes_passed = True
-    from offline_config import LIFECYCLE, OFFLINE_MODULES
+    from offline_config import LIFECYCLE, OFFLINE_MODULES, OPTIONAL_INSTALLER, REQUIRED_INSTALLER
     focused = sys.argv[2:] == ["--lifecycle"]
     if not focused:
+        print("Guided install substitutes: fake camera, stubbed preflight and card steps, "
+              "skipped backup and recorded scripts in real_flow", flush=True)
+        print("Demo substitutes: stubbed readiness, simulated camera, backup and cards, dry scripts", flush=True)
         # The two dry-run card layout tests read this checked-in test fixture.
         loader = Path(os.environ["GX80_REPO"]) / "loader"
         loader.mkdir()
         shutil.copyfile(Path(__file__).resolve().parents[1] / "project/loader/payload_a.bin", loader / "payload_a.bin")
-    optional = {
-        "test_flow.TestDryRun.test_dry_run_both_versions_write_nothing",
-        "test_flow.TestEndToEndReplay.test_replayed_install_both_versions",
-        "test_flow.TestQuickBackup.test_falls_back_to_the_slow_copy_when_the_read_fails",
-        "test_flow.TestQuickBackup.test_falls_back_when_the_data_is_not_a_calibration",
-        "test_flow.TestQuickBackup.test_quick_copy_matches_the_word_by_word_copy",
-        "test_flow.TestQuickBackup.test_v13_uses_the_same_address_and_is_guarded_by_the_identity_check",
-        "test_flow.TestRamKeyBuiltin.test_already_custom_writes_nothing",
-        "test_flow.TestRamKeyBuiltin.test_official_block_patched_and_verified",
-        "test_flow.TestRamKeyBuiltin.test_unexpected_block_writes_nothing",
-        "test_flow.TestUninstall.test_removes_nova_from_an_installed_camera",
-    }
     modules = (LIFECYCLE,) if focused else OFFLINE_MODULES
     for module in modules:
         suite = unittest.defaultTestLoader.loadTestsFromName(module)
+        if module != LIFECYCLE:
+            audited = REQUIRED_INSTALLER | OPTIONAL_INSTALLER
+            expected = {name for name in audited if name.startswith(module + ".")}
+            missing = expected.difference(case_ids(suite))
+            if missing:
+                raise SystemExit("Missing audited cases: " + ", ".join(sorted(missing)))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-        unexpected = [case.id() for case, _ in result.skipped if case.id() not in optional]
+        unexpected = [case.id() for case, _ in result.skipped if case.id() not in OPTIONAL_INSTALLER]
         if unexpected:
             raise SystemExit(f"Required cases skipped: {unexpected}")
+        if result.expectedFailures:
+            raise SystemExit("Expected failures: " + ", ".join(case.id() for case, _ in result.expectedFailures))
         if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
             raise SystemExit(f"{module} failed or ran no cases")
+        if module != LIFECYCLE:
+            print(f"{module}: {result.testsRun - len(result.skipped)} passed, "
+                  f"{len(result.skipped)} optional fixture skips", flush=True)
