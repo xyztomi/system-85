@@ -43,11 +43,13 @@ exit with one of two launcher controls skipped before the change.
 Run `make check-offline` to reproduce the corrected refusal and the
 ignored-cancel fault. The latter now reports the extra prompt as a
 test failure. The focused command ran flow and engine after both
-probes and omitted lifecycle scenarios. The full command passed under
+probes and omitted lifecycle scenarios. At `4ca9bc4`, `make check-offline` passed 14 launcher controls,
+six lifecycle cases, 30 guided cases and 15 engine cases. Ten optional
+guided fixture cases skipped. The same test sources passed under
 the [private log wrapper](../verification.md#local-host-report) and its
 directory disappeared. No physical device or installation was tested.
 
 Run `make check` for the simulated ticket and log controls. They check
 incomplete blocker responses, output and status 23, fresh private storage
 and cleanup on SIGTERM. Live read-only `python3 tools/doctor.py --tickets 31`
-after PR #52 reported #39 alone as unblocked, matching `make finish`.
+with the lookup in `4ca9bc4` after PR #52 reported #39 alone as unblocked, matching `make finish`.
