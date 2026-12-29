@@ -52,3 +52,15 @@ extra output after the low-battery response and checks the launcher status,
 child exit and workspace removal. The engine redirects normal prints to
 stderr, so the injection uses the original stdout stream. Neither control
 changes the shipping engine.
+
+## Observations
+
+Simulation verified with the test sources committed as `90cf558` on arm64
+macOS 27.2.1, Python 3.15.3. Before the inventory check the modified suite
+passed with only 13 engine cases. With the check, `make check-offline`
+passed all ten launcher controls, including both expected failures,
+six lifecycle cases, 30 guided cases and 15 engine cases. Ten optional
+guided cases skipped. Low battery produced the charge warning and status 3,
+cancel and decline returned 5, and the guided reconnect completed.
+No production installer discrepancy was observed in those scenarios.
+Readiness, physical writes, device behavior and recovery remain unverified.
