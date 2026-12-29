@@ -398,6 +398,7 @@ The packages are **not claimed to be byte-reproducible** (zip metadata, the .NET
 
 | Command | What |
 |---|---|
+| `make test-installer` | focused guided flow and demo protocol checks after both isolation probes on macOS |
 | `make check-offline` | isolated [flow and demo engine tests](../docs/agents/installer-coverage.md) on macOS, with readiness substituted and fixture skips reported separately. The remaining rows describe the wider test inventory. |
 | `test_core.py` | the target data, the packages of both versions, the v1.3 derivation, the decision for every region and model; **the rebuild is bit-identical** (needs Panasonic's files: `GX80_OFFICIAL_V12` / `GX80_OFFICIAL_V13` or the workspace) |
 | `test_flow.py` | the whole flow against a simulated camera for both versions: dry run, every confirmation, every "idiot-proof" situation, resume, the RAM-key step, the quick calibration copy, the card choice, loader repair, Remove SYSTEM 85 |
