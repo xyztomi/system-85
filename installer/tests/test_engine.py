@@ -1,6 +1,6 @@
 """The engine protocol the native app speaks (gx80inst/engine.py): run the real installation against the simulated camera
 in a subprocess, answer every question like a user would, and check what comes out on stdout."""
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import json
 import os
 import subprocess
@@ -28,7 +28,13 @@ def engine_process(cmd, env, **options):
             yield process
         finally:
             if process.poll() is None:
-                process.kill()
+                # The sandbox denies signals. EOF cancels a pending demo prompt.
+                with suppress(BrokenPipeError):
+                    process.stdin.close()
+                try:
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    process.kill()
 
 
 def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):

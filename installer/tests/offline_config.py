@@ -1,11 +1,7 @@
 """Required offline suites, shared with the host evidence reporter."""
 LIFECYCLE = "offline_lifecycle"
-OFFLINE_MODULES = (LIFECYCLE, "test_flow", "test_engine")
-# make check-offline also runs the launcher tests in a separate process.
-OFFLINE_SUMMARIES = 1 + len(OFFLINE_MODULES)
-
 # Pin audited identities so adding another case cannot hide a lost check.
-REQUIRED_INSTALLER = {
+REQUIRED_INSTALLER = (
     "test_flow.TestDryRun.test_dry_run_v13_uses_builtin_ram_key_and_v13_card_name",
     "test_flow.TestDryRun.test_dry_run_from_keyed_does_only_the_loader_update",
     "test_flow.TestDryRun.test_remaining_routes",
@@ -51,7 +47,7 @@ REQUIRED_INSTALLER = {
     "test_engine.TestEngineStops.test_low_battery_refuses_before_update",
     "test_engine.TestEngineStops.test_cancel_stops_at_the_next_question",
     "test_engine.TestEngineStops.test_declining_the_update_confirmation_writes_nothing",
-}
+)
 OPTIONAL_INSTALLER = {
     "test_flow.TestDryRun.test_dry_run_both_versions_write_nothing",
     "test_flow.TestEndToEndReplay.test_replayed_install_both_versions",
@@ -64,3 +60,16 @@ OPTIONAL_INSTALLER = {
     "test_flow.TestRamKeyBuiltin.test_unexpected_block_writes_nothing",
     "test_flow.TestUninstall.test_removes_nova_from_an_installed_camera",
 }
+
+# Preserve the audit order (flow before engine). Discovery still runs new cases.
+INSTALLER_CASES: dict[str, set[str]] = {}
+for name in (*REQUIRED_INSTALLER, *OPTIONAL_INSTALLER):
+    module = name.split(".", 1)[0]
+    cases = INSTALLER_CASES.setdefault(module, set())
+    if name in cases:
+        raise ValueError(f"Duplicate installer case: {name}")
+    cases.add(name)
+
+OFFLINE_MODULES = (LIFECYCLE, *INSTALLER_CASES)
+# make check-offline also runs the launcher tests in a separate process.
+OFFLINE_SUMMARIES = 1 + len(OFFLINE_MODULES)

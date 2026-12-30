@@ -87,6 +87,29 @@ class OfflineLauncher(unittest.TestCase):
             self.assertFalse((source / name).is_symlink())
             shutil.copy(source / name, target)
 
+    def test_partial_launcher_skip_fails(self):
+        runner = self.profile.with_name("test_offline.py")
+        source = Path(__file__).read_text()
+        marker = "\n    def test_probe_rejects_readable_synthetic_disk("
+        self.assertIn(marker, source)
+        runner.write_text(source.replace(marker, '\n    @unittest.skip("forced skip")' + marker, 1))
+        result = self.run_control([sys.executable, "-I", str(runner),
+                                   "OfflineLauncher.test_missing_profile_stops_before_scenario",
+                                   "OfflineLauncher.test_probe_rejects_readable_synthetic_disk"])
+        self.assertIn("OK (skipped=1)", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Required launcher controls skipped", result.stderr)
+
+    def test_installer_target_runs_both_suites_after_probes(self):
+        self.prepare_installer()
+        result = self.run_control(["make", "test-installer"], timeout=90)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
+        self.assertNotIn("Virtual camera initial", result.stdout)
+        self.assertIn("test_flow:", result.stdout)
+        self.assertIn("test_engine:", result.stdout)
+        self.assertNotIn("offline_lifecycle.", result.stderr)
+
     def test_missing_engine_case_fails_runner(self):
         self.prepare_installer()
         engine = self.script.with_name("test_engine.py")
@@ -107,7 +130,33 @@ class PlantedFailure(unittest.TestCase):
         result = self.run_control(self.command, timeout=90)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Expected failures: test_flow.PlantedFailure.test_failure", result.stderr)
-        self.assertNotIn("test_flow: 31 passed", result.stdout)
+        self.assertNotIn("test_flow:", result.stdout)
+
+    def test_ignored_cancel_fails_on_the_next_prompt(self):
+        self.prepare_installer()
+        bootstrap = self.script.with_name("offline_engine.py")
+        # Only in the temporary demo, treat the first cancel as Continue.
+        marker = 'if __name__ == "__main__":'
+        source = bootstrap.read_text()
+        self.assertIn(marker, source)
+        bootstrap.write_text(source.replace(marker, """
+from gx80inst.engine import EngineUI
+
+deliver = EngineUI.deliver
+
+def ignore_once(ui, message):
+    if message.get("t") == "cancel":
+        EngineUI.deliver = deliver
+        message = {"t": "reply", "id": ui._pending, "value": "primary"}
+    deliver(ui, message)
+
+EngineUI.deliver = ignore_once
+""" + marker))
+        result = self.run_control([*self.command, "--installer"], timeout=90)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FAIL: test_cancel_stops_at_the_next_question", result.stderr)
+        self.assertIn("Engine prompted again after cancellation", result.stderr)
+        self.assertIn("test_engine failed", result.stderr)
 
     def test_trailing_engine_output_fails_runner_and_cleans_up(self):
         self.prepare_installer()
@@ -254,4 +303,8 @@ if __name__ == "__main__":
         signal.signal(sig, cancel)
     with tempfile.TemporaryDirectory(dir=TEMP_ROOT) as session:
         TEMP_ROOT = session
-        unittest.main()
+        result = unittest.main(exit=False).result
+    if result.skipped:
+        raise SystemExit(f"Required launcher controls skipped: {[case.id() for case, _ in result.skipped]}")
+    if not result.testsRun or not result.wasSuccessful() or result.expectedFailures:
+        raise SystemExit("Required launcher controls failed or missing")

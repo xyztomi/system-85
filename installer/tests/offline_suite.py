@@ -114,9 +114,13 @@ if __name__ == "__main__":
         raise SystemExit("Direct replay did not refuse without isolation probes")
     import virtual_camera
     virtual_camera.probes_passed = True
-    from offline_config import LIFECYCLE, OFFLINE_MODULES, OPTIONAL_INSTALLER, REQUIRED_INSTALLER
-    focused = sys.argv[2:] == ["--lifecycle"]
-    if not focused:
+    from offline_config import INSTALLER_CASES, LIFECYCLE, OFFLINE_MODULES, OPTIONAL_INSTALLER
+    modules = OFFLINE_MODULES
+    if sys.argv[2:] == ["--lifecycle"]:
+        modules = (LIFECYCLE,)
+    elif sys.argv[2:] == ["--installer"]:
+        modules = tuple(INSTALLER_CASES)
+    if any(module in INSTALLER_CASES for module in modules):
         print("Guided install substitutes: fake camera, stubbed preflight and card steps, "
               "skipped backup and recorded scripts in real_flow", flush=True)
         print("Demo substitutes: stubbed readiness, simulated camera, backup and cards, dry scripts", flush=True)
@@ -124,13 +128,10 @@ if __name__ == "__main__":
         loader = Path(os.environ["GX80_REPO"]) / "loader"
         loader.mkdir()
         shutil.copyfile(Path(__file__).resolve().parents[1] / "project/loader/payload_a.bin", loader / "payload_a.bin")
-    modules = (LIFECYCLE,) if focused else OFFLINE_MODULES
     for module in modules:
         suite = unittest.defaultTestLoader.loadTestsFromName(module)
-        if module != LIFECYCLE:
-            audited = REQUIRED_INSTALLER | OPTIONAL_INSTALLER
-            expected = {name for name in audited if name.startswith(module + ".")}
-            missing = expected.difference(case_ids(suite))
+        if module in INSTALLER_CASES:
+            missing = INSTALLER_CASES[module].difference(case_ids(suite))
             if missing:
                 raise SystemExit("Missing audited cases: " + ", ".join(sorted(missing)))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -141,6 +142,6 @@ if __name__ == "__main__":
             raise SystemExit("Expected failures: " + ", ".join(case.id() for case, _ in result.expectedFailures))
         if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
             raise SystemExit(f"{module} failed or ran no cases")
-        if module != LIFECYCLE:
+        if module in INSTALLER_CASES:
             print(f"{module}: {result.testsRun - len(result.skipped)} passed, "
                   f"{len(result.skipped)} optional fixture skips", flush=True)

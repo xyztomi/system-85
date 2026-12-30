@@ -15,6 +15,49 @@ SHA = "a" * 40
 URL = "https://github.com/xyztomi/system-85/actions/runs/123"
 
 
+class TicketTests(unittest.TestCase):
+    def tickets(self, issues):
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["doctor", "--tickets", "10"]), patch("shutil.which", return_value="gh"), \
+                patch.object(doctor, "run", return_value=json.dumps(issues)) as command, \
+                contextlib.redirect_stdout(output):
+            doctor.main()
+        command.assert_called_once()
+        args = command.call_args.args
+        self.assertEqual(args[:5], ("gh", "issue", "list", "-R", doctor.REPO))
+        self.assertEqual(args[args.index("--state") + 1], "all")
+        return output.getvalue()
+
+    def test_reports_children_and_only_open_unblocked_choices(self):
+        parent = dict(number=10, id="parent", title="Spec", state="OPEN", parent=None)
+
+        def child(number, state, *blockers):
+            return dict(number=number, title=f"Child {number}", state=state, parent=parent,
+                        blockedBy=dict(nodes=blockers, totalCount=len(blockers)))
+
+        closed = child(11, "CLOSED")
+        ready = child(12, "OPEN", closed)
+        blocked = child(13, "OPEN", closed, ready)
+        unrelated = dict(child(14, "OPEN"), parent=dict(number=10, id="another-repo"))
+        report = self.tickets([parent, blocked, unrelated, ready, closed])
+        tree, choices = report.split("Unblocked children of #10:")
+        self.assertIn("#10 Spec", tree)
+        self.assertIn("#11 Child 11", tree)
+        self.assertIn("#13 Child 13", tree)
+        self.assertIn("blocked by #12", tree)
+        self.assertNotIn("Child 14", report)
+        self.assertEqual(choices.strip(), "#12 Child 12")
+
+    def test_incomplete_lists_cannot_claim_readiness(self):
+        parent = dict(number=10, id="spec", parent=None, title="Spec", state="OPEN")
+        with self.assertRaisesRegex(SystemExit, "issue limit"):
+            self.tickets([parent] * (doctor.ISSUE_LIMIT + 1))
+        with self.assertRaisesRegex(SystemExit, "Incomplete blocker list"):
+            self.tickets([parent, dict(number=11, parent=parent, blockedBy=dict(nodes=[], totalCount=1))])
+        with self.assertRaisesRegex(SystemExit, "#10 not found"):
+            self.tickets([])
+
+
 class FinishTests(unittest.TestCase):
     def invoke(self, runs, *args, responses=None):
         def command(*cmd):
@@ -72,8 +115,10 @@ class FinishTests(unittest.TestCase):
             ("git", "rev-parse", "HEAD^2"): head,
             ("gh", "issue", "view"): issue_state,
             ("git", "ls-remote", "--heads"): remote_branch,
-            ("gh", "issue", "list"): json.dumps([dict(number=35, title="ARM", parent=dict(number=31),
-                                                      blockedBy=dict(nodes=[], totalCount=0))]),
+            ("gh", "issue", "list"): json.dumps([
+                dict(number=31, id="spec", parent=None),
+                dict(number=35, title="ARM", state="OPEN", parent=dict(id="spec"),
+                     blockedBy=dict(nodes=[], totalCount=0))]),
         }
         runs = iter([[dict(headSha=SHA, status=status, conclusion="success", url=URL)]
                      for status in ("in_progress", "completed")])

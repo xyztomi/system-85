@@ -15,6 +15,7 @@ from font_paths import noto_paths
 from gx80inst import package, paths
 
 REPO = "xyztomi/system-85"
+ISSUE_LIMIT = 500
 
 
 def run(*args):
@@ -58,17 +59,30 @@ def verify_delivery(number, reviewed, sha):
     print(f"Verified PR #{number} at {sha}")
 
 
-def report_unblocked():
-    issues = json.loads(run("gh", "issue", "list", "-R", REPO, "--state", "open", "--limit", "500",
-                            "--json", "number,title,parent,blockedBy"))
-    print("Unblocked children of #31:")
-    for issue in issues:
-        if (issue["parent"] or {}).get("number") != 31:
+def report_unblocked(number=31, *, tree=False):
+    issues = json.loads(run("gh", "issue", "list", "-R", REPO, "--state", "all", "--limit", str(ISSUE_LIMIT + 1),
+                            "--json", "id,number,title,state,parent,blockedBy"))
+    require(len(issues) <= ISSUE_LIMIT, "Repository exceeds issue limit, check dependencies manually")
+    parent = next((item for item in issues if item["number"] == number), None)
+    if parent is None:
+        raise SystemExit(f"Issue #{number} not found in {REPO}")
+    children = []
+    for issue in sorted(issues, key=lambda item: item["number"]):
+        if not issue["parent"] or issue["parent"]["id"] != parent["id"]:
             continue
         blockers = issue["blockedBy"]
         require(len(blockers["nodes"]) == blockers["totalCount"], "Incomplete blocker list")
-        if all(item["state"] == "CLOSED" for item in blockers["nodes"]):
-            print(f"#{issue['number']} {issue['title']}")
+        pending = [f"#{item['number']}" for item in blockers["nodes"] if item["state"] != "CLOSED"]
+        children.append((f"#{issue['number']} {issue['title']}", issue["state"], pending))
+    if tree:
+        print(f"#{number} {parent['title']} [{parent['state']}]")
+        for name, state, pending in children:
+            detail = " blocked by " + ", ".join(pending) if pending else ""
+            print(f"  {name} [{state}]{detail}")
+    print(f"Unblocked children of #{number}:")
+    for name, state, pending in children:
+        if state == "OPEN" and not pending:
+            print(name)
 
 
 def check_host_run(sha, wait=False):
@@ -98,13 +112,20 @@ def host_run(sha):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--finish", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--finish", action="store_true")
+    mode.add_argument("--tickets", type=int, metavar="NUMBER", help="List child issues and outstanding blockers")
     parser.add_argument("--pr", type=int)
     parser.add_argument("--reviewed")
     args = parser.parse_args()
     if args.pr is not None or args.reviewed is not None:
         require(args.finish and args.pr and args.pr > 0 and args.reviewed,
                 "Use --finish --pr NUMBER --reviewed FULL_SHA together")
+    if args.tickets is not None:
+        require(args.tickets > 0, "Expected a positive issue number")
+        require(shutil.which("gh"), "Missing gh")
+        report_unblocked(args.tickets, tree=True)
+        return
     for tool in ("cc", "make", "git", "gh"):
         require(shutil.which(tool), f"Missing {tool}")
     require(sys.version_info >= (3, 11), "Use Python 3.11 or newer")
