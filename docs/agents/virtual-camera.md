@@ -76,3 +76,24 @@ The additional mutable buffer compared equal to the expected bytes but
 was refused by the type check. The marker `sim-13` tests exact matching
 only. Actual memory, region, lens firmware and GX85 compatibility remain
 unverified. A match never authorizes installation.
+
+## Verification follow-up after #39
+
+Static review at `c964024` on arm64 macOS 27.2.1 with Python 3.15.3.
+The [runner](../../installer/tests/offline_suite.py) checks discovered names
+only for installer suites. The [launcher controls](../../tools/test_offline.py)
+detect a missing engine case. Hide a profile test in a disposable checkout
+while leaving the other eight cases discoverable. Predict a false pass
+before the change and require a nonzero result naming the missing case
+afterwards, before any trace. Keep both isolation probes.
+
+During #39 a shell pipeline could mask typecheck failure and predictable
+temporary files preceded the private review directory. The [existing
+wrapper](../../tools/private_log.py) preserves one command's status and
+cleans up on termination. Try a shell with two commands sharing a private
+directory. Require fresh restricted storage, failure propagation, cleanup
+on exit and SIGTERM, and preservation of the original log mode. Exercise
+the [Makefile](../../Makefile) with inert targets in a temporary directory.
+Require a failed typecheck to prevent replay even with parallel Make and
+a replay failure to propagate. Stop on any unexpected grant, false pass,
+leaked directory or change to installer behavior.

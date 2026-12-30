@@ -110,6 +110,35 @@ class OfflineLauncher(unittest.TestCase):
         self.assertIn("test_engine:", result.stdout)
         self.assertNotIn("offline_lifecycle.", result.stderr)
 
+    def test_lifecycle_check_stops_at_first_failure(self):
+        self.prepare_checkout()
+        with (self.profile.parents[1] / "Makefile").open("a") as stream:
+            stream.write("""
+typecheck:
+\t@echo checking
+\t@exit $(TYPE_STATUS)
+test-lifecycle:
+\t@echo replaying
+\t@exit $(REPLAY_STATUS)
+""")
+        for check, replay in ((1, 0), (0, 1), (0, 0)):
+            with self.subTest(typecheck=check, replay=replay):
+                result = self.run_control(["make", "-j2", "check-lifecycle",
+                                           f"TYPE_STATUS={check}", f"REPLAY_STATUS={replay}"])
+                self.assertEqual(result.returncode == 0, check == replay == 0, result.stderr)
+                steps = [line for line in result.stdout.splitlines() if line in ("checking", "replaying")]
+                self.assertEqual(steps, ["checking"] if check else ["checking", "replaying"])
+
+    def test_missing_profile_case_fails_before_replay(self):
+        self.prepare_checkout()
+        lifecycle = self.script.with_name("offline_lifecycle.py")
+        name = "test_incomplete_or_conflicting_evidence_refuses_replay"
+        lifecycle.write_text(lifecycle.read_text().replace(f"def {name}(", "def omitted("))
+        result = self.run_control(["make", "test-lifecycle"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"Missing audited cases: offline_lifecycle.Lifecycle.{name}", result.stderr)
+        self.assertNotIn("Virtual camera initial", result.stdout)
+
     def test_missing_engine_case_fails_runner(self):
         self.prepare_installer()
         engine = self.script.with_name("test_engine.py")
