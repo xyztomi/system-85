@@ -52,7 +52,8 @@ requires region evidence that the owner report lacks. Keep that decision
 separate from selecting a model for replay.
 
 Run `make test-lifecycle` after both isolation probes with built-in fixtures.
-First omit the profile. Expect refusal before any trace. Then compare
+First pass `profile=None`. Expect refusal before any trace. Omitting the
+argument selects the built-in GX85 fixture. Then compare
 the identity through restart and a card swap against the literal values
 in [#31](https://github.com/xyztomi/system-85/issues/31). Vary one field
 at a time, including a synthetic memory marker independent of the reported
