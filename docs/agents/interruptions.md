@@ -33,3 +33,7 @@ The model uses the [virtual profile](../../installer/tests/virtual_camera.py) fo
 ## Observed results
 
 Simulation verified at `1408ff3` on arm64 macOS 27.2.1 with Python 3.15.3. `make test-installer` passed 30 guided, 15 engine and five interruption tests. Ten optional fixture cases skipped. All ten interruption and restart pairs matched the table, including six refusals. The isolated negative control passed with `python3 -I tools/test_offline.py OfflineLauncher.test_blind_retry_fails_runner`. During development the child probe rejected path overrides left by guided tests. The client now passes only the original repository and data directory overrides until the child repeats the probe.
+
+## Separate finding on disconnect
+
+Run `make test-installer` and look for `Finding #40` from `test_disconnect_after_user_report`. For each update, the client reports completion and stops at the first failed reconnect. The [engine](../../installer/gx80inst/engine.py) returns exit 2 and an error result with empty next steps, but its [generic startup help](../../installer/gx80inst/cli.py) says “Nothing irreversible was done” and recommends starting the installer again. At this point the last progress entry records only the user's report and the simulated rewrite outcome is unknown. That assurance is unsupported. The second process refuses contradictory facts. This simulation cannot establish what a physical restart would do. Keep the help defect separate for review under the installation freeze.

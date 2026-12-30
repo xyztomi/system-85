@@ -8,6 +8,11 @@ import virtual_camera
 from test_engine import run_engine, user
 
 
+def prompt_keys(messages):
+    keys = [m.get("key") for m in messages if m["t"] == "prompt"]
+    return keys, [key for key in keys if key and key.startswith("update-")]
+
+
 class Interruptions(unittest.TestCase):
     def setUp(self):
         virtual_camera.require_isolation()
@@ -58,9 +63,9 @@ class Interruptions(unittest.TestCase):
         self.assertFalse(messages[-1]["next"])
         texts = [m["text"] for m in messages if m["t"] == "say"]
         self.assertEqual(checked in texts, fault == "storage")
-        prompts = [m.get("key") for m in messages if m["t"] == "prompt"]
+        prompts, updates = prompt_keys(messages)
         count = number - 1 if fault == "cancel" else number
-        self.assertEqual([k for k in prompts if k and k.startswith("update-")], ["update-1", "update-2"][:count])
+        self.assertEqual(updates, ["update-1", "update-2"][:count])
         if number == 2:
             self.assertIn("Update 1 checked: OK.", texts)
         if cancel:
@@ -74,14 +79,22 @@ class Interruptions(unittest.TestCase):
         if fault == "disconnect":
             self.assertIn("camera reported by user", record["step"])
             self.assertEqual(prompts[-1], "notfound")
+            # Report the frozen help defect separately from the state checks.
+            help_text = " ".join(messages[-1]["help"])
+            self.assertTrue(help_text)
+            if "Nothing irreversible was done" in help_text:
+                print(f"Finding #40, disconnect after update {number}: "
+                      "unknown outcome conflicts with 'Nothing irreversible was done'.", flush=True)
+            if "start the installer again" in help_text:
+                print(f"Finding #40, disconnect after update {number}: "
+                      "help recommends restarting before verification.", flush=True)
         expected = previous + ["unknown"] if uncertain else ["stock", *targets[:count]]
         self.assertEqual(journal.read_text().splitlines(), expected)
 
         messages, bad, status, _ = run_engine(user, workspace=root)
         self.assertEqual(bad, [])
         self.assertTrue(any("Last time the installer stopped" in m.get("text", "") for m in messages))
-        prompts = [m.get("key") for m in messages if m["t"] == "prompt"]
-        updates = [k for k in prompts if k and k.startswith("update-")]
+        prompts, updates = prompt_keys(messages)
         if uncertain:
             self.assertEqual(updates, [], "Blind retry after an uncertain rewrite")
             self.assertEqual(prompts[-1], "connect")
