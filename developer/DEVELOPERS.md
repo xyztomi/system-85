@@ -396,7 +396,7 @@ vsync still need hardware verification.
 | `python3 test/lut/compose_check.py` | LUT maths of `lutc.c` against a float reference | numpy, `out/NOVALUTS.BIN` | seconds |
 | `python3 test/lut/vlog_check.py` | V-Log base composition of `cube.c` | numpy | seconds |
 | `cd ../tools/release && python3 -m unittest` | release archive and card helper | – | seconds |
-| `make -C .. test-lifecycle` | isolated power cycles and synthetic storage only | macOS sandbox and Python | seconds |
+| `make -C .. test-lifecycle` | isolated GX85 profile checks, power cycles and synthetic storage | macOS sandbox and Python | seconds |
 | `make -C .. check-offline` | isolated [virtual camera lifecycle](../docs/agents/virtual-camera.md), guided flow and demo protocol tests | macOS sandbox and Python | seconds |
 | `sh test/hud/build.sh && python3 test/hud/emu_hud.py` | the HUD compositor alone | workspace | minutes |
 | `python3 test/boot/emu_boot.py [--bin]` | SD-boot start-up, crash-loop breaker, safe start, autosave, indicator, languages | workspace | minutes |

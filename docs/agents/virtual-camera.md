@@ -12,7 +12,7 @@ Use the [isolated suite](offline-isolation.md) after its probes. Supply immutabl
 
 Run `make test-lifecycle` for the focused scenarios or `make check-offline` for the integrated checks from the repository root on macOS with the [isolation prerequisites](../verification.md#isolated-installer-checks). The command supplies every input. No device, mount, identifier or firmware file is needed. The [scenarios](../../installer/tests/offline_lifecycle.py) run after the parent and child probes. The printed trace starts with the body off and a menu card without settings. In the [model](../../installer/tests/virtual_camera.py), start loads theme 4 by default. Edit opens the menu and selects 1. Shutdown discards volatile state. Close represents a safe save opportunity. The first restart should show 4 and the second should show 1.
 
-A Card action replaces the current card. Remove leaves the slot empty. A bare card has no menu. Corrupt means unusable settings on an otherwise usable menu card. Read-only storage rejects a save and keeps the previous value. The model has no device identity or installation operation. It accepts a known prepared body or an unknown preparation outcome as input. Profile compatibility and interrupted installation remain separate work under [#39](https://github.com/xyztomi/system-85/issues/39) and [#40](https://github.com/xyztomi/system-85/issues/40).
+A Card action replaces the current card. Remove leaves the slot empty. A bare card has no menu. Corrupt means unusable settings on an otherwise usable menu card. Read-only storage rejects a save and keeps the previous value. The model has a synthetic identity and no installation operation. It accepts a known prepared body or an unknown preparation outcome as input. Interrupted installation remains separate work under [#40](https://github.com/xyztomi/system-85/issues/40).
 
 ## Observations
 
@@ -37,3 +37,42 @@ Simulation verified at `928b324` on arm64 macOS 27.2.1, Python 3.15.3. `make che
 A disposable launcher recorded SIGTERM inside its own termination handler. Injecting a second signal during teardown changed exit status from the expected 130 to 143 before the fix. With the launcher retaining the first signal, the control observed 130, child exit and workspace removal. `make test-spring-controls` passed three consecutive times on the same code. This covers catchable signals in these scenarios. The exact timing of the two earlier workspace leaks remains uncertain.
 
 Review at `eef7d09` found that Python's subprocess.run timeout kills only the immediate process. The launcher starts a separate sandbox session and needs a catchable signal to reap it. Force a sleeping child in disposable copies through both Make and the direct launcher. Require timeout propagation, closed pipes, workspace removal and child exit. Preserve the sandbox policy and bound cleanup time.
+
+## GX85 profile experiment for [#39](https://github.com/xyztomi/system-85/issues/39)
+
+Static analysis at `4a8b4f8` on arm64 macOS 27.2.1 with Python 3.15.3.
+The [owner report and Panasonic references](../safety.md#target-camera)
+identify the target and product family. Neither establishes a region,
+lens version or memory image. [Upstream NOVA](../../developer/INSTALLER.md#16-what-has-been-tested)
+reports installation on a GX80 EG running 1.3 on Linux. Its calibration
+read failures also caution against trusting a single read.
+[MemCamera](../../installer/tests/helpers.py) constructs 1.3 RAM values
+from earlier evidence. The [installer](../../installer/gx80inst/targets.py)
+requires region evidence that the owner report lacks. Keep that decision
+separate from selecting a model for replay.
+
+Run `make test-lifecycle` after both isolation probes with built-in fixtures.
+First pass `profile=None`. Expect refusal before any trace. Omitting the
+argument selects the built-in GX85 fixture. Then compare
+the identity through restart and a card swap against the literal values
+in [#31](https://github.com/xyztomi/system-85/issues/31). Vary one field
+at a time, including a synthetic memory marker independent of the reported
+version. Stop on unexpected acceptance, inferred details, changed identity,
+failed isolation or any permitted flash action. Use no real identifiers,
+firmware bytes or external inputs.
+
+### Profile results
+
+Simulation verified at `64a7098` on arm64 macOS 27.2.1 with Python 3.15.3.
+Run `make test-lifecycle` from the root. Both probes and nine cases passed.
+The default trace showed virtual-001, DMC-GX85KGCS, DMC-GX85, body 1.3
+and H-X015. Region and lens firmware stayed `None`. Explicit selection
+matched the default through restart with replacement storage. Both flash
+attempts returned `refused` without changing state.
+
+Passing `profile=None` or any of 19 variants raised `ValueError` before
+replay. Before validation, the first 18 variants had all been accepted.
+The additional mutable buffer compared equal to the expected bytes but
+was refused by the type check. The marker `sim-13` tests exact matching
+only. Actual memory, region, lens firmware and GX85 compatibility remain
+unverified. A match never authorizes installation.
