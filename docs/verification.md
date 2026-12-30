@@ -86,7 +86,9 @@ The wrapper creates a fresh mode 0700 directory under `/private/tmp` on macOS,
 sets `SYSTEM85_SESSION` for the command and its children, and removes the
 directory on exit. Standard streams pass through. Put temporary scripts,
 raw logs and review briefs inside that directory from the first write.
-Use a foreground shell with `-e` so the first failure stops the sequence.
+Run required checks as separate foreground commands under `sh -e`.
+Redirect output directly to a file when needed. Piping a check into
+`tail` or `tee` can hide its failure even with `-e`.
 The same cancellation limits apply. Wait for all workers before exiting.
 
 ```sh

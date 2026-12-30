@@ -100,7 +100,10 @@ import os, time
 print(os.environ["SYSTEM85_SESSION"], os.getpid(), flush=True)
 time.sleep(10)
 """
-        with subprocess.Popen([*WRAPPER, "--session", *PYTHON, script], stdout=subprocess.PIPE) as process:
+        # Keep the shell alive to reap its foreground worker on group termination.
+        shell = 'trap "exit 143" TERM; "$@"; exit 0'
+        command = [*WRAPPER, "--session", "/bin/sh", "-c", shell, "sh", *PYTHON, script]
+        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
             assert process.stdout is not None
             try:
                 self.assertTrue(select.select([process.stdout], [], [], 5)[0])
