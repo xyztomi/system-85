@@ -97,3 +97,14 @@ the [Makefile](../../Makefile) with inert targets in a temporary directory.
 Require a failed typecheck to prevent replay even with parallel Make and
 a replay failure to propagate. Stop on any unexpected grant, false pass,
 leaked directory or change to installer behavior.
+
+Simulation verified at `cd5fcbb` on the host above. The disposable checkout
+returned zero with the profile evidence case hidden before the fix. The
+same control now detects the named omission before any trace. Run
+`python3 -I tools/test_offline.py OfflineLauncher.test_missing_profile_case_fails_before_replay OfflineLauncher.test_lifecycle_check_stops_at_first_failure`
+to repeat the omission and parallel Make controls on macOS.
+`make check-lifecycle` passed typechecking, both probes and nine cases.
+`python3 -m unittest tools.test_private_log` passed five tests including
+status 23 and cleanup on SIGTERM. `make -j2 check` passed in a private
+session. This covers trusted foreground commands and synthetic inputs.
+These checks provide no evidence about physical installation.
