@@ -6,6 +6,22 @@ probes_passed: bool = False
 
 
 @dataclass(frozen=True)
+class Profile:
+    device_id: str | None
+    sku: str | None
+    model: str | None
+    firmware: str | None
+    lens: str | None
+    memory: bytes | None
+    region: str | None = None
+    lens_firmware: str | None = None
+
+
+# Fictional marker for replay only. No camera bytes or installation authority.
+GX85 = Profile("virtual-001", "DMC-GX85KGCS", "DMC-GX85", "1.3", "H-X015", b"sim-13")
+
+
+@dataclass(frozen=True)
 class Card:
     theme: int | None = None
     read_only: bool = False
@@ -26,6 +42,7 @@ Action = str | Card
 
 @dataclass(frozen=True)
 class State:
+    profile: Profile
     card: Card | None
     preparation: str = "prepared"
     interface: str = "off"
@@ -57,7 +74,7 @@ def _advance(state: State, action: Action) -> Step:
             theme = 4 if card.theme is None else card.theme
             return Step(action, "started", replace(state, interface="shooting", theme=theme))
     elif action == "shutdown":
-        return Step(action, "stopped", State(card, state.preparation))
+        return Step(action, "stopped", replace(state, interface="off", theme=None))
     elif action == "edit" and state.interface == "shooting":
         return Step(action, "edited", replace(state, interface="menu", theme=1))
     elif action == "close" and state.interface == "menu" and card is not None:
@@ -73,12 +90,15 @@ def require_isolation():
         raise RuntimeError("Lifecycle requires offline probes")
 
 
-def replay(card: Card | None, actions: tuple[Action, ...], *, preparation: str = "prepared") -> list[Step]:
+def replay(card: Card | None, actions: tuple[Action, ...], *,
+           preparation: str = "prepared", profile: Profile | None = GX85) -> list[Step]:
     """Start powered off. A Card action swaps storage, edit selects theme 1."""
     require_isolation()
+    if type(profile) is not Profile or type(profile.memory) is not bytes or profile != GX85:
+        raise ValueError("Missing or unsupported virtual camera profile")
     if preparation not in ("prepared", "unknown"):
         raise ValueError("Unsupported preparation state")
-    state = State(card, preparation)
+    state = State(profile, card, preparation)
     trace = [Step("initial", "ready", state)]
     for action in actions:
         trace.append(_advance(trace[-1].state, action))

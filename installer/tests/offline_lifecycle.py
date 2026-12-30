@@ -1,7 +1,8 @@
 """Required virtual camera scenarios loaded by offline_suite after isolation probes."""
+from dataclasses import replace
 import unittest
 
-from virtual_camera import Card, replay, require_isolation
+from virtual_camera import GX85, Card, Profile, replay, require_isolation
 
 
 class Lifecycle(unittest.TestCase):
@@ -89,3 +90,42 @@ class Lifecycle(unittest.TestCase):
         for value in (5, True, 1.0):
             with self.subTest(theme=value), self.assertRaises(ValueError):
                 Card(value)  # ty: ignore[invalid-argument-type] - deliberately malformed fixture
+
+    def test_missing_profile_refuses_before_start(self):
+        with self.assertRaisesRegex(ValueError, "profile"):
+            replay(Card(), ("start",), profile=None)
+
+    def test_incomplete_or_conflicting_evidence_refuses_replay(self):
+        for field in ("device_id", "sku", "model", "firmware", "lens", "memory"):
+            with self.subTest(missing=field), self.assertRaisesRegex(ValueError, "profile"):
+                replay(Card(), ("start",), profile=replace(GX85, **{field: None}))
+        for profile in (
+            replace(GX85, device_id="unrecognized"),
+            replace(GX85, sku="DMC-GX80"),
+            replace(GX85, model="DMC-GX80"),
+            replace(GX85, sku="DMC-GX80", model="DMC-GX80", region="EG"),
+            replace(GX85, firmware="1.2"),
+            replace(GX85, firmware="1.4"),
+            replace(GX85, lens="unknown"),
+            replace(GX85, memory=b""),
+            replace(GX85, memory=bytearray(b"sim-13")),  # ty: ignore[invalid-argument-type] - mutable fixture
+            replace(GX85, memory=b"sim-12"),
+            replace(GX85, memory=b"sim-13\x00"),
+            replace(GX85, region="EG"),
+            replace(GX85, lens_firmware="1.0"),
+        ):
+            with self.subTest(profile=profile), self.assertRaisesRegex(ValueError, "profile"):
+                replay(Card(2), ("start", "edit", "close"), profile=profile)
+
+    def test_gx85_identity_survives_restart_without_authorizing_installation(self):
+        expected = Profile("virtual-001", "DMC-GX85KGCS", "DMC-GX85", "1.3", "H-X015",
+                           b"sim-13", region=None, lens_firmware=None)
+        actions = ("start", "flash", "shutdown", Card(3), "start", "flash")
+        trace = replay(Card(), actions, profile=expected)
+        self.assertEqual(trace, replay(Card(), actions))
+        for step in trace:
+            self.assertEqual(step.state.profile, expected)
+        self.assertEqual(trace[5].state.theme, 3)
+        for i in (2, 6):
+            self.assertEqual(trace[i].result, "refused")
+            self.assertEqual(trace[i].state, trace[i - 1].state)

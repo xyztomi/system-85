@@ -57,7 +57,7 @@ Run `make test-installer` to select the guided flow and demo engine only. It use
 
 The [installer inventory](agents/installer-coverage.md) lists required cases and optional fixture groups. Missing audited names and unexpected skips fail the run. The runner prints separate pass and skip counts for each installer suite.
 
-After both probes, the [virtual camera scenarios](agents/virtual-camera.md) replay power cycles with synthetic storage. Look for `Virtual camera initial` and the subsequent actions in the output. Use `make test-lifecycle` to run only those scenarios with the same probes. The host report uses the [required suites](../installer/tests/offline_config.py) to count summaries covering the launcher, lifecycle, guided flow and demo engine.
+After both probes, the [virtual camera scenarios](agents/virtual-camera.md) check the GX85 1.3 profile and replay power cycles with synthetic storage. Look for `Virtual camera initial` and the subsequent actions in the output. Use `make test-lifecycle` to run only those scenarios with the same probes. The host report uses the [required suites](../installer/tests/offline_config.py) to count summaries covering the launcher, lifecycle, guided flow and demo engine.
 
 This boundary applies to this command. The existing host checks and manual installer commands run separately. The runner is intended for trusted tests and accidental hardware access. Synthetic probes do not certify every OS version or hardware path.
 
