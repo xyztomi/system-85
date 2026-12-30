@@ -58,6 +58,11 @@ REQUIRED_INSTALLER = (
     "test_engine.TestEngineStops.test_low_battery_refuses_before_update",
     "test_engine.TestEngineStops.test_cancel_stops_at_the_next_question",
     "test_engine.TestEngineStops.test_declining_the_update_confirmation_writes_nothing",
+    "offline_interruptions.Interruptions.test_power_loss",
+    "offline_interruptions.Interruptions.test_cancel_before_update",
+    "offline_interruptions.Interruptions.test_progress_storage_failure_after_verified_update",
+    "offline_interruptions.Interruptions.test_disconnect_after_user_report",
+    "offline_interruptions.Interruptions.test_failed_verification",
 )
 OPTIONAL_INSTALLER = {
     "test_flow.TestDryRun.test_dry_run_both_versions_write_nothing",

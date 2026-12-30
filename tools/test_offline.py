@@ -72,7 +72,7 @@ class OfflineLauncher(unittest.TestCase):
         destination.mkdir()
         for source in package.glob("*.py"):
             shutil.copy(source, destination, follow_symlinks=False)
-        for name in ("offline_config", "offline_suite", "offline_engine", "offline_lifecycle", "virtual_camera"):
+        for name in ("offline_config", "offline_suite", "offline_engine", "offline_interruptions", "offline_lifecycle", "virtual_camera"):
             source = installer / "tests" / f"{name}.py"
             self.assertFalse(source.is_symlink())
             shutil.copy(source, self.script.parent)
@@ -100,7 +100,7 @@ class OfflineLauncher(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Required launcher controls skipped", result.stderr)
 
-    def test_installer_target_runs_both_suites_after_probes(self):
+    def test_installer_target_runs_installer_suites_after_probes(self):
         self.prepare_installer()
         result = self.run_control(["make", "test-installer"], timeout=90)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -108,6 +108,7 @@ class OfflineLauncher(unittest.TestCase):
         self.assertNotIn("Virtual camera initial", result.stdout)
         self.assertIn("test_flow:", result.stdout)
         self.assertIn("test_engine:", result.stdout)
+        self.assertIn("offline_interruptions:", result.stdout)
         self.assertNotIn("offline_lifecycle.", result.stderr)
 
     def test_lifecycle_check_stops_at_first_failure(self):
@@ -160,6 +161,19 @@ class PlantedFailure(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Expected failures: test_flow.PlantedFailure.test_failure", result.stderr)
         self.assertNotIn("test_flow:", result.stdout)
+
+    def test_blind_retry_fails_runner(self):
+        self.prepare_installer()
+        bootstrap = self.script.with_name("offline_engine.py")
+        marker = '"weird" if state == "unknown"'
+        source = bootstrap.read_text()
+        self.assertIn(marker, source)
+        bootstrap.write_text(source.replace(marker, '"stock" if state == "unknown"'))
+        result = self.run_control([*self.command, "--installer"], timeout=90)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FAIL: test_power_loss", result.stderr)
+        self.assertIn("Blind retry after an uncertain rewrite", result.stderr)
+        self.assertIn("offline_interruptions failed", result.stderr)
 
     def test_ignored_cancel_fails_on_the_next_prompt(self):
         self.prepare_installer()

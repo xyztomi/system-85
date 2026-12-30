@@ -59,7 +59,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make setup-spring` | Install pinned Unicorn and pyelftools wheels with uv for offline verification and spring type checking. |
 | `make test-spring-controls` | Exercise missing setup, a forced skip and cancellation during compilation and sandbox execution in disposable checkouts. |
 | `make test-arm-spring` | Compare all 26 host cases with [sandboxed ARM execution](docs/verification.md#arm-spring-experiment-for-36). |
-| `make test-installer` | Run only the guided flow and demo engine after both isolation probes. Use `make check-offline` for launcher failure controls and lifecycle coverage. |
+| `make test-installer` | Run guided flow, demo engine and [restart tests](docs/agents/interruptions.md) after both isolation probes. Use `make check-offline` for launcher failure controls and lifecycle coverage. |
 | `make check-lifecycle` | Runs `make typecheck` after spring setup and starts `make test-lifecycle` only on success. |
 | `make test-lifecycle` | Runs the [virtual camera profile and lifecycle scenarios](docs/agents/virtual-camera.md) after the offline isolation probes. |
 | `make check-offline` | Runs virtual camera, guided flow and demo engine tests in an isolated macOS process. See [isolation and skips](docs/verification.md#isolated-installer-checks). |
