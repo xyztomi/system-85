@@ -108,7 +108,7 @@ class Lifecycle(unittest.TestCase):
             replace(GX85, firmware="1.4"),
             replace(GX85, lens="unknown"),
             replace(GX85, memory=b""),
-            replace(GX85, memory=bytearray(b"sim-13")),  # ty: ignore[invalid-argument-type] - mutable fixture
+            replace(GX85, memory=bytearray(b"sim-13")),
             replace(GX85, memory=b"sim-12"),
             replace(GX85, memory=b"sim-13\x00"),
             replace(GX85, region="EG"),

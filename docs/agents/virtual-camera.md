@@ -59,3 +59,19 @@ at a time, including a synthetic memory marker independent of the reported
 version. Stop on unexpected acceptance, inferred details, changed identity,
 failed isolation or any permitted flash action. Use no real identifiers,
 firmware bytes or external inputs.
+
+### Profile results
+
+Simulation verified at `64a7098` on arm64 macOS 27.2.1 with Python 3.15.3.
+Run `make test-lifecycle` from the root. Both probes and nine cases passed.
+The default trace showed virtual-001, DMC-GX85KGCS, DMC-GX85, body 1.3
+and H-X015. Region and lens firmware stayed `None`. Explicit selection
+matched the default through restart with replacement storage. Both flash
+attempts returned `refused` without changing state.
+
+Passing `profile=None` or any of 19 variants raised `ValueError` before
+replay. Before validation, the first 18 variants had all been accepted.
+The additional mutable buffer compared equal to the expected bytes but
+was refused by the type check. The marker `sim-13` tests exact matching
+only. Actual memory, region, lens firmware and GX85 compatibility remain
+unverified. A match never authorizes installation.
