@@ -29,3 +29,7 @@ Each refusal must exit 1 without another update or success instructions. The jou
 Run `make check-offline` for the negative control. In a disposable checkout the [launcher test](../../tools/test_offline.py) substitutes stock facts on uncertain restart and requires the power-loss case to fail on a blind retry.
 
 The model uses the [virtual profile](../../installer/tests/virtual_camera.py) for model, version and synthetic ID. Area 0x001 is a fictional demo input. Actual region and lens firmware remain unknown. The demo substitutes readiness, card preparation, backup and camera operations and skips cosmetic delays. Storage failure here affects host progress only. Power loss models a reported interruption, without timing flash writes or killing the host. USB, physical storage, boot and recovery remain unverified.
+
+## Observed results
+
+Simulation verified at `1408ff3` on arm64 macOS 27.2.1 with Python 3.15.3. `make test-installer` passed 30 guided, 15 engine and five interruption tests. Ten optional fixture cases skipped. All ten interruption and restart pairs matched the table, including six refusals. The isolated negative control passed with `python3 -I tools/test_offline.py OfflineLauncher.test_blind_retry_fails_runner`. During development the child probe rejected path overrides left by guided tests. The client now passes only the original repository and data directory overrides until the child repeats the probe.
