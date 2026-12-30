@@ -1,6 +1,17 @@
 """Required offline suites, shared with the host evidence reporter."""
 LIFECYCLE = "offline_lifecycle"
 # Pin audited identities so adding another case cannot hide a lost check.
+REQUIRED_LIFECYCLE = (
+    "offline_lifecycle.Lifecycle.test_invalid_actions_leave_power_and_storage_unchanged",
+    "offline_lifecycle.Lifecycle.test_only_saved_theme_survives_restart",
+    "offline_lifecycle.Lifecycle.test_storage_failures_and_replacement",
+    "offline_lifecycle.Lifecycle.test_card_removal_changes_interface_only",
+    "offline_lifecycle.Lifecycle.test_unknown_preparation_survives_restart_without_retry",
+    "offline_lifecycle.Lifecycle.test_invalid_fixtures_cannot_imply_a_valid_boot",
+    "offline_lifecycle.Lifecycle.test_missing_profile_refuses_before_start",
+    "offline_lifecycle.Lifecycle.test_incomplete_or_conflicting_evidence_refuses_replay",
+    "offline_lifecycle.Lifecycle.test_gx85_identity_survives_restart_without_authorizing_installation",
+)
 REQUIRED_INSTALLER = (
     "test_flow.TestDryRun.test_dry_run_v13_uses_builtin_ram_key_and_v13_card_name",
     "test_flow.TestDryRun.test_dry_run_from_keyed_does_only_the_loader_update",
@@ -62,14 +73,15 @@ OPTIONAL_INSTALLER = {
 }
 
 # Preserve the audit order (flow before engine). Discovery still runs new cases.
-INSTALLER_CASES: dict[str, set[str]] = {}
-for name in (*REQUIRED_INSTALLER, *OPTIONAL_INSTALLER):
+AUDITED_CASES: dict[str, set[str]] = {}
+for name in (*REQUIRED_LIFECYCLE, *REQUIRED_INSTALLER, *OPTIONAL_INSTALLER):
     module = name.split(".", 1)[0]
-    cases = INSTALLER_CASES.setdefault(module, set())
+    cases = AUDITED_CASES.setdefault(module, set())
     if name in cases:
-        raise ValueError(f"Duplicate installer case: {name}")
+        raise ValueError(f"Duplicate offline case: {name}")
     cases.add(name)
 
-OFFLINE_MODULES = (LIFECYCLE, *INSTALLER_CASES)
+INSTALLER_MODULES = tuple(module for module in AUDITED_CASES if module != LIFECYCLE)
+OFFLINE_MODULES = (LIFECYCLE, *INSTALLER_MODULES)
 # make check-offline also runs the launcher tests in a separate process.
 OFFLINE_SUMMARIES = 1 + len(OFFLINE_MODULES)

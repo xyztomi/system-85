@@ -57,7 +57,7 @@ Run `make test-installer` to select the guided flow and demo engine only. It use
 
 The [installer inventory](agents/installer-coverage.md) lists required cases and optional fixture groups. Missing audited names and unexpected skips fail the run. The runner prints separate pass and skip counts for each installer suite.
 
-After both probes, the [virtual camera scenarios](agents/virtual-camera.md) check the GX85 1.3 profile and replay power cycles with synthetic storage. Look for `Virtual camera initial` and the subsequent actions in the output. Use `make test-lifecycle` to run only those scenarios with the same probes. The host report uses the [required suites](../installer/tests/offline_config.py) to count summaries covering the launcher, lifecycle, guided flow and demo engine.
+After both probes, the [virtual camera scenarios](agents/virtual-camera.md) check the GX85 1.3 profile and replay power cycles with synthetic storage. Look for `Virtual camera initial` and the subsequent actions in the output. Use `make test-lifecycle` to run only those scenarios with the same probes. Use `make check-lifecycle` after spring setup to typecheck first. Both the focused and integrated runners reject missing names in the [lifecycle inventory](../installer/tests/offline_config.py) before replay. The host report uses the [required suites](../installer/tests/offline_config.py) to count summaries covering the launcher, lifecycle, guided flow and demo engine.
 
 This boundary applies to this command. The existing host checks and manual installer commands run separately. The runner is intended for trusted tests and accidental hardware access. Synthetic probes do not certify every OS version or hardware path.
 
@@ -81,15 +81,22 @@ Read `developer/out/verification.json` after the command exits. Each attempt rep
 
 For one trusted noninteractive command in a private terminal, run `python3 -I tools/private_log.py make verify VERBOSE=1`. The [wrapper](../tools/private_log.py) passes arguments directly, prints the temporary path to stderr and combines both output streams in a private file. It prints the last 8 KiB to stdout and deletes the file and directory on exit. The tail can contain sensitive data. Keep it out of shared logs. The wrapper preserves command status and uses 128 plus the signal number for interruption. HUP, INT and TERM request termination of the command group, with up to three seconds for its leader to exit. Cleanup cannot cover SIGKILL of the wrapper or detached processes.
 
-For temporary scripts, raw logs and review briefs, use a fresh private directory for each session. Use Python's `tempfile.TemporaryDirectory(dir="/private/tmp")` in a context manager for a single experiment. For a shell session, use a subshell with a private directory and an exit trap after verifying that the directory was created.
+For several commands in one noninteractive session, use `--session`.
+The wrapper creates a fresh mode 0700 directory under `/private/tmp` on macOS,
+sets `SYSTEM85_SESSION` for the command and its children, and removes the
+directory on exit. Standard streams pass through. Put temporary scripts,
+raw logs and review briefs inside that directory from the first write.
+Run required checks as separate foreground commands under `sh -e`.
+Redirect output directly to a file when needed. Piping a check into
+`tail` or `tee` can hide its failure even with `-e`.
+The same cancellation limits apply. Wait for all workers before exiting.
 
 ```sh
-(
-    session=$(mktemp -d /private/tmp/system85.XXXXXXXX) || exit 1
-    readonly session
-    trap 'rm -rf -- "$session"' EXIT
-    # Keep temporary scripts and logs in "$session". Extract sanitized results before exit.
-)
+python3 -I tools/private_log.py --session /bin/sh -ec '
+    git diff --stat > "$SYSTEM85_SESSION/changes"
+    make check-lifecycle
+    cat "$SYSTEM85_SESSION/changes"
+'
 ```
 
 Keep raw output outside the report and checkout.

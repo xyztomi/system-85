@@ -69,3 +69,53 @@ sys.exit(23)
                 self.assertFalse(log.parent.exists())
                 logs.append(log.parent)
             self.assertNotEqual(logs[0], logs[1])
+
+    def test_session_shares_fresh_private_storage_and_propagates_status(self):
+        script = """
+set -eu
+printf '%s\\n' "$SYSTEM85_SESSION"
+printf '%s' "$1" > "$SYSTEM85_SESSION/brief"
+cat "$SYSTEM85_SESSION/brief"
+exit "$2"
+"""
+        with tempfile.TemporaryDirectory(dir=TEMP_ROOT) as override:
+            sessions = set()
+            for status in (0, 23):
+                result = subprocess.run(
+                    [*WRAPPER, "--session", "/bin/sh", "-c", script, "sh", "literal $arg", str(status)],
+                    env=dict(os.environ, TMPDIR=override, SYSTEM85_SESSION=override),
+                    capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, status, result.stderr)
+                path, data = result.stdout.decode().splitlines()
+                self.assertEqual(data, "literal $arg")
+                directory = Path(path)
+                self.assertEqual(directory.parent, TEMP_ROOT)
+                self.assertFalse(directory.exists())
+                sessions.add(directory)
+            self.assertEqual(len(sessions), 2)
+
+    def test_session_interrupt_removes_directory_and_stops_child(self):
+        script = """
+import os, time
+print(os.environ["SYSTEM85_SESSION"], os.getpid(), flush=True)
+time.sleep(10)
+"""
+        # Keep the shell alive to reap its foreground worker on group termination.
+        shell = 'trap "exit 143" TERM; "$@"; exit 0'
+        command = [*WRAPPER, "--session", "/bin/sh", "-c", shell, "sh", *PYTHON, script]
+        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+            assert process.stdout is not None
+            try:
+                self.assertTrue(select.select([process.stdout], [], [], 5)[0])
+                path, pid = process.stdout.readline().decode().split()
+                directory = Path(path)
+                self.assertEqual(directory.parent, TEMP_ROOT)
+                self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
+                process.terminate()
+                self.assertEqual(process.wait(timeout=5), 128 + signal.SIGTERM)
+                self.assertFalse(directory.exists())
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(int(pid), 0)
+            finally:
+                if process.poll() is None:
+                    process.terminate()
