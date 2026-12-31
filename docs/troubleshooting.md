@@ -74,6 +74,8 @@ the installer and choose **Remove NOVA**: see [Removing NOVA](installation-first
 
 ## The installer or webcam app cannot find my camera
 
+These steps apply to initial connection and read-only checks before any firmware update. If an update may be running or its outcome is unclear, [leave the camera undisturbed](installation-first-time.md#if-the-update-result-is-unknown). See [why the restart message can be misleading](off-camera-results.md#what-happens-if-the-installer-loses-contact).
+
 - On a stock (non-region-unlocked) camera, Panasonic hides the `04da:2370` USB interface on normal starts. You must
   either:
   - start the camera in **temporary service mode**: switch it **off**, turn the mode dial to **P**, hold **PLAYBACK +
@@ -87,9 +89,8 @@ the installer and choose **Remove NOVA**: see [Removing NOVA](installation-first
   **04DA 2370** (*Options > List All Devices*) and install **WinUSB** for it.
 - **Linux:** press **Allow** when the installer asks for USB access (it installs one small udev rule). If you pressed
   *Not now*, start the installer again.
-- **macOS:** nothing to install. If the camera stops answering, unplug the cable and plug it in again.
-- If it said **"The camera stopped answering"**, unplug the USB cable, plug it in again and press *Try again*. Taking
-  the cable out while the installer was only reading is harmless.
+- **macOS:** no additional driver is needed for the initial connection.
+- If **"The camera stopped answering"** appears during the initial read-only check, reconnect the USB cable and press *Try again*. This applies only before any update has started.
 
 ## The installer cannot find my SD card
 
@@ -118,8 +119,7 @@ this and it does not repair, send the log.
 
 ## I closed the installer in the middle
 
-Start it again. It looks at the camera first and continues from where the camera really is. If the firmware is
-already installed it only finishes the card.
+If you closed the installer during the initial read-only check, reopening it repeats that check. If you already confirmed an update and cannot verify its outcome, [treat the result as unknown](installation-first-time.md#if-the-update-result-is-unknown). The [disconnect experiment](off-camera-results.md#what-happens-if-the-installer-loses-contact) showed why saved progress and a restart suggestion cannot establish what happened to the firmware.
 
 ## macOS says the app cannot be opened
 

@@ -52,7 +52,11 @@ reads it, and refuses anything it cannot identify.
 - Going back to Panasonic's firmware is done by the installer ([Removing NOVA](#removing-nova)), which the upstream author tested on a
   GX80 for both versions. It rewrites the firmware once, with the same risk.
 
-For the limits of SYSTEM 85 testing, see [what happened after a simulated disconnect](off-camera-results.md#what-happens-if-the-installer-loses-contact). A saved progress entry cannot confirm that a firmware rewrite completed.
+### If the update result is unknown
+
+**Do not interrupt a firmware update.** Follow [Panasonic’s precautions](https://av.jpn.support.panasonic.com/support/global/cs/dsc/download/ff/step1.html). Leave power, battery, card and cable in place while an update may still be running.
+
+If contact was lost after you confirmed an update, a saved progress entry cannot establish whether the rewrite finished. Do not start another update on the strength of a restart message. Record what appeared on the camera and computer, keep the log private and seek support. The [SYSTEM 85 disconnect tests](https://xyztomi.github.io/system-85/off-camera-results.html#what-happens-if-the-installer-loses-contact) reproduced misleading help in a simulation. They established no recovery procedure.
 
 ### Security: please read
 
@@ -151,12 +155,9 @@ Press **Install NOVA** on the first screen to start.
 
 **How to check it worked:** the final screen shows a green tick on every stage. The upstream installer says **All done**. SYSTEM 85 Installer shows the result reported by its engine.
 
-**If anything goes wrong**, the installer stops and says what happened and what to do next. If you close the window
-or pull the cable, just start it again: it looks at the camera before doing anything. It never updates an
-already-installed camera again, and it refuses to run twice at the same time. If the camera is already installed but
-the card is not finished (for example NOVA is not on it yet), starting the installer again finishes what is left.
+**If the installer closes**, distinguish the initial read-only camera check from an update. If you stopped during that first check before any change, reopening the installer repeats the check. If you confirmed an update and its result has not been verified, follow [the guidance for an unknown update result](#if-the-update-result-is-unknown). An unfinished card setup after verified preparation is a separate case.
 
-**Send the log file** when you ask for help: the last screen has **Open the log folder**. Logs, the calibration
+**Keep the log for support.** The last screen has **Open the log folder**. Review and redact private details before sharing an excerpt. Logs, the calibration
 copy and the files built for the update are kept in your user folder (Windows: `%LOCALAPPDATA%\NOVA Installer`;
 macOS: `~/Library/Application Support/NOVA Installer`; Linux: `~/.local/share/nova-installer`).
 
@@ -204,9 +205,9 @@ features. The macOS launcher entry describes simulated tests of the scripts in t
 
 ### First run on your camera: what to watch
 - At the camera check: model, region and firmware are shown and there is no problem message.
-- At each update: the camera asks to update **after you press PLAYBACK**; if it does not, stop (nothing was changed).
-- During the bar: it fills completely and the camera restarts by itself. If it stops early or shows an error, leave
-  the camera until nothing moves, then tell the installer what you saw.
+- At each update: the camera asks to update **after you press PLAYBACK**; if it does not, stop. An earlier update may already have changed the camera.
+- During the bar: it fills completely and the camera restarts by itself. If it stops early or shows an error,
+  [treat the result as unknown](#if-the-update-result-is-unknown).
 - Before shooting, check **white balance**: a preset such as Incandescent left on from an earlier shot gives a strong
   colour cast that has nothing to do with NOVA's film looks.
 - Region other than EG, or a Mac: you are among the first. Go slowly; read every message.

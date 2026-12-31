@@ -42,7 +42,7 @@ The initial preparation described by upstream NOVA has two firmware updates. For
 
 Five tests covered ten interruption and restart pairs. The six refusals exited 1 without another update or success instructions. Replacing the contradictory evidence with stock readings in a disposable control exposed a blind retry and failed the test. **The refusal depends on the evidence supplied at restart.** A real interrupted device may return different data or never respond.
 
-After a failed reconnect, the [demo engine](../installer/gx80inst/engine.py) returned an error with empty next steps. The [generic help](../installer/gx80inst/cli.py) still said “Nothing irreversible was done” and recommended restarting. The report records `irreversible-assurance` and `restart-before-verification` for updates 1 and 2. These are two distinct problems repeated twice. The [interruption investigation](agents/interruptions.md#separate-finding-on-disconnect) also flags an unsupported assurance about stopping early. The installer text and recovery behavior remain for separate review. No physical power loss, restart or recovery occurred.
+After a failed reconnect, the [demo engine](../installer/gx80inst/engine.py) returned an error with empty next steps. The [generic help](../installer/gx80inst/cli.py) still said “Nothing irreversible was done” and recommended restarting. The report records `irreversible-assurance` and `restart-before-verification` for updates 1 and 2. These are two distinct problems repeated twice. The [interruption investigation](agents/interruptions.md#before-implementation) also flags an unsupported assurance about stopping early. The installer text and recovery behavior remain for separate review. No physical power loss, restart or recovery occurred.
 
 ## What we learned from the controls
 
@@ -77,18 +77,18 @@ The [main run](https://github.com/xyztomi/system-85/actions/runs/53054332167) us
 | Stage | Observed result | Evidence class |
 | --- | --- | --- |
 | `make typecheck` | Pinned tool checks passed | Static analysis |
-| `make check` | 207 unittest passes and 19 optional skips, plus host and simulator checks | Simulation and host checks |
+| `make check` | 207 unittest passes and 19 optional skips, plus host and simulator checks | Simulation verified |
 | `make check-arm-12` | Shared 1.2 source compiled | Static analysis |
 | `make check-arm-13` | Shared 1.3 source compiled | Static analysis |
-| `make test-arm-failure` | 1 controlled failure test passed | Build control |
-| `make check-offline` | 82 passes and 10 optional skips, with four recorded findings | Simulation |
-| `make test-arm-spring` | 5 tests passed | Isolated instruction emulation |
-| `make test-spring-controls` | 5 tests passed, including interruption and skip handling | Simulation |
-| `make test-sanitize -j2` | 36 unittest passes plus sanitized host checks | Simulation and host checks |
+| `make test-arm-failure` | 1 controlled failure test passed | Static analysis |
+| `make check-offline` | 82 passes and 10 optional skips, with four recorded findings | Simulation verified |
+| `make test-arm-spring` | 5 tests passed | Emulation verified |
+| `make test-spring-controls` | 5 tests passed, including interruption and skip handling | Simulation verified |
+| `make test-sanitize -j2` | 36 unittest passes plus sanitized host checks | Simulation verified |
 
 The 82 offline passes comprise 21 launcher controls, 9 lifecycle tests, 2 fault tests, 30 guided flow tests, 15 engine tests and 5 interruption tests. The 32 generated sequences and ten restart pairs run **inside** these tests. Adding them to the unittest totals would count the same work twice.
 
-The 19 host skips covered release archives, firmware and package checks, build comparisons and camera data replays. The ten guided skips covered dry runs, install and removal replays, backup and memory checks. The [inventory](../installer/tests/offline_config.py) names the allowed omissions. Missing files leave those claims unverified. An unexpected skip, missing required test or incomplete report fails verification.
+The 19 host skips covered release archives, firmware and package checks, build comparisons and camera data replays. The ten guided skips covered dry runs, install and removal replays, backup and memory checks. The [inventory](../installer/tests/offline_config.py) names the allowed omissions. Missing files leave those claims unverified. Unexpected skips and incomplete stage reports fail verification. For the audited offline suites, a missing required name also fails even when the suite still contains other tests.
 
 ### How tests could pass for the wrong reason
 
