@@ -47,6 +47,11 @@ test-sanitize) n=1 ;;
 esac
 if [ "$1" = check-offline ]; then
     case "$MODE" in
+    findings)
+        echo "Finding #40, disconnect after update 1: unknown outcome conflicts with 'Nothing irreversible was done'."
+        echo 'Finding #40, disconnect after update 2: help recommends restarting before verification.'
+        echo 'Finding #40, disconnect after update 2: private-marker'
+        echo 'Finding #40, disconnect after update 2: help recommends restarting before verification. private-marker' ;;
     fail) echo 'Ran 3 tests in 0.1s'; echo 'FAILED (failures=1, skipped=1)'; exit 2 ;;
     empty) exit 0 ;;
     missing_lifecycle) n=$((OFFLINE_SUMMARIES - 1)) ;;
@@ -70,10 +75,23 @@ done
             self.assertNotIn("private-marker", report.read_text())
             self.assertEqual("private-marker" in result.stdout + result.stderr, verbose)
             self.assertIn("typecheck PASS", result.stdout)
+            if mode == "findings":
+                self.assertIn("help recommends restarting before verification", result.stdout)
             if mode == "ok":
                 self.assertIn(f"check-offline PASS ({3 * OFFLINE_SUMMARIES} tests, {OFFLINE_SUMMARIES} skipped)",
                               result.stdout)
             return result.returncode, json.loads(report.read_text())
+
+    def test_known_findings_survive_quiet_verification(self):
+        code, report = self.invoke("findings")
+        self.assertEqual(code, 0)
+        self.assertTrue(report["passed"])
+        step = next(c for c in report["checks"] if c["command"] == ["make", "check-offline"])
+        self.assertEqual(step["unittest"]["passed"], 2 * OFFLINE_SUMMARIES)
+        self.assertEqual(step["findings"], [
+            {"issue": 40, "update": 1, "code": "irreversible-assurance"},
+            {"issue": 40, "update": 2, "code": "restart-before-verification"},
+        ])
 
     def test_failure_is_recorded(self):
         code, report = self.invoke("fail")

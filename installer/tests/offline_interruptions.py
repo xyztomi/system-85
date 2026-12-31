@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import virtual_camera
+from offline_config import disconnect_finding
 from test_engine import run_engine, user
 
 
@@ -82,12 +83,11 @@ class Interruptions(unittest.TestCase):
             # Report the frozen help defect separately from the state checks.
             help_text = " ".join(messages[-1]["help"])
             self.assertTrue(help_text)
+            # Start on a fresh line even when unittest's progress shares the stream.
             if "Nothing irreversible was done" in help_text:
-                print(f"Finding #40, disconnect after update {number}: "
-                      "unknown outcome conflicts with 'Nothing irreversible was done'.", flush=True)
+                print("\n" + disconnect_finding(number, "irreversible-assurance"), flush=True)
             if "start the installer again" in help_text:
-                print(f"Finding #40, disconnect after update {number}: "
-                      "help recommends restarting before verification.", flush=True)
+                print("\n" + disconnect_finding(number, "restart-before-verification"), flush=True)
         expected = previous + ["unknown"] if uncertain else ["stock", *targets[:count]]
         self.assertEqual(journal.read_text().splitlines(), expected)
 

@@ -6,11 +6,12 @@ import shutil
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 
 def probe_library_search(work):
     """Run real lookup with synthetic candidates and a file detector instead of dlopen."""
-    from unittest.mock import Mock, patch
+    from unittest.mock import Mock
     import ctypes.util
     from gx80inst import paths, usbshim
 
@@ -114,26 +115,32 @@ if __name__ == "__main__":
         raise SystemExit("Direct replay did not refuse without isolation probes")
     import virtual_camera
     virtual_camera.probes_passed = True
-    from offline_config import AUDITED_CASES, INSTALLER_MODULES, LIFECYCLE, OFFLINE_MODULES, OPTIONAL_INSTALLER
+    from offline_config import (AUDITED_CASES, INSTALLER_MODULES, INTERRUPTIONS, LIFECYCLE,
+                                OFFLINE_MODULES, OPTIONAL_INSTALLER)
     modules = OFFLINE_MODULES
     if sys.argv[2:] == ["--lifecycle"]:
         modules = (LIFECYCLE,)
+    elif sys.argv[2:] == ["--interruptions"]:
+        modules = (INTERRUPTIONS,)
     elif sys.argv[2:] == ["--installer"]:
         modules = INSTALLER_MODULES
-    if any(module in INSTALLER_MODULES for module in modules):
+    if "test_flow" in modules:
         print("Guided install substitutes: fake camera, stubbed preflight and card steps, "
               "skipped backup and recorded scripts in real_flow", flush=True)
-        print("Demo substitutes: stubbed readiness, simulated camera, backup and cards, dry scripts", flush=True)
         # The two dry-run card layout tests read this checked-in test fixture.
         loader = Path(os.environ["GX80_REPO"]) / "loader"
         loader.mkdir()
         shutil.copyfile(Path(__file__).resolve().parents[1] / "project/loader/payload_a.bin", loader / "payload_a.bin")
+    if "test_engine" in modules or INTERRUPTIONS in modules:
+        print("Demo substitutes: stubbed readiness, simulated camera, backup and cards, dry scripts", flush=True)
     for module in modules:
-        suite = unittest.defaultTestLoader.loadTestsFromName(module)
-        missing = AUDITED_CASES[module].difference(case_ids(suite))
-        if missing:
-            raise SystemExit("Missing audited cases: " + ", ".join(sorted(missing)))
-        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        # Some suites set installer paths at import time as well as during tests.
+        with patch.dict(os.environ):
+            suite = unittest.defaultTestLoader.loadTestsFromName(module)
+            missing = AUDITED_CASES[module].difference(case_ids(suite))
+            if missing:
+                raise SystemExit("Missing audited cases: " + ", ".join(sorted(missing)))
+            result = unittest.TextTestRunner(verbosity=2).run(suite)
         unexpected = [case.id() for case, _ in result.skipped if case.id() not in OPTIONAL_INSTALLER]
         if unexpected:
             raise SystemExit(f"Required cases skipped: {unexpected}")
