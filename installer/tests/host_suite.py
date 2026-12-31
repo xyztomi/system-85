@@ -10,6 +10,8 @@ if __name__ == "__main__":
         raise SystemExit("Use make test for host-only checks")
     suite = unittest.defaultTestLoader.loadTestsFromNames(["test_card_platform", "test_cli", "test_core"])
     result = unittest.TextTestRunner().run(suite)
+    # Portability diagnostics can end without a newline on buffered stdout.
+    print(flush=True)
     for case, _ in result.skipped:
         if case.id() not in OPTIONAL_HOST:
             raise SystemExit(f"Required host case skipped: {case.id()}")
