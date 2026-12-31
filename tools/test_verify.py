@@ -96,6 +96,31 @@ class Registration(unittest.TestCase):
             self.assertEqual(cases, AUDITED_CASES[module])
 
 
+class CandidateTests(unittest.TestCase):
+    def test_stale_base_or_head_refused(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        pr = {"base": {"ref": "main", "sha": "base"}, "head": {"sha": "head"}}
+        for parents in (["old", "head"], ["base", "old"], ["head"], ["base", "head"]):
+            commit = {"parents": [{"sha": sha} for sha in parents], "tree": {"sha": "tree"}}
+            with patch.object(comparison, "api", return_value=commit):
+                if parents == ["base", "head"]:
+                    self.assertEqual(comparison.candidate(pr, "merge"), "tree")
+                else:
+                    with self.assertRaisesRegex(ValueError, "base and head"):
+                        comparison.candidate(pr, "merge")
+
+    def test_different_tree_stops_before_checkout(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        with patch("subprocess.check_output", return_value="trusted") as git, self.assertRaisesRegex(
+                ValueError, "local HEAD"):
+            comparison.replay("a" * 40, "other", Path("unused"))
+        git.assert_called_once_with(["git", "rev-parse", "HEAD^{tree}"], text=True)
+
+
 class HostEvidence(unittest.TestCase):
     def invoke(self, mode, verbose=False):
         with tempfile.TemporaryDirectory() as temp:
@@ -177,6 +202,60 @@ done
                 self.assertIn(f"check-offline PASS ({TOTAL} tests, 1 skipped)",
                               result.stdout)
             return result.returncode, json.loads(report.read_text())
+
+    def test_comparison_checks_same_revision_and_all_evidence(self):
+        from copy import deepcopy
+        from compare_verification import compare
+
+        _, local = self.invoke("ok")
+        local["dirty"] = False
+        hosted = deepcopy(local)
+        hosted["compiler"] = "another compiler"
+        hosted["checks"][0]["seconds"] = 100
+        campaign = next(stage["campaign"] for stage in hosted["checks"] if "campaign" in stage)
+        campaign["python"] = "another runtime"
+        compare(local, hosted)
+        for record, field, value in (
+            (hosted, "revision", "b" * 40), (hosted, "dirty", True), (hosted, "passed", False),
+            (hosted, "checks", hosted["checks"][:-1]), (campaign, "seeds", [1, 32]),
+            (campaign, "source", "private-marker"), (campaign, "failures", 1),
+            (hosted["checks"][1], "optional_skips", ["private-marker"]),
+            (hosted["checks"][0], "evidence", "private-marker"),
+            (hosted["checks"][0], "exit_code", 1),
+        ):
+            with self.subTest(field=field):
+                previous = record[field]
+                record[field] = value
+                with self.assertRaises(ValueError) as error:
+                    compare(local, hosted)
+                self.assertNotIn("private-marker", str(error.exception))
+                record[field] = previous
+
+    def test_saved_report_rejects_a_new_run_attempt(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        _, report = self.invoke("ok")
+        report["dirty"] = False
+        pr = {"base": {"ref": "main", "sha": "base"}, "head": {"sha": "head"}}
+        commit = {"parents": [pr["base"], pr["head"]], "tree": {"sha": "tree"}}
+
+        def runs(attempt):
+            return {"workflow_runs": [dict(id=100, head_sha="head", status="completed",
+                                           conclusion="success", run_attempt=attempt)]}
+
+        def download(args, **kwargs):
+            self.assertEqual(args[:4], ["gh", "run", "download", "100"])
+            folder = Path(args[-1])
+            folder.mkdir()
+            (folder / "verification.json").write_text(json.dumps(report))
+
+        with tempfile.TemporaryDirectory() as temp:
+            local = Path(temp) / "local.json"
+            local.write_text(json.dumps(report))
+            with patch.object(comparison, "api", side_effect=[pr, runs(1), commit, pr, runs(2)]), \
+                    patch("subprocess.run", download), self.assertRaisesRegex(ValueError, "checks changed"):
+                comparison.check_pr(60, local)
 
     def test_ci_summary_requires_clean_matching_complete_results(self):
         import ci_summary

@@ -5,7 +5,7 @@ import sys
 
 
 def api(endpoint):
-    return json.loads(subprocess.check_output(["gh", "api", "repos/xyztomi/system-85/" + endpoint]))
+    return json.loads(subprocess.check_output(["gh", "api", "repos/xyztomi/system-85/" + endpoint], timeout=30))
 
 
 def enforced():
@@ -24,11 +24,15 @@ def enforced():
     return False
 
 
-if __name__ == "__main__":
+def require_enforced():
     try:
         if enforced():
             print("main requires GitHub Actions safety with strict updates and no listed bypass.")
-            sys.exit(0)
-    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError):
-        sys.exit("Could not verify main rules. Check GitHub access and rule details.")
+            return
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        sys.exit("Could not verify main safety rules. Check GitHub access and rule details.")
     sys.exit("No verified strict Actions safety ruleset without bypass on main.")
+
+
+if __name__ == "__main__":
+    require_enforced()

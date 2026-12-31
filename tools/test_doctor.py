@@ -59,6 +59,18 @@ class TicketTests(unittest.TestCase):
 
 
 class FinishTests(unittest.TestCase):
+    def setUp(self):
+        audit = patch("check_safety_rules.enforced", return_value=True)
+        self.audit = audit.start()
+        self.addCleanup(audit.stop)
+
+    def test_green_run_without_protection_blocks_both_finish_modes(self):
+        self.audit.return_value = False
+        with self.assertRaisesRegex(SystemExit, "safety"):
+            self.invoke([dict(headSha=SHA, status="completed", conclusion="success", url=URL)], "--finish")
+        with self.assertRaisesRegex(SystemExit, "safety"):
+            self.delivery()
+
     def invoke(self, runs, *args, responses=None):
         def command(*cmd):
             if responses and cmd[:3] in responses:
@@ -153,6 +165,7 @@ class FinishTests(unittest.TestCase):
 
     def test_preflight_does_not_require_a_run(self):
         self.invoke([])
+        self.audit.assert_not_called()
 
     def test_optional_language_fonts(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, SYSTEM85_NOTO_DIR=directory):

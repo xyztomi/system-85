@@ -8,7 +8,22 @@ Static analysis for [#43](https://github.com/xyztomi/system-85/issues/43) at eeb
 
 ## Reproduce a PR run
 
-Use a trusted clean checkout of the tested commit. For a PR, fetch
+Run `make compare-verification PR=60` with the desired PR number and an
+authenticated GitHub CLI. The [comparison](../../tools/compare_verification.py)
+downloads the latest successful host-verification artifact only if the latest
+PR run for that head passed. It checks the tested commit’s parents against
+the PR base and head. For a matching local HEAD tree it runs `make setup-spring`
+and `make verify` in a temporary detached worktree, excluding uncommitted changes.
+It checks the nine stage results, test counts, skipped IDs, findings, offline
+boundaries, fault source and seeds. Tool versions and timings may differ.
+
+For a different tree or a previously verified revision, use
+`make compare-verification PR=60 LOCAL=/path/to/verification.json` with a
+trusted clean report for that exact test merge. This skips checkout and execution.
+Missing or expired artifacts cannot establish a match. Desktop, handbook,
+whitespace and visual comparisons remain separate.
+
+To run all steps manually, use a trusted clean checkout of the tested commit. For a PR, fetch
 `refs/pull/NUMBER/merge` from origin and compare its SHA with the summary before
 using it. The merge commit can change as either branch advances. Use the
 [host setup](../../CONTRIBUTING.md#verification), then run
@@ -42,7 +57,8 @@ alone cannot distinguish workflows with identical job names.
 
 ## Activate and verify
 
-Run `python3 tools/check_safety_rules.py` separately with maintainer access.
+Both forms of `make finish` audit live rules after a successful main push run.
+Run `python3 tools/check_safety_rules.py` for just the audit with maintainer access.
 It reads [effective rules and ruleset details](https://docs.github.com/en/rest/repos/rules)
 and exits nonzero for missing or unreadable evidence. It checks this project's
 strict ruleset configuration only. Inspect classic protection separately with
@@ -55,7 +71,7 @@ absent, create it once with
 This requires an up-to-date branch and the GitHub Actions safety check on main
 without listed bypass actors. Repeat the read-only audit.
 
-Before closing #43, use a disposable unmerged PR against main. First force
+To repeat the [#43 controls](https://github.com/xyztomi/system-85/pull/61), use a disposable unmerged PR against main. First force
 the desktop build step to exit 1, then on a separate revision set that step's
 condition to false. For each revision require the expected step outcome,
 a failed safety job and BLOCKED from
@@ -64,3 +80,31 @@ Compare with a clean control on the same base and inspect any other blockers.
 Do not attempt a merge. Close the temporary PR and record run links, tested
 SHAs, audit result, tool versions and limitations. Keep the issue open if
 permissions, shared-revision evidence or enforcement remain unresolved.
+
+## Follow-up experiments at 4ccc027
+
+Static analysis under [#31](https://github.com/xyztomi/system-85/issues/31).
+The shell tests passed after replacing the build output with the desktop job
+result and after removing the final always condition in temporary copies.
+[The live skip control](https://github.com/xyztomi/system-85/actions/runs/52956098994)
+shows why the step matters. Require both mutations to fail offline. Simulate a
+green push with absent rules in both finish modes. Keep offline tests independent
+of GitHub access.
+
+[PR #60](https://github.com/xyztomi/system-85/pull/60) tested 0531b4a, then merged
+as 4ccc027 with the same tree. The Actions run lists the PR head and an empty
+pull_requests array. Check both parents of the reported candidate against the
+PR before replay. Compare the two clean reports, changing one field at a time.
+Allow tool version and timing differences. Stop on an unexpected tree before
+checkout, on mismatched evidence or if diagnostics expose private values.
+The desktop SDK selector checks DOTNET_ROOT and a checkout-local cache. Try
+sharing only SDK and NuGet inputs with a disposable checkout. Keep CLI state
+and build outputs local.
+
+Simulation and isolated ARM emulation on arm64 macOS 27.2.1, Python 3.15.3
+matched [the hosted run](https://github.com/xyztomi/system-85/actions/runs/52955466134)
+for 0531b4a across nine stages and seeds 0–31. Both automatic replay and
+a saved report matched. A saved 9fffba1 report failed the revision check.
+The 29 optional skips and known disconnect findings remain. The offline
+workflow tests now reject both wiring mutations and cover both finish modes
+with missing rules.
