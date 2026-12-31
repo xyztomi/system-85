@@ -72,20 +72,38 @@ class OfflineLauncher(unittest.TestCase):
         destination.mkdir()
         for source in package.glob("*.py"):
             shutil.copy(source, destination, follow_symlinks=False)
-        for name in ("offline_config", "offline_suite", "offline_engine", "offline_interruptions", "offline_lifecycle", "offline_faults", "virtual_camera"):
+        sys.path.insert(0, str(installer / "tests"))
+        try:
+            from offline_config import OFFLINE_MODULES
+        finally:
+            sys.path.pop(0)
+        for name in ("offline_config", "offline_suite", "offline_engine", "virtual_camera", *OFFLINE_MODULES):
             source = installer / "tests" / f"{name}.py"
             self.assertFalse(source.is_symlink())
             shutil.copy(source, self.script.parent)
 
-    def prepare_installer(self):
+    def prepare_installer(self, *, flow="TestLock.test_second_window_blocked",
+                          engine="TestEngineProtocol.test_stdout_is_only_protocol",
+                          interruption="Interruptions.test_cancel_before_update"):
         self.prepare_checkout()
         source = TOOLS.parent / "installer"
-        for name in ("tests/helpers.py", "tests/test_flow.py", "tests/test_engine.py",
-                     "data/targets.json", "project/loader/payload_a.bin"):
+        for name in ("tests/helpers.py", "data/targets.json", "project/loader/payload_a.bin"):
             target = self.script.parent.parent / name
             target.parent.mkdir(parents=True, exist_ok=True)
             self.assertFalse((source / name).is_symlink())
             shutil.copy(source / name, target)
+
+        # Keep discovery and the full inventory audit. Only this disposable copy
+        # runs one case per installer module after the audit, inside the probes.
+        cases = {"test_flow": flow, "test_engine": engine, "offline_interruptions": interruption}
+        script = self.script.read_text()
+        marker = "            result = unittest.TextTestRunner"
+        self.assertEqual(script.count(marker), 1)
+        focus = f"""            selected = {cases!r}.get(module)
+            if selected:
+                suite = unittest.defaultTestLoader.loadTestsFromName(module + "." + selected)
+"""
+        self.script.write_text(script.replace(marker, focus + marker))
 
     def test_partial_launcher_skip_fails(self):
         runner = self.profile.with_name("test_offline.py")
@@ -101,7 +119,7 @@ class OfflineLauncher(unittest.TestCase):
         self.assertIn("Required launcher controls skipped", result.stderr)
 
     def test_installer_target_runs_installer_suites_after_probes(self):
-        self.prepare_installer()
+        self.prepare_installer(flow="Leak.test_execution")
         # Leak at import and execution in this disposable checkout only.
         with self.script.with_name("test_flow.py").open("a") as stream:
             stream.write("""
@@ -122,6 +140,7 @@ if "GX80_IMPORT_LEAK" in os.environ or "EXECUTION_LEAK" in os.environ:
         self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
         self.assertNotIn("Virtual camera initial", result.stdout)
         self.assertIn("test_flow.Leak.test_execution", result.stderr)
+        self.assertEqual(result.stderr.count("Ran 1 test in "), 3)
         self.assertIn("test_flow:", result.stdout)
         self.assertIn("test_engine:", result.stdout)
         self.assertIn("offline_interruptions:", result.stdout)
@@ -157,7 +176,7 @@ test-lifecycle:
         self.assertNotIn("Virtual camera initial", result.stdout)
 
     def test_missing_engine_case_fails_runner(self):
-        self.prepare_installer()
+        self.prepare_installer(engine="TestEngineStops.test_cancel_stops_at_the_next_question")
         engine = self.script.with_name("test_engine.py")
         engine.write_text(engine.read_text().replace("def test_stdout_is_only_protocol(", "def omitted("))
         result = self.run_control(self.command)
@@ -165,7 +184,7 @@ test-lifecycle:
         self.assertIn("Missing audited cases: test_engine.TestEngineProtocol.test_stdout_is_only_protocol", result.stderr)
 
     def test_expected_failure_cannot_count_as_a_pass(self):
-        self.prepare_installer()
+        self.prepare_installer(flow="PlantedFailure.test_failure")
         with self.script.with_name("test_flow.py").open("a") as stream:
             stream.write("""
 class PlantedFailure(unittest.TestCase):
@@ -185,6 +204,7 @@ class PlantedFailure(unittest.TestCase):
         self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
         self.assertIn("offline_interruptions:", result.stdout)
         self.assertEqual(result.stderr.count("Ran "), 1)
+        self.assertIn("Ran 1 test in ", result.stderr)
         self.assertNotIn("test_flow.", result.stderr)
         self.assertNotIn("test_engine.", result.stderr)
         self.assertNotIn("offline_lifecycle.", result.stderr)
@@ -204,11 +224,17 @@ class PlantedFailure(unittest.TestCase):
     def test_false_save_does_not_count_as_coverage(self):
         self.prepare_checkout()
         model = self.script.with_name("virtual_camera.py")
-        model.write_text(model.read_text().replace('"disconnected"', '"saved"'))
-        result = self.run_control([*self.command, "--faults", "0", "D"])
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("failure=connection", result.stdout)
-        self.assertIn(",saved,", result.stdout)
+        source = model.read_text()
+        for trace, outcome, failure in (("D", "disconnected", "connection"),
+                                        ("DR", "connected", "connection"),
+                                        ("M", "removed", "storage"),
+                                        ("MW", "replaced", "storage")):
+            with self.subTest(outcome=outcome):
+                model.write_text(source.replace(f'"{outcome}"', '"saved"'))
+                result = self.run_control([*self.command, "--faults", "0", trace])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"failure={failure}", result.stdout)
+                self.assertIn(",saved,", result.stdout)
 
     def test_seeded_lost_save_replays(self):
         self.prepare_checkout()
@@ -221,15 +247,25 @@ class PlantedFailure(unittest.TestCase):
         self.assertIn("minimal=SEC", result.stdout)
         record = next(line for line in result.stdout.splitlines() if line.startswith("Fault "))
         environment = next(line for line in result.stdout.splitlines() if line.startswith("Campaign "))
-        _, seed, actions, *_ = record.split()
-        for args in ([seed], [seed, actions]):
+        sys.path.insert(0, str(TOOLS))
+        try:
+            from verify import campaign_record
+        finally:
+            sys.path.pop(0)
+        summary = next(line for line in result.stdout.splitlines() if line.startswith("Faults "))
+        evidence = campaign_record([environment, record, summary])
+        if evidence is None:
+            self.fail("Planted failure lost its replay evidence")
+        replay = evidence["replay"].split()
+        self.assertEqual(replay[:4], ["python3", "-I", "tools/offline.py", "--faults"])
+        for args in ([str(evidence["seed"])], replay[4:]):
             again = self.run_control([*command, *args])
             self.assertNotEqual(again.returncode, 0)
             self.assertIn(record, again.stdout)
             self.assertIn(environment, again.stdout)
 
     def test_blind_retry_fails_runner(self):
-        self.prepare_installer()
+        self.prepare_installer(interruption="Interruptions.test_power_loss")
         bootstrap = self.script.with_name("offline_engine.py")
         marker = '"weird" if state == "unknown"'
         source = bootstrap.read_text()
@@ -242,7 +278,7 @@ class PlantedFailure(unittest.TestCase):
         self.assertIn("offline_interruptions failed", result.stderr)
 
     def test_ignored_cancel_fails_on_the_next_prompt(self):
-        self.prepare_installer()
+        self.prepare_installer(engine="TestEngineStops.test_cancel_stops_at_the_next_question")
         bootstrap = self.script.with_name("offline_engine.py")
         # Only in the temporary demo, treat the first cancel as Continue.
         marker = 'if __name__ == "__main__":'
@@ -268,7 +304,7 @@ EngineUI.deliver = ignore_once
         self.assertIn("test_engine failed", result.stderr)
 
     def test_trailing_engine_output_fails_runner_and_cleans_up(self):
-        self.prepare_installer()
+        self.prepare_installer(engine="TestEngineStops.test_low_battery_refuses_before_update")
         bootstrap = self.script.with_name("offline_engine.py")
         # Corrupt just the low-battery reply after the terminal JSON message.
         bootstrap.write_text("""

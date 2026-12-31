@@ -34,7 +34,7 @@ For changes inspired by upstream PRs, consult the [adoption review](docs/agents/
 
 ## Verification
 
-Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. To reproduce it, run `make setup-spring`, `make typecheck`, `make -j2 check`, `make check-arm`, `make test-arm-failure`, `make check-offline`, `make test-arm-spring`, `make test-spring-controls` and `make test-sanitize`. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
+Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. For the shared [verification stages](docs/agents/verification-efficiency.md), run `make setup-spring` once and `make verify`. CI also checks the handbook and desktop separately. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
 
 | Command | What it checks |
 | --- | --- |

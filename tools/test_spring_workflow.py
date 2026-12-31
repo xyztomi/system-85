@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from spring_config import WORKFLOW_TESTS
-from verify import OFFLINE_SUMMARIES
+from test_verify import offline_output
 
 TEMP_ROOT = "/private/tmp"
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ class SpringWorkflow(unittest.TestCase):
     def prepare(self):
         for name in ("tools/offline.py", "tools/offline.sb", "tools/check_arm.py",
                      "tools/arm_spring.py", "tools/spring_config.py", "tools/verify.py",
-                     "tools/test_spring_workflow.py",
+                     "tools/test_spring_workflow.py", "tools/test_verify.py",
                      "installer/tests/offline_config.py", "installer/tests/offline_suite.py", "developer/test/ui/spring.c"):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -85,7 +85,7 @@ exec sleep 15
         self.prepare()
         self.env["PATH"] = str(self.root) + os.pathsep + self.env["PATH"]
         self.executable("git", "echo fixture\n")
-        self.env["OFFLINE_SUMMARIES"] = str(OFFLINE_SUMMARIES)
+        self.env["EVIDENCE"] = offline_output()
         # Use real Make at the outer and spring boundaries. Stand in for earlier checks.
         self.executable("make", """
 case "$1" in
@@ -101,7 +101,7 @@ case "$1" in
         echo "$PPID" > reporter
         exec python3 -I tools/test_spring_workflow.py SpringWorkflow.test_interrupt_compiler_tree ;;
     check) n=4 ;;
-    check-offline) n=$OFFLINE_SUMMARIES ;;
+    check-offline) echo "$EVIDENCE"; exit 0 ;;
     test-arm-failure) n=1 ;;
     *) exit 0 ;;
 esac

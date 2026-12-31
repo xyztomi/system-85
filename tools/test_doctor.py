@@ -135,6 +135,17 @@ class FinishTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "still open"):
             self.delivery(issue_state="OPEN")
 
+    def test_pending_status_only_repeats_after_a_minute(self):
+        states = ["queued"] + ["in_progress"] * 6 + ["completed"]
+        runs = [dict(status=s, conclusion="success", url=URL) for s in states]
+        output = io.StringIO()
+        with patch.object(doctor, "host_run", side_effect=runs), patch("time.sleep"), \
+                patch("time.monotonic", side_effect=range(0, 180, 15)), contextlib.redirect_stdout(output):
+            doctor.check_host_run(SHA, wait=True)
+        self.assertEqual(output.getvalue().count("queued"), 1)
+        self.assertEqual(output.getvalue().count("in_progress"), 2)
+        self.assertIn("Host checks passed", output.getvalue())
+
     def test_pr_waits_and_lists_unblocked_children(self):
         output = self.delivery()
         self.assertIn(URL, output)

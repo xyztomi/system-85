@@ -3,6 +3,13 @@ LIFECYCLE = "offline_lifecycle"
 FAULTS = "offline_faults"
 INTERRUPTIONS = "offline_interruptions"
 
+COVERAGE = {"off", "shooting", "menu", "stock", "offline", "refused", "saved",
+            "full", "read-only", "corrupt", "missing"}
+DEFAULT = 32
+STRESS = 4096
+LIMIT = 48
+
+
 # Only these complete, public messages may cross into quiet host evidence.
 DISCONNECT_FINDINGS = {
     "irreversible-assurance": "unknown outcome conflicts with 'Nothing irreversible was done'.",
@@ -106,3 +113,28 @@ INSTALLER_MODULES = tuple(module for module in AUDITED_CASES if module not in (L
 OFFLINE_MODULES = (LIFECYCLE, FAULTS, *INSTALLER_MODULES)
 # make check-offline also runs the launcher tests in a separate process.
 OFFLINE_SUMMARIES = 1 + len(OFFLINE_MODULES)
+
+LAUNCHER_TESTS = 21
+# The separate host installer subset may lack these proprietary or release fixtures.
+OPTIONAL_HOST = set("""
+test_card_platform.TestCardLayouts.test_final_with_nova_release
+test_card_platform.TestNovaReleaseVersion.test_shipped_release_is_a_dispatcher_release
+test_cli.TestCLI.test_install_dry_run_both_versions
+test_cli.TestCLI.test_selftest_command
+test_core.TestTargetData.test_recipe_v12_matches_flashed_report
+test_core.TestV13LoaderStub.test_hook_site_and_free_area_in_v13_image
+test_core.TestV13LoaderStub.test_package_diff_is_exactly_the_intended_bytes
+test_core.TestV13LoaderStub.test_analysis_found_no_problem
+test_core.TestPackages.test_all_packages_verify
+test_core.TestPackages.test_installed_v12_package_is_the_owners
+test_core.TestPackages.test_corruption_detected
+test_core.TestPackages.test_foreign_signature_rejected
+test_core.TestOfficialFile.test_official_zip_accepted
+test_core.TestKeyGuard.test_project_key_matches_camera
+test_core.TestRebuildSelfTest.test_rebuild_is_bit_identical_both_versions
+test_core.TestReplayOwnerCamera.test_owner_camera_v12_stock
+test_core.TestReplayOwnerCamera.test_installed_both_versions
+test_core.TestReplayOwnerCamera.test_v13_stock_synthetic
+test_core.TestReplayOwnerCamera.test_retail_pal_reported_restricted
+test_core.TestReplayOwnerCamera.test_unknown_version_reads_nothing_else
+""".split())

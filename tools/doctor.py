@@ -87,6 +87,8 @@ def report_unblocked(number=31, *, tree=False):
 
 def check_host_run(sha, wait=False):
     deadline = time.monotonic() + 900
+    previous = None
+    heartbeat = 0.0
     while True:
         latest = host_run(sha)
         if latest and latest["status"] == "completed":
@@ -94,8 +96,11 @@ def check_host_run(sha, wait=False):
             print("Host checks passed:", latest["url"])
             return
         status = f"{latest['status']} at {latest['url']}" if latest else f"No Host checks push run for {sha}"
-        require(wait and time.monotonic() < deadline, f"{status}. Retry make finish when complete.")
-        print(status, flush=True)
+        now = time.monotonic()
+        require(wait and now < deadline, f"{status}. Retry make finish when complete.")
+        if status != previous or now >= heartbeat:
+            print(status, flush=True)
+            previous, heartbeat = status, now + 60
         time.sleep(15)
 
 

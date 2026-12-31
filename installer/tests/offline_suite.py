@@ -136,6 +136,7 @@ if __name__ == "__main__":
     if "test_engine" in modules or INTERRUPTIONS in modules:
         print("Demo substitutes: stubbed readiness, simulated camera, backup and cards, dry scripts", flush=True)
     for module in modules:
+        print(f"Offline suite {module}", flush=True)
         # Some suites set installer paths at import time as well as during tests.
         with patch.dict(os.environ):
             suite = unittest.defaultTestLoader.loadTestsFromName(module)
@@ -146,6 +147,8 @@ if __name__ == "__main__":
         unexpected = [case.id() for case, _ in result.skipped if case.id() not in OPTIONAL_INSTALLER]
         if unexpected:
             raise SystemExit(f"Required cases skipped: {unexpected}")
+        for case, _ in result.skipped:
+            print(f"Optional fixture skipped {case.id()}", flush=True)
         if result.expectedFailures:
             raise SystemExit("Expected failures: " + ", ".join(case.id() for case, _ in result.expectedFailures))
         if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
