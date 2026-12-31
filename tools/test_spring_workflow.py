@@ -135,8 +135,10 @@ time.sleep(15)
     def interrupt_reporter(self):
         report = self.root / "developer/out/verification.json"
         report.write_text('{"passed":true}')
-        with subprocess.Popen(["/usr/bin/make", "verify"], cwd=self.root, env=self.env,
-                              start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as process:
+        # Waiting for readiness must not block a verbose child on an undrained pipe.
+        with tempfile.TemporaryFile(dir=self.root) as log, subprocess.Popen(
+                ["/usr/bin/make", "verify"], cwd=self.root, env=self.env,
+                start_new_session=True, stdout=log, stderr=subprocess.STDOUT) as process:
             marker = self.root / "ready"
             try:
                 for _ in range(200):
@@ -145,7 +147,8 @@ time.sleep(15)
                     if marker.exists() and marker.read_text().endswith("\n"):
                         break
                     if process.poll() is not None:
-                        self.fail(process.communicate()[0][-500:])
+                        log.seek(max(0, log.tell() - 500))
+                        self.fail(log.read())
                     time.sleep(0.05)
                 child, workspace = marker.read_text().split()
                 self.assertTrue(Path(workspace).is_dir())
@@ -154,7 +157,7 @@ time.sleep(15)
                     os.kill(int((self.root / "reporter").read_text()), signal.SIGTERM)
                 else:
                     process.send_signal(signal.SIGTERM)
-            process.communicate(timeout=5)
+            process.wait(timeout=5)
             self.assertNotEqual(process.returncode, 0)
             self.assertFalse(report.exists())
             self.assertFalse(Path(workspace).exists(), workspace)

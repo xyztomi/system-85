@@ -120,3 +120,10 @@ signal during worktree registration could also leave administrative state
 behind. Use a standalone temporary repository and stop a waiting substitute
 during checkout and verification. Require child exit, temporary cleanup and
 no comparison success.
+
+At d4698fe, `make test-spring-controls VERBOSE=1` timed out waiting for all
+three readiness markers. The quiet command passed. A disposable probe read
+the undrained output only through the offline_faults heading. Redirecting
+output let the compiler control reach readiness in under a second. Capture
+the reporter in a private temporary file and require all five controls to
+pass with verbose output, unchanged deadlines and the same cleanup checks.
