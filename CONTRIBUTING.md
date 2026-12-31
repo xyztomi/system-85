@@ -62,6 +62,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make test-interruptions` | Run just the [restart tests](docs/agents/interruptions.md) under the same isolation probes. |
 | `make test-installer` | Run guided flow, demo engine and [restart tests](docs/agents/interruptions.md) after both isolation probes. Use `make check-offline` for launcher failure controls and lifecycle coverage. |
 | `make check-lifecycle` | Runs `make typecheck` after spring setup and starts `make test-lifecycle` only on success. |
+| `make test-faults` | Runs 32 [seeded virtual camera scenarios](docs/agents/seeded-faults.md) and a regression. Use `make stress-faults` for 4096. |
 | `make test-lifecycle` | Runs the [virtual camera profile and lifecycle scenarios](docs/agents/virtual-camera.md) after the offline isolation probes. |
 | `make check-offline` | Runs virtual camera, guided flow and demo engine tests in an isolated macOS process. See [isolation and skips](docs/verification.md#isolated-installer-checks). |
 | `make test-sanitize` | Runs display handoffs, spring checks and all simulator checks with AddressSanitizer and UndefinedBehaviorSanitizer. A diagnostic fails the run. |
