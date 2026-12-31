@@ -14,6 +14,7 @@ OUTPUT = Path("developer/out/pages")
 REPO = "https://github.com/xyztomi/system-85"
 GUIDES = {
     "features.md": "features.md",
+    "off-camera-results.md": "off-camera-results.md",
     "languages.md": "languages.md",
     "installation-first-time.md": "install.md",
     "using-nova.md": "update.md",
@@ -27,6 +28,8 @@ def prepare(text):
     # The GitHub guides carry their own navigation row. Pages has a sidebar.
     text = re.sub(r"^\[Home\]\(\.\./README.md\).*?$", "", text, flags=re.M)
     text = text.replace("](../docs/", "](")
+    text = text.replace("](../site/simulator.md)", "](simulator.md)")
+    text = text.replace("](verification-results.md)", f"]({REPO}/blob/main/docs/verification-results.md)")
     for source, target in GUIDES.items():
         text = text.replace("](" + source, "](" + target)
     text = text.replace("](../developer/lang/)", f"]({REPO}/tree/main/developer/lang/)")

@@ -6,6 +6,8 @@ SYSTEM 85 is an independent camera interface and desktop toolset for the Lumix G
 
 **Development preview.** There is no SYSTEM 85 camera release yet. The simulator runs the menu code on your computer. Camera behaviour, USB access and desktop app launches still need hardware testing.
 
+Read [what we learned from the virtual GX85](docs/off-camera-results.md) for the installer disconnect finding and the limits of the tests. The [engineering report](docs/verification-results.md) records all twelve parts of the milestone and how to reproduce the results.
+
 ## Getting started
 
 With Make, a C compiler and Python 3.11 or newer, run these commands from the repository root.
