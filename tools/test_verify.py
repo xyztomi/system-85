@@ -178,6 +178,23 @@ done
                               result.stdout)
             return result.returncode, json.loads(report.read_text())
 
+    def test_ci_summary_requires_clean_matching_complete_results(self):
+        import ci_summary
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        _, report = self.invoke("ok")
+        clean = dict(report, dirty=False)
+        with redirect_stdout(output := StringIO()):
+            for invalid in (report, dict(clean, revision="private-marker"), dict(clean, passed=False),
+                            dict(clean, checks=report["checks"][:-1])):
+                self.assertFalse(ci_summary.publish(invalid, "a" * 40))
+            self.assertTrue(ci_summary.publish(clean, "a" * 40))
+        self.assertNotIn("private-marker", output.getvalue())
+        self.assertIn("check-offline", output.getvalue())
+        self.assertIn("1 optional", output.getvalue())
+        self.assertIn("unverified", output.getvalue())
+
     def test_replay_survives_quiet_failure(self):
         code, report = self.invoke("lost")
         self.assertNotEqual(code, 0)

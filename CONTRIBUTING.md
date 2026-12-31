@@ -34,6 +34,8 @@ For changes inspired by upstream PRs, consult the [adoption review](docs/agents/
 
 ## Verification
 
+For the required PR result and the independent live rules audit, see [safety CI](docs/agents/safety-ci.md).
+
 Run these commands from the Git root. For host checks use Make, a C compiler and Python 3.11 or newer. CI uses macOS and Python 3.13. For the shared [verification stages](docs/agents/verification-efficiency.md), run `make setup-spring` once and `make verify`. CI also checks the handbook and desktop separately. The extra checks require `uvx` (included in uv), Clang with ARM support and the host sanitizer runtimes. Legacy screenshot scripts additionally use Pillow.
 
 | Command | What it checks |
