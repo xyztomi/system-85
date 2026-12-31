@@ -115,10 +115,12 @@ if __name__ == "__main__":
         raise SystemExit("Direct replay did not refuse without isolation probes")
     import virtual_camera
     virtual_camera.probes_passed = True
-    from offline_config import (AUDITED_CASES, INSTALLER_MODULES, INTERRUPTIONS, LIFECYCLE,
+    from offline_config import (AUDITED_CASES, FAULTS, INSTALLER_MODULES, INTERRUPTIONS, LIFECYCLE,
                                 OFFLINE_MODULES, OPTIONAL_INSTALLER)
     modules = OFFLINE_MODULES
-    if sys.argv[2:] == ["--lifecycle"]:
+    if sys.argv[2:3] == ["--faults"]:
+        modules = (FAULTS,)
+    elif sys.argv[2:] == ["--lifecycle"]:
         modules = (LIFECYCLE,)
     elif sys.argv[2:] == ["--interruptions"]:
         modules = (INTERRUPTIONS,)

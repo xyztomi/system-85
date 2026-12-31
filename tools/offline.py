@@ -59,8 +59,8 @@ def prepare_spring(root, work, profile):
 
 
 def run():
-    if sys.argv[1:] not in ([], ["--spring"], ["--lifecycle"], ["--interruptions"], ["--installer"]):
-        raise SystemExit("Expected no arguments, --installer, --interruptions, --lifecycle or --spring")
+    if sys.argv[1:2] != ["--faults"] and sys.argv[1:] not in ([], ["--spring"], ["--lifecycle"], ["--interruptions"], ["--installer"]):
+        raise SystemExit("Expected no arguments, --installer, --interruptions, --lifecycle, --faults or --spring")
     if sys.platform != "darwin" or not SANDBOX.is_file():
         raise SystemExit("macOS sandbox unavailable. Refusing to run.")
     profile = HERE / "offline.sb"

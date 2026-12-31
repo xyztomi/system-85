@@ -1,5 +1,6 @@
 """Required offline suites, shared with the host evidence reporter."""
 LIFECYCLE = "offline_lifecycle"
+FAULTS = "offline_faults"
 INTERRUPTIONS = "offline_interruptions"
 
 # Only these complete, public messages may cross into quiet host evidence.
@@ -15,6 +16,8 @@ def disconnect_finding(update: int, code: str) -> str:
 
 # Pin audited identities so adding another case cannot hide a lost check.
 REQUIRED_LIFECYCLE = (
+    "offline_faults.SeededFaults.test_campaign",
+    "offline_faults.SeededFaults.test_lost_save_regression",
     "offline_lifecycle.Lifecycle.test_invalid_actions_leave_power_and_storage_unchanged",
     "offline_lifecycle.Lifecycle.test_only_saved_theme_survives_restart",
     "offline_lifecycle.Lifecycle.test_storage_failures_and_replacement",
@@ -99,7 +102,7 @@ for name in (*REQUIRED_LIFECYCLE, *REQUIRED_INSTALLER, *OPTIONAL_INSTALLER):
         raise ValueError(f"Duplicate offline case: {name}")
     cases.add(name)
 
-INSTALLER_MODULES = tuple(module for module in AUDITED_CASES if module != LIFECYCLE)
-OFFLINE_MODULES = (LIFECYCLE, *INSTALLER_MODULES)
+INSTALLER_MODULES = tuple(module for module in AUDITED_CASES if module not in (LIFECYCLE, FAULTS))
+OFFLINE_MODULES = (LIFECYCLE, FAULTS, *INSTALLER_MODULES)
 # make check-offline also runs the launcher tests in a separate process.
 OFFLINE_SUMMARIES = 1 + len(OFFLINE_MODULES)
