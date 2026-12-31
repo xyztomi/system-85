@@ -1,6 +1,6 @@
 """The engine protocol the native app speaks (gx80inst/engine.py): run the real installation against the simulated camera
 in a subprocess, answer every question like a user would, and check what comes out on stdout."""
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager, nullcontext, suppress
 import json
 import os
 import subprocess
@@ -37,11 +37,18 @@ def engine_process(cmd, env, **options):
                     process.kill()
 
 
-def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
+def run_engine(answers, extra_args=(), cancel_at=None, timeout=120, *, workspace=None, cancel_key=None):
     """Start `engine --demo`, answer prompts with `answers(msg) -> value`, return (messages, exit code, stderr)."""
-    with tempfile.TemporaryDirectory() as tmp:
+    with (nullcontext(workspace) if workspace else tempfile.TemporaryDirectory()) as tmp:
         env = dict(os.environ, GX80_DATADIR=tmp, GX80_STATEDIR=str(Path(tmp) / "state"),
                    GX80_WORKDIR=str(Path(tmp) / "work"), PYTHONDONTWRITEBYTECODE="1")
+        if workspace:
+            # Keep the probe environment intact until the isolated child checks it.
+            import virtual_camera
+            virtual_camera.require_isolation()
+            env = {k: v for k, v in os.environ.items()
+                   if not k.startswith("GX80_") or k in ("GX80_REPO", "GX80_DATADIR")}
+            extra_args = ("--simulate", "interrupted")
         cmd = [sys.executable, "-W", "ignore", *engine_args(), "--log-dir", str(Path(tmp) / "logs"),
                "engine", "--demo", *extra_args]
         msgs, bad = [], []
@@ -56,6 +63,8 @@ def run_engine(answers, extra_args=(), cancel_at=None, timeout=120):
                 msgs.append(m)
                 if m["t"] == "prompt":
                     prompts += 1
+                    if cancel_key and m.get("key") == cancel_key and cancel_at is None:
+                        cancel_at = prompts
                     if cancel_at is not None and prompts > cancel_at:
                         raise AssertionError("Engine prompted again after cancellation")
                     if prompts == cancel_at:

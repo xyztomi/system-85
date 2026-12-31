@@ -49,7 +49,7 @@ if [ "$1" = check-offline ]; then
     case "$MODE" in
     fail) echo 'Ran 3 tests in 0.1s'; echo 'FAILED (failures=1, skipped=1)'; exit 2 ;;
     empty) exit 0 ;;
-    missing_lifecycle) n=3 ;;
+    missing_lifecycle) n=$((OFFLINE_SUMMARIES - 1)) ;;
     truncated) echo 'Ran 1 test in 0.1s' ;;
     subtests) echo 'Ran 2 tests in 0.1s'; echo 'FAILED (failures=3)'; exit 2 ;;
     skip) echo 'Ran 1 test in 0.1s'; echo 'OK (skipped=1)'; n=$((n-1)) ;;
