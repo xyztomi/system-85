@@ -201,6 +201,15 @@ class PlantedFailure(unittest.TestCase):
             self.assertNotEqual(invalid.returncode, 0)
             self.assertNotIn("private-value", invalid.stdout + invalid.stderr)
 
+    def test_false_save_does_not_count_as_coverage(self):
+        self.prepare_checkout()
+        model = self.script.with_name("virtual_camera.py")
+        model.write_text(model.read_text().replace('"disconnected"', '"saved"'))
+        result = self.run_control([*self.command, "--faults", "0", "D"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("failure=connection", result.stdout)
+        self.assertIn(",saved,", result.stdout)
+
     def test_seeded_lost_save_replays(self):
         self.prepare_checkout()
         model = self.script.with_name("virtual_camera.py")

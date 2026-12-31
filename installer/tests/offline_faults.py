@@ -51,11 +51,11 @@ def violation(trace: str, seen: set[str]) -> str | None:
     for token, previous, step in zip(trace, steps, steps[1:]):
         before, after = previous.state, step.state
         card = before.card
-        seen.update((after.interface, step.result))
         if step.action != ACTIONS[token] or after.preparation != "prepared" or after.profile != before.profile:
             return "identity"
         if token in "DR":
-            if after != replace(before, connected=token == "R"):
+            expected = "connected" if token == "R" else "disconnected"
+            if step.result != expected or after != replace(before, connected=token == "R"):
                 return "connection"
         elif token in "EC" and not before.connected:
             if step.result != "offline" or after != before:
@@ -83,10 +83,12 @@ def violation(trace: str, seen: set[str]) -> str | None:
                 return "restart"
         elif before.interface == "off" and (token in "WFBL" or (token == "M" and card is not None)):
             replacement = ACTIONS[token] if token != "M" else None
-            if after != replace(before, card=replacement):
+            expected = "removed" if token == "M" else "replaced"
+            if step.result != expected or after != replace(before, card=replacement):
                 return "storage"
         elif step.result != "refused" or after != before:
             return "unsafe-refusal"
+        seen.update((after.interface, step.result))
     return None
 
 
