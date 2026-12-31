@@ -4,7 +4,7 @@ Open the Git root, originally `~/code/lumix-gx85/nova`. The directory kept its o
 
 ## Pick a task
 
-For off-camera verification, read [spec #31](https://github.com/xyztomi/system-85/issues/31), [safety boundaries](../safety.md) and [evidence requirements](../verification.md). Prioritize this milestone over new features. Keep the personal camera off-limits and the installation mechanism frozen. Review hardware access paths before running unfamiliar checks.
+For the completed off-camera milestone, start with the [results and unresolved findings](../verification-results.md). For changes to verification, read [spec #31](https://github.com/xyztomi/system-85/issues/31), [safety boundaries](../safety.md) and [evidence requirements](../verification.md). Prioritize this milestone over new features. Keep the personal camera off-limits and the installation mechanism frozen. Review hardware access paths before running unfamiliar checks.
 
 For the earlier menu and macOS work, see [spec #1](https://github.com/xyztomi/system-85/issues/1). Use the [live tracker](issue-tracker.md) to select one open child of the relevant spec without open blockers. The [adoption review](adoption-review.md) records upstream candidates at specific commits. Follow [GitHub Flow](../../CONTRIBUTING.md#github-flow).
 

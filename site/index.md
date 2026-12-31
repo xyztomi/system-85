@@ -9,7 +9,7 @@ Explore the nine Home tiles, compare film stocks and try the controls on your co
 </div>
 
 !!! info "Simulator preview"
-    SYSTEM 85 has no camera release yet. Its menu changes have been tested in the simulator and still need camera verification.
+    SYSTEM 85 has no camera release yet. The menu has been tested in the simulator. We also found misleading advice after a simulated installer disconnect. Camera behavior remains unverified. [Read the off-camera results](../docs/off-camera-results.md).
 
 <div class="grid cards" markdown>
 

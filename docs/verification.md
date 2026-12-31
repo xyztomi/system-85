@@ -1,5 +1,7 @@
 # Evidence and verification
 
+Start with the [#31 results](verification-results.md) for completed work, findings and recorded counts through d3a28e8. This page retains the original plan and experiments alongside current verification procedures.
+
 ## Before implementation
 
 Define the claim and what would disprove it. Inspect the relevant code and tests, primary documentation, prior implementations and reported failures. Check that sources apply to the exact version and environment. Record links, revisions, conflicting findings and remaining assumptions in the ticket or change notes.
@@ -33,7 +35,7 @@ Require every change to pass applicable automated checks before merge, including
 
 Keep the core suite free and runnable locally on macOS without a camera or proprietary firmware. After initial dependency setup, it must run offline. Keep optional fixture tests separate. GitHub checks should invoke the same local commands.
 
-Follow the [approved ticket dependencies](https://github.com/xyztomi/system-85/issues/31). Independent work can proceed once its blockers close. Before closing each ticket, record the acceptance criterion, exact commands, versions, reproducible inputs, results, failures and remaining limitations. The table describes completion criteria for future work.
+Follow the [approved ticket dependencies](https://github.com/xyztomi/system-85/issues/31). Independent work can proceed once its blockers close. Before closing each ticket, record the acceptance criterion, exact commands, versions, reproducible inputs, results, failures and remaining limitations. The table records the original completion criteria.
 
 | Phase | Evidence required to finish |
 | --- | --- |
@@ -65,7 +67,7 @@ This boundary applies to this command. The existing host checks and manual insta
 
 ## Retrospective evidence
 
-- Simulation on macOS 27.2.1 with Python 3.15.3 ran 54 guided flow and demo tests with 44 passes and 10 fixture skips. A deliberately failing test in a temporary checkout propagated a nonzero result. A nested launch refused before test execution. Hosted macOS results remain pending.
+- Simulation on macOS 27.2.1 with Python 3.15.3 ran 54 guided flow and demo tests with 44 passes and 10 fixture skips. A deliberately failing test in a temporary checkout propagated a nonzero result. A nested launch refused before test execution. The [later hosted results](verification-results.md#final-verification-record) include the expanded suites.
 - `make check-arm` compiled 38 objects per configuration with Apple Clang 21. The camera settings objects differed between configurations. A temporary copy missing tramp.S failed compilation. These are compile checks on the shared tree. The full 1.3 source rewrite still needs separate relocation inputs.
 - A local read-only comparison of the owner-supplied GX85_V13.bin with the [target manifest](../installer/data/targets.json) matched the 1.3 entry named GX80_V13.bin in both size (75,681,792 bytes) and SHA-256. No package is needed for the offline suite. This observation supports package identity only.
 
@@ -73,7 +75,7 @@ This boundary applies to this command. The existing host checks and manual insta
 
 Static review at fe6575a after [PR #45](https://github.com/xyztomi/system-85/pull/45). The [host workflow](../.github/workflows/host.yml) runs five separate local targets plus desktop, handbook and artifact steps. Local Python 3.15.3 unittest output for those targets had four host summaries, three offline summaries and one sanitizer summary. Compiler checks have no case counts. The first isolation review found a missing revision and two lookup paths sharing a marker. [Isolation evidence](agents/offline-isolation.md) describes the resulting controls. The [finish command](../tools/doctor.py) checks the main push run once. Read-only GitHub CLI inspection confirmed that PR #45 exposes the head and merge commits and closing references, but those references omit issue state.
 
-Predict that a fake Make executable can produce an unsuccessful or incomplete suite that a host report detects without retaining its raw private output. Compare totals against known synthetic counts and the standalone commands. In the inert launcher fixture only, allow one disposable sibling marker and require the normal probe to refuse before the sentinel. Keep device and service denials intact. Use simulated GitHub responses for pending runs, mismatched commits, open issues and leftover branches. Stop on unexpected access, false success or leaked output. The host report has no results for future virtual camera, seeded faults or ARM execution. [#42](https://github.com/xyztomi/system-85/issues/42) still depends on those inputs.
+Predict that a fake Make executable can produce an unsuccessful or incomplete suite that a host report detects without retaining its raw private output. Compare totals against known synthetic counts and the standalone commands. In the inert launcher fixture only, allow one disposable sibling marker and require the normal probe to refuse before the sentinel. Keep device and service denials intact. Use simulated GitHub responses for pending runs, mismatched commits, open issues and leftover branches. Stop on unexpected access, false success or leaked output. At that revision, virtual camera, seeded fault and ARM execution results were still missing. [#42](https://github.com/xyztomi/system-85/issues/42) later combined those inputs.
 
 ### Local host report
 

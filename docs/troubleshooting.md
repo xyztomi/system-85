@@ -5,6 +5,8 @@
 SYSTEM 85 is a development preview. Camera startup and firmware steps below apply to upstream NOVA.
 For SYSTEM 85 Installer or Webcam on a Mac, see [launcher help](#macos-says-the-app-cannot-be-opened).
 
+**Lost contact during preparation?** In the [SYSTEM 85 demo tests](off-camera-results.md#what-happens-if-the-installer-loses-contact), the installer suggested restarting before it had verified the update. That advice does not establish that a retry is safe. The startup checks below concern the card-loaded menu after preparation.
+
 <a id="nova-does-not-appear-when-i-switch-on"></a>
 
 ## The menu does not appear at startup

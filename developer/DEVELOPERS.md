@@ -517,6 +517,8 @@ The [SYSTEM 85 handbook](https://xyztomi.github.io/system-85/) uses Zensical.
 Edit the [start page](../site/index.md), [simulator quickstart](../site/simulator.md)
 or the original Markdown guides in [docs](../docs/). The [builder](../tools/build_handbook.py)
 stages only the listed guides, adjusts GitHub links for Pages and uses the matching WebP screenshots.
+The [off-camera results](../docs/off-camera-results.md) are shared by GitHub and the handbook.
+Keep the [engineering record](../docs/verification-results.md) and its archived evidence tied to the tested revision.
 Keep the public filenames stable when adding pages to the builder and [sidebar](../site/mkdocs.yml).
 
 From the root, run `make handbook` with uv installed. The first run downloads the pinned generator.

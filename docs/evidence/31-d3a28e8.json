@@ -1,0 +1,308 @@
+{
+  "revision": "d3a28e80296721b0aa25352233f1500771f769d0",
+  "dirty": false,
+  "system": "Darwin",
+  "version": "15.8.3",
+  "machine": "arm64",
+  "python": "3.13.17",
+  "compiler": "Apple clang 17.0.0",
+  "arm_compiler": "Apple clang 17.0.0",
+  "inputs": {
+    "camera": "synthetic DMC-GX85KGCS 1.3, H-X015, unknown region and lens firmware",
+    "installer": "guided fake and demo JSON with disposable state",
+    "arm": "shared sources 1.2/1.3, Thumb spring against host",
+    "default_seeds": [
+      0,
+      31
+    ]
+  },
+  "expected": "All stages exit zero with complete required suites and confirmed campaign outcomes.",
+  "limits": "Simulation and isolated instruction checks only. No physical installation or recovery evidence.",
+  "passed": true,
+  "checks": [
+    {
+      "command": [
+        "make",
+        "typecheck"
+      ],
+      "expected_summaries": 0,
+      "exit_code": 0,
+      "seconds": 0.563,
+      "findings": [],
+      "scope": "Pinned ty checks on selected tools",
+      "evidence": "static analysis",
+      "passed": true,
+      "unittest": null,
+      "summaries": 0,
+      "optional_skips": []
+    },
+    {
+      "command": [
+        "make",
+        "check"
+      ],
+      "expected_summaries": 4,
+      "exit_code": 0,
+      "seconds": 27.595,
+      "findings": [],
+      "scope": "Host suites, packaging substitutes and simulator",
+      "evidence": "simulation verified",
+      "passed": true,
+      "unittest": {
+        "ran": 226,
+        "failure_events": 0,
+        "skipped": 19,
+        "passed": 207
+      },
+      "summaries": 4,
+      "optional_skips": [
+        "test_card_platform.TestCardLayouts.test_final_with_nova_release",
+        "test_card_platform.TestNovaReleaseVersion.test_shipped_release_is_a_dispatcher_release",
+        "test_cli.TestCLI.test_install_dry_run_both_versions",
+        "test_cli.TestCLI.test_selftest_command",
+        "test_core.TestOfficialFile.test_official_zip_accepted",
+        "test_core.TestPackages.test_all_packages_verify",
+        "test_core.TestPackages.test_corruption_detected",
+        "test_core.TestPackages.test_foreign_signature_rejected",
+        "test_core.TestPackages.test_installed_v12_package_is_the_owners",
+        "test_core.TestRebuildSelfTest.test_rebuild_is_bit_identical_both_versions",
+        "test_core.TestReplayOwnerCamera.test_installed_both_versions",
+        "test_core.TestReplayOwnerCamera.test_owner_camera_v12_stock",
+        "test_core.TestReplayOwnerCamera.test_retail_pal_reported_restricted",
+        "test_core.TestReplayOwnerCamera.test_unknown_version_reads_nothing_else",
+        "test_core.TestReplayOwnerCamera.test_v13_stock_synthetic",
+        "test_core.TestTargetData.test_recipe_v12_matches_flashed_report",
+        "test_core.TestV13LoaderStub.test_analysis_found_no_problem",
+        "test_core.TestV13LoaderStub.test_hook_site_and_free_area_in_v13_image",
+        "test_core.TestV13LoaderStub.test_package_diff_is_exactly_the_intended_bytes"
+      ]
+    },
+    {
+      "command": [
+        "make",
+        "check-arm-12"
+      ],
+      "expected_summaries": 0,
+      "exit_code": 0,
+      "seconds": 3.248,
+      "findings": [],
+      "scope": "1.2 shared tree compilation only",
+      "evidence": "static analysis",
+      "passed": true,
+      "unittest": null,
+      "summaries": 0,
+      "optional_skips": []
+    },
+    {
+      "command": [
+        "make",
+        "check-arm-13"
+      ],
+      "expected_summaries": 0,
+      "exit_code": 0,
+      "seconds": 3.071,
+      "findings": [],
+      "scope": "1.3 shared tree compilation only, unrelocated",
+      "evidence": "static analysis",
+      "passed": true,
+      "unittest": null,
+      "summaries": 0,
+      "optional_skips": []
+    },
+    {
+      "command": [
+        "make",
+        "test-arm-failure"
+      ],
+      "expected_summaries": 1,
+      "exit_code": 0,
+      "seconds": 5.16,
+      "findings": [],
+      "scope": "Controlled 1.2 compile failure and independent 1.3 output",
+      "evidence": "static analysis",
+      "passed": true,
+      "unittest": {
+        "ran": 1,
+        "failure_events": 0,
+        "skipped": 0,
+        "passed": 1
+      },
+      "summaries": 1,
+      "optional_skips": []
+    },
+    {
+      "command": [
+        "make",
+        "check-offline"
+      ],
+      "expected_summaries": 6,
+      "exit_code": 0,
+      "seconds": 45.441,
+      "findings": [
+        {
+          "issue": 40,
+          "update": 1,
+          "code": "irreversible-assurance"
+        },
+        {
+          "issue": 40,
+          "update": 1,
+          "code": "restart-before-verification"
+        },
+        {
+          "issue": 40,
+          "update": 2,
+          "code": "irreversible-assurance"
+        },
+        {
+          "issue": 40,
+          "update": 2,
+          "code": "restart-before-verification"
+        }
+      ],
+      "scope": "Sandbox controls, virtual camera lifecycle and seeded faults, guided flow, demo engine and interrupted preparation",
+      "evidence": "simulation verified",
+      "passed": true,
+      "unittest": {
+        "ran": 92,
+        "failure_events": 0,
+        "skipped": 10,
+        "passed": 82
+      },
+      "summaries": 6,
+      "optional_skips": [
+        "test_flow.TestDryRun.test_dry_run_both_versions_write_nothing",
+        "test_flow.TestEndToEndReplay.test_replayed_install_both_versions",
+        "test_flow.TestQuickBackup.test_falls_back_to_the_slow_copy_when_the_read_fails",
+        "test_flow.TestQuickBackup.test_falls_back_when_the_data_is_not_a_calibration",
+        "test_flow.TestQuickBackup.test_quick_copy_matches_the_word_by_word_copy",
+        "test_flow.TestQuickBackup.test_v13_uses_the_same_address_and_is_guarded_by_the_identity_check",
+        "test_flow.TestRamKeyBuiltin.test_already_custom_writes_nothing",
+        "test_flow.TestRamKeyBuiltin.test_official_block_patched_and_verified",
+        "test_flow.TestRamKeyBuiltin.test_unexpected_block_writes_nothing",
+        "test_flow.TestUninstall.test_removes_nova_from_an_installed_camera"
+      ],
+      "campaign": {
+        "source": "2648062399777d6bc2f057718134080a9a0a35545e29244e2ae7b5347b49e10c",
+        "python": "3.13.17",
+        "darwin": "24.6.0",
+        "machine": "arm64",
+        "scenarios": 32,
+        "seeds": [
+          0,
+          31
+        ],
+        "failures": 0,
+        "uncovered": []
+      },
+      "boundaries": [
+        {
+          "suite": "launcher",
+          "ran": 21,
+          "skipped": 0,
+          "required": 21,
+          "passed": true
+        },
+        {
+          "suite": "offline_lifecycle",
+          "ran": 9,
+          "skipped": 0,
+          "required": 9,
+          "passed": true
+        },
+        {
+          "suite": "offline_faults",
+          "ran": 2,
+          "skipped": 0,
+          "required": 2,
+          "passed": true
+        },
+        {
+          "suite": "test_flow",
+          "ran": 40,
+          "skipped": 10,
+          "required": 30,
+          "passed": true
+        },
+        {
+          "suite": "test_engine",
+          "ran": 15,
+          "skipped": 0,
+          "required": 15,
+          "passed": true
+        },
+        {
+          "suite": "offline_interruptions",
+          "ran": 5,
+          "skipped": 0,
+          "required": 5,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "command": [
+        "make",
+        "test-arm-spring"
+      ],
+      "expected_summaries": 1,
+      "exit_code": 0,
+      "seconds": 1.291,
+      "findings": [],
+      "scope": "Unicorn 2.1.4 Cortex-A7 Thumb, NOVA_FW=13, 26 spring cases",
+      "evidence": "emulation verified",
+      "passed": true,
+      "unittest": {
+        "ran": 5,
+        "failure_events": 0,
+        "skipped": 0,
+        "passed": 5
+      },
+      "summaries": 1,
+      "optional_skips": []
+    },
+    {
+      "command": [
+        "make",
+        "test-spring-controls"
+      ],
+      "expected_summaries": 1,
+      "exit_code": 0,
+      "seconds": 4.611,
+      "findings": [],
+      "scope": "Spring entry points, skip refusal and cancellation",
+      "evidence": "simulation verified",
+      "passed": true,
+      "unittest": {
+        "ran": 5,
+        "failure_events": 0,
+        "skipped": 0,
+        "passed": 5
+      },
+      "summaries": 1,
+      "optional_skips": []
+    },
+    {
+      "command": [
+        "make",
+        "test-sanitize",
+        "-j2"
+      ],
+      "expected_summaries": 1,
+      "exit_code": 0,
+      "seconds": 43.835,
+      "findings": [],
+      "scope": "Sanitized host display, spring and simulator",
+      "evidence": "simulation verified",
+      "passed": true,
+      "unittest": {
+        "ran": 36,
+        "failure_events": 0,
+        "skipped": 0,
+        "passed": 36
+      },
+      "summaries": 1,
+      "optional_skips": []
+    }
+  ]
+}

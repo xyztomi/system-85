@@ -52,6 +52,8 @@ reads it, and refuses anything it cannot identify.
 - Going back to Panasonic's firmware is done by the installer ([Removing NOVA](#removing-nova)), which the upstream author tested on a
   GX80 for both versions. It rewrites the firmware once, with the same risk.
 
+For the limits of SYSTEM 85 testing, see [what happened after a simulated disconnect](off-camera-results.md#what-happens-if-the-installer-loses-contact). A saved progress entry cannot confirm that a firmware rewrite completed.
+
 ### Security: please read
 
 - After installation your camera accepts **any firmware file signed with the NOVA project key**. That key is public,

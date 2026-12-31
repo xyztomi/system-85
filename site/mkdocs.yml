@@ -48,6 +48,7 @@ nav:
   - Start here: index.md
   - SYSTEM 85:
       - Simulator quickstart: simulator.md
+      - Off-camera results: off-camera-results.md
       - Features and controls: features.md
       - Languages: languages.md
   - Camera and desktop guides:

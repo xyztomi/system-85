@@ -2,6 +2,8 @@
 
 **Keep the personal GX85 out of development.** No USB probes, RAM experiments, physical card preparation or firmware updates. No additional camera purchase is required. Keep the installation mechanism frozen, including changes intended to improve it. Stop and document defects for separate review.
 
+See the [off-camera results](off-camera-results.md) and [engineering evidence](verification-results.md) for the completed tests and unresolved installer advice.
+
 ## What removing the card changes
 
 The [installation guide](installation-first-time.md#the-risks-plainly) describes two firmware rewrites for initial preparation. Booting without the card disables the add-on while leaving the firmware changes in place. Restoring stock firmware requires another rewrite on a functioning camera. That procedure offers no demonstrated recovery for a camera that cannot boot.
