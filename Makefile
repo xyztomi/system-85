@@ -68,9 +68,12 @@ developer/out/spring developer/out/spring-sanitized: developer/test/ui/spring.c 
 	mkdir -p developer/out
 	$(CC) $(HOST_FLAGS) -Ideveloper/src -ffunction-sections -fdata-sections $(filter %.c,$^) $(SPRING_LD) -o $@
 
-.PHONY: check-offline check-lifecycle test-installer test-lifecycle check-arm-12 check-arm-13
+.PHONY: check-offline check-lifecycle test-installer test-interruptions test-lifecycle check-arm-12 check-arm-13
 test-installer:
 	python3 -I tools/offline.py --installer
+
+test-interruptions:
+	python3 -I tools/offline.py --interruptions
 
 check-lifecycle: typecheck
 	$(MAKE) test-lifecycle

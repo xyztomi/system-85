@@ -15,7 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from spring_config import REQUIRED_TESTS, UNICORN, WORKFLOW_TESTS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "installer/tests"))
-from offline_config import OFFLINE_SUMMARIES
+from offline_config import DISCONNECT_FINDINGS, OFFLINE_SUMMARIES, disconnect_finding
+
+KNOWN_FINDINGS = {
+    disconnect_finding(update, code): dict(issue=40, update=update, code=code)
+    for update in (1, 2) for code in DISCONNECT_FINDINGS
+}
 
 REPORT = Path("developer/out/verification.json")
 # Required unittest summaries per target. C checks report only command status.
@@ -72,6 +77,7 @@ def run_check(target, expected, evidence, scope):
     start = time.monotonic()
     ran_total = failure_events = skipped_total = 0
     summaries = 0
+    findings = []
     total = None
     valid = True
     # Separate stdout summaries even when the outer make was invoked in parallel.
@@ -81,6 +87,12 @@ def run_check(target, expected, evidence, scope):
         for line in child.stdout:
             if env.get("VERBOSE") == "1":
                 print(line, end="", flush=True)
+            if target == "check-offline":
+                message = line.rstrip("\r\n")
+                if message in KNOWN_FINDINGS:
+                    findings.append(KNOWN_FINDINGS[message])
+                    if env.get("VERBOSE") != "1":
+                        print(message, flush=True)
             ran = re.fullmatch(r"Ran (\d+) tests? in .*", line.strip())
             if ran:
                 if total is not None:
@@ -108,7 +120,7 @@ def run_check(target, expected, evidence, scope):
     summary = f" ({ran_total} tests, {skipped_total} skipped)" if summaries else ""
     print(target, ("PASS" if passed else "FAIL") + summary, flush=True)
     return dict(command=command, exit_code=child.returncode, seconds=round(time.monotonic() - start, 3),
-                scope=scope, evidence=evidence if passed else "unverified", passed=passed,
+                findings=findings, scope=scope, evidence=evidence if passed else "unverified", passed=passed,
                 unittest=counts if summaries else None, summaries=summaries, expected_summaries=expected)
 
 

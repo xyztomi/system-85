@@ -102,10 +102,26 @@ class OfflineLauncher(unittest.TestCase):
 
     def test_installer_target_runs_installer_suites_after_probes(self):
         self.prepare_installer()
+        # Leak at import and execution in this disposable checkout only.
+        with self.script.with_name("test_flow.py").open("a") as stream:
+            stream.write("""
+os.environ["GX80_IMPORT_LEAK"] = "synthetic"
+
+class Leak(unittest.TestCase):
+    def test_execution(self):
+        self.assertEqual(os.environ["GX80_IMPORT_LEAK"], "synthetic")
+        os.environ["EXECUTION_LEAK"] = "synthetic"
+""")
+        with self.script.with_name("test_engine.py").open("a") as stream:
+            stream.write("""
+if "GX80_IMPORT_LEAK" in os.environ or "EXECUTION_LEAK" in os.environ:
+    raise RuntimeError("Leaked suite environment")
+""")
         result = self.run_control(["make", "test-installer"], timeout=90)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
         self.assertNotIn("Virtual camera initial", result.stdout)
+        self.assertIn("test_flow.Leak.test_execution", result.stderr)
         self.assertIn("test_flow:", result.stdout)
         self.assertIn("test_engine:", result.stdout)
         self.assertIn("offline_interruptions:", result.stdout)
@@ -162,6 +178,17 @@ class PlantedFailure(unittest.TestCase):
         self.assertIn("Expected failures: test_flow.PlantedFailure.test_failure", result.stderr)
         self.assertNotIn("test_flow:", result.stdout)
 
+    def test_focused_interruptions_after_probes(self):
+        self.prepare_installer()
+        result = self.run_control(["make", "test-interruptions"], timeout=90)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Offline isolation probes passed (parent and child)", result.stdout)
+        self.assertIn("offline_interruptions:", result.stdout)
+        self.assertEqual(result.stderr.count("Ran "), 1)
+        self.assertNotIn("test_flow.", result.stderr)
+        self.assertNotIn("test_engine.", result.stderr)
+        self.assertNotIn("offline_lifecycle.", result.stderr)
+
     def test_blind_retry_fails_runner(self):
         self.prepare_installer()
         bootstrap = self.script.with_name("offline_engine.py")
@@ -169,7 +196,7 @@ class PlantedFailure(unittest.TestCase):
         source = bootstrap.read_text()
         self.assertIn(marker, source)
         bootstrap.write_text(source.replace(marker, '"stock" if state == "unknown"'))
-        result = self.run_control([*self.command, "--installer"], timeout=90)
+        result = self.run_control(["make", "test-interruptions"], timeout=90)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("FAIL: test_power_loss", result.stderr)
         self.assertIn("Blind retry after an uncertain rewrite", result.stderr)

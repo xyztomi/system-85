@@ -22,7 +22,7 @@ Keep `main` ready to use. Each change goes through a short-lived branch and a pu
 5. Follow the [documentation review](#documentation-review) checks. Have independent reviewers check the same commit against the spec and the repository standards. Separate defects from optional refactors. For a defect, give the failing journey or documented rule and its location. Group related findings from both reviews into one fix, rerun the affected checks and review the updated range. Record why you defer a suggestion. A style preference alone need not trigger another commit.
 6. Push with `git push -u origin HEAD`. Open a PR against `xyztomi/system-85:main`. With GitHub CLI, specify `gh pr create -R xyztomi/system-85 --base main` to avoid targeting the original project.
 7. Link the ticket, summarize the user-visible change and record test results. Use `Closes #2` only if the PR completes that ticket. Keep the parent spec open while work remains.
-8. Address review feedback and check results before merging. After merge, delete the merged branch and update local `main` with `git pull --ff-only origin main` while on `main`. Run `make finish` and report outstanding work.
+8. Address review feedback and check results before merging. After merge, switch to `main` and run `git pull --ff-only origin main`. Follow [branch cleanup and delivery verification](docs/verification.md#delivery-verification) and report outstanding work.
 
 For changes inspired by upstream PRs, consult the [adoption review](docs/agents/adoption-review.md) and recheck the exact revision before porting.
 
@@ -59,6 +59,7 @@ Run these commands from the Git root. For host checks use Make, a C compiler and
 | `make setup-spring` | Install pinned Unicorn and pyelftools wheels with uv for offline verification and spring type checking. |
 | `make test-spring-controls` | Exercise missing setup, a forced skip and cancellation during compilation and sandbox execution in disposable checkouts. |
 | `make test-arm-spring` | Compare all 26 host cases with [sandboxed ARM execution](docs/verification.md#arm-spring-experiment-for-36). |
+| `make test-interruptions` | Run just the [restart tests](docs/agents/interruptions.md) under the same isolation probes. |
 | `make test-installer` | Run guided flow, demo engine and [restart tests](docs/agents/interruptions.md) after both isolation probes. Use `make check-offline` for launcher failure controls and lifecycle coverage. |
 | `make check-lifecycle` | Runs `make typecheck` after spring setup and starts `make test-lifecycle` only on success. |
 | `make test-lifecycle` | Runs the [virtual camera profile and lifecycle scenarios](docs/agents/virtual-camera.md) after the offline isolation probes. |

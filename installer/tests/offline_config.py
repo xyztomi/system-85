@@ -1,5 +1,18 @@
 """Required offline suites, shared with the host evidence reporter."""
 LIFECYCLE = "offline_lifecycle"
+INTERRUPTIONS = "offline_interruptions"
+
+# Only these complete, public messages may cross into quiet host evidence.
+DISCONNECT_FINDINGS = {
+    "irreversible-assurance": "unknown outcome conflicts with 'Nothing irreversible was done'.",
+    "restart-before-verification": "help recommends restarting before verification.",
+}
+
+
+def disconnect_finding(update: int, code: str) -> str:
+    return f"Finding #40, disconnect after update {update}: {DISCONNECT_FINDINGS[code]}"
+
+
 # Pin audited identities so adding another case cannot hide a lost check.
 REQUIRED_LIFECYCLE = (
     "offline_lifecycle.Lifecycle.test_invalid_actions_leave_power_and_storage_unchanged",
