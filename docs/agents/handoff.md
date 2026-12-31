@@ -14,6 +14,8 @@ Run [isolated installer checks](../verification.md#isolated-installer-checks) on
 
 ## Development baseline
 
+For [#43](https://github.com/xyztomi/system-85/issues/43), follow [safety CI](safety-ci.md) to verify the safety job and branch rules independently before closing.
+
 Use the [UI development map](../../developer/docs/DESIGN.md#ui-development-map) for shortcut constraints and screen ownership. See [verification](../../CONTRIBUTING.md#verification) for simulator comparisons, headless desktop checks and live Pages checks.
 
 - [PR #10](https://github.com/xyztomi/system-85/pull/10) established the documentation. The inherited v1.0.0 tag is NOVA at a9cc1b0. Keep upstream hardware reports separate from [SYSTEM 85 simulator results](../../docs/features.md). The [camera interface](../../CONTRIBUTING.md#camera-identity) shows SYSTEM 85 and NOVA credits in About. Preserve [My Menu shortcut keys](../../developer/DEVELOPERS.md#54-native-menu-bridge-s9-style-menu) when changing labels. Keep original filenames and app data paths for compatibility.
