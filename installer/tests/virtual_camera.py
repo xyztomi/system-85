@@ -27,6 +27,7 @@ class Card:
     read_only: bool = False
     corrupt: bool = False
     empty: bool = False
+    full: bool = False
 
     def __post_init__(self):
         if self.empty and self.corrupt:
@@ -46,6 +47,7 @@ class State:
     card: Card | None
     preparation: str = "prepared"
     interface: str = "off"
+    connected: bool = True
     theme: int | None = None
 
 
@@ -58,6 +60,12 @@ class Step:
 
 def _advance(state: State, action: Action) -> Step:
     card = state.card
+    if action == "disconnect":
+        return Step(action, "disconnected", replace(state, connected=False))
+    if action == "reconnect":
+        return Step(action, "connected", replace(state, connected=True))
+    if not state.connected and action in ("edit", "close"):
+        return Step(action, "offline", state)
     if state.interface == "off":
         if isinstance(action, Card):
             return Step(action, "replaced", replace(state, card=action))
@@ -80,6 +88,8 @@ def _advance(state: State, action: Action) -> Step:
     elif action == "close" and state.interface == "menu" and card is not None:
         if card.read_only:
             return Step(action, "read-only", replace(state, interface="shooting"))
+        if card.full:
+            return Step(action, "full", replace(state, interface="shooting"))
         saved = replace(card, theme=state.theme, corrupt=False)
         return Step(action, "saved", replace(state, interface="shooting", card=saved))
     return Step(action, "refused", state)

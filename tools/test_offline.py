@@ -72,7 +72,7 @@ class OfflineLauncher(unittest.TestCase):
         destination.mkdir()
         for source in package.glob("*.py"):
             shutil.copy(source, destination, follow_symlinks=False)
-        for name in ("offline_config", "offline_suite", "offline_engine", "offline_interruptions", "offline_lifecycle", "virtual_camera"):
+        for name in ("offline_config", "offline_suite", "offline_engine", "offline_interruptions", "offline_lifecycle", "offline_faults", "virtual_camera"):
             source = installer / "tests" / f"{name}.py"
             self.assertFalse(source.is_symlink())
             shutil.copy(source, self.script.parent)
@@ -188,6 +188,45 @@ class PlantedFailure(unittest.TestCase):
         self.assertNotIn("test_flow.", result.stderr)
         self.assertNotIn("test_engine.", result.stderr)
         self.assertNotIn("offline_lifecycle.", result.stderr)
+
+    def test_fault_replay_bounds_and_coverage(self):
+        self.prepare_checkout()
+        command = [*self.command, "--faults", "41"]
+        result = self.run_control([*command, "FSECXDERP"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("scenarios=1 failures=0", result.stdout)
+        self.assertIn("uncovered=corrupt,missing,read-only,saved,stock", result.stdout)
+        for args in (["4096"], ["0", "S" * 49], ["0", "private-value"]):
+            invalid = self.run_control([*self.command, "--faults", *args])
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertNotIn("private-value", invalid.stdout + invalid.stderr)
+
+    def test_false_save_does_not_count_as_coverage(self):
+        self.prepare_checkout()
+        model = self.script.with_name("virtual_camera.py")
+        model.write_text(model.read_text().replace('"disconnected"', '"saved"'))
+        result = self.run_control([*self.command, "--faults", "0", "D"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("failure=connection", result.stdout)
+        self.assertIn(",saved,", result.stdout)
+
+    def test_seeded_lost_save_replays(self):
+        self.prepare_checkout()
+        model = self.script.with_name("virtual_camera.py")
+        model.write_text(model.read_text().replace("card=saved", "card=card"))
+        command = [*self.command, "--faults"]
+        result = self.run_control(command)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("failure=lost-save", result.stdout)
+        self.assertIn("minimal=SEC", result.stdout)
+        record = next(line for line in result.stdout.splitlines() if line.startswith("Fault "))
+        environment = next(line for line in result.stdout.splitlines() if line.startswith("Campaign "))
+        _, seed, actions, *_ = record.split()
+        for args in ([seed], [seed, actions]):
+            again = self.run_control([*command, *args])
+            self.assertNotEqual(again.returncode, 0)
+            self.assertIn(record, again.stdout)
+            self.assertIn(environment, again.stdout)
 
     def test_blind_retry_fails_runner(self):
         self.prepare_installer()
