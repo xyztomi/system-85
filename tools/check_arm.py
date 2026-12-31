@@ -1,5 +1,6 @@
 """Compile one shared camera configuration without invoking the release build."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 import tempfile
@@ -35,8 +36,14 @@ def compile_arm(version):
             raise SystemExit(f"Missing required source: {source.name}")
 
     with tempfile.TemporaryDirectory(dir=dest) as temp:
-        subprocess.run(["clang", *FLAGS, f"-I{root / 'sdk'}", f"-I{src}",
-                        f"-DNOVA_FW={version}", "-c", *sorted(sources)], cwd=temp, check=True)
+        # Disjoint object names allow bounded parallel builds within one configuration.
+        def compile_batch(batch):
+            subprocess.run(["clang", *FLAGS, f"-I{root / 'sdk'}", f"-I{src}",
+                            f"-DNOVA_FW={version}", "-c", *batch], cwd=temp, check=True)
+
+        ordered = sorted(sources)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(compile_batch, (ordered[i::4] for i in range(4))))
         objects = {obj.name for obj in Path(temp).glob("*.o") if obj.stat().st_size}
         if objects != expected:
             raise SystemExit(f"Unexpected ARM object set: {sorted(objects ^ expected)}")

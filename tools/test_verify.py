@@ -1,4 +1,5 @@
 """Exercise the host verification command without running any build or installer."""
+import ast
 import json
 import os
 from pathlib import Path
@@ -8,7 +9,70 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify import OFFLINE_SUMMARIES
+from verify import AUDITED_CASES, OFFLINE_MODULES, OPTIONAL_INSTALLER
+
+TOTAL = 3 + sum(map(len, AUDITED_CASES.values()))
+
+
+def offline_output(mode="ok"):
+    """Synthetic successful boundaries for reporter and cancellation fixtures."""
+    lines = ["Ran 3 tests in 0.1s", "OK"]
+    for name in OFFLINE_MODULES:
+        if name == "offline_lifecycle" and mode == "missing_lifecycle":
+            continue
+        lines.append(f"Offline suite {name}")
+        if name == "offline_faults" and mode != "missing_campaign":
+            lines.append(f"Campaign source={'a' * 64} Python 3.15.3 Darwin 27.2.0 arm64")
+            if mode == "lost":
+                lines.extend(["Fault 0 SEC failure=lost-save minimal=SEC",
+                              "Faults scenarios=1 failures=1 uncovered=missing,saved",
+                              "Ran 2 tests in 0.1s", "FAILED (failures=1)"])
+                break
+            lines.append("Faults scenarios=32 failures=0 uncovered=none")
+            if mode == "duplicate":
+                lines.append(lines[-1])
+            if mode == "unsafe":
+                lines[-1] = "Faults scenarios=32 failures=0 uncovered=private-marker"
+        lines.append(f"Ran {len(AUDITED_CASES[name])} tests in 0.1s")
+        if name == "test_flow" or mode == "required_skip":
+            lines.append("OK (skipped=1)")
+            if name == "test_flow":
+                lines.append("Optional fixture skipped " + sorted(OPTIONAL_INSTALLER)[0])
+        else:
+            lines.append("OK")
+    return "\n".join(lines)
+
+
+class Registration(unittest.TestCase):
+    def test_offline_inventory_and_disposable_sources(self):
+        import test_offline
+
+        root = Path(__file__).resolve().parents[1]
+        tests = root / "installer/tests"
+        modules = set(AUDITED_CASES)
+        self.assertEqual(set(OFFLINE_MODULES), modules)
+        self.assertEqual(len(OFFLINE_MODULES), len(modules))
+        for path in tests.glob("offline_*.py"):
+            tree = ast.parse(path.read_text())
+            if any(isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+                   for node in ast.walk(tree)):
+                self.assertIn(path.stem, modules)
+        fixture = test_offline.OfflineLauncher()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        fixture.prepare_checkout()
+        commands = subprocess.check_output(["make", "-n", "typecheck"], cwd=root, text=True).split()
+        for module in modules:
+            source = tests / f"{module}.py"
+            self.assertEqual(source.read_bytes(), fixture.script.with_name(source.name).read_bytes())
+            if module.startswith("offline_"):
+                self.assertIn(str(source.relative_to(root)), commands)
+            tree = ast.parse(source.read_text())
+            cases = {f"{module}.{cls.name}.{method.name}"
+                     for cls in tree.body if isinstance(cls, ast.ClassDef)
+                     for method in cls.body if isinstance(method, ast.FunctionDef)
+                     and method.name.startswith("test_")}
+            self.assertEqual(cases, AUDITED_CASES[module])
 
 
 class HostEvidence(unittest.TestCase):
@@ -32,7 +96,7 @@ case "$1" in
 check-arm-12) if [ "$MODE" = arm12 ]; then exit 2; fi; exit 0 ;;
 test-arm-failure) if [ "$MODE" = missing_control ]; then exit 0; fi; n=1 ;;
 check) n=4 ;;
-check-offline) n=$OFFLINE_SUMMARIES ;;
+check-offline) ;;
 test-spring-controls)
     echo 'Ran 5 tests in 0.1s'
     echo OK
@@ -52,13 +116,16 @@ if [ "$1" = check-offline ]; then
         echo 'Finding #40, disconnect after update 2: help recommends restarting before verification.'
         echo 'Finding #40, disconnect after update 2: private-marker'
         echo 'Finding #40, disconnect after update 2: help recommends restarting before verification. private-marker' ;;
+    lost) echo "$EVIDENCE"; exit 2 ;;
     fail) echo 'Ran 3 tests in 0.1s'; echo 'FAILED (failures=1, skipped=1)'; exit 2 ;;
     empty) exit 0 ;;
-    missing_lifecycle) n=$((OFFLINE_SUMMARIES - 1)) ;;
+
     truncated) echo 'Ran 1 test in 0.1s' ;;
     subtests) echo 'Ran 2 tests in 0.1s'; echo 'FAILED (failures=3)'; exit 2 ;;
-    skip) echo 'Ran 1 test in 0.1s'; echo 'OK (skipped=1)'; n=$((n-1)) ;;
+    skip) echo 'Ran 1 test in 0.1s'; echo 'OK (skipped=1)'; exit 0 ;;
     esac
+    echo "$EVIDENCE"
+    exit 0
 fi
 while [ "$n" -gt 0 ]; do
     echo 'Ran 3 tests in 0.1s'
@@ -69,25 +136,41 @@ done
             make.chmod(0o700)
             result = subprocess.run([sys.executable, str(Path(__file__).with_name("verify.py").resolve())],
                                     cwd=root, env=dict(os.environ, PATH=temp + os.pathsep + os.environ["PATH"],
-                                                       OFFLINE_SUMMARIES=str(OFFLINE_SUMMARIES),
-                                                       MODE=mode, VERBOSE=str(int(verbose))), capture_output=True, text=True)
+                                                       EVIDENCE=offline_output(mode), MODE=mode, VERBOSE=str(int(verbose))), capture_output=True, text=True)
             report = root / "developer/out/verification.json"
             self.assertNotIn("private-marker", report.read_text())
             self.assertEqual("private-marker" in result.stdout + result.stderr, verbose)
             self.assertIn("typecheck PASS", result.stdout)
             if mode == "findings":
                 self.assertIn("help recommends restarting before verification", result.stdout)
+            if mode == "lost":
+                self.assertIn("Replay python3 -I tools/offline.py --faults 0 SEC", result.stdout)
             if mode == "ok":
-                self.assertIn(f"check-offline PASS ({3 * OFFLINE_SUMMARIES} tests, {OFFLINE_SUMMARIES} skipped)",
+                self.assertIn(f"check-offline PASS ({TOTAL} tests, 1 skipped)",
                               result.stdout)
             return result.returncode, json.loads(report.read_text())
+
+    def test_replay_survives_quiet_failure(self):
+        code, report = self.invoke("lost")
+        self.assertNotEqual(code, 0)
+        campaign = report["checks"][-1]["campaign"]
+        self.assertEqual(campaign["replay"], "python3 -I tools/offline.py --faults 0 SEC")
+        self.assertEqual(campaign["failure"], "lost-save")
+        self.assertEqual(campaign["uncovered"], ["missing", "saved"])
+
+    def test_invalid_campaign_or_required_skip_fails(self):
+        for mode in ("duplicate", "unsafe", "missing_campaign", "required_skip"):
+            with self.subTest(mode=mode):
+                code, report = self.invoke(mode)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(report["passed"])
 
     def test_known_findings_survive_quiet_verification(self):
         code, report = self.invoke("findings")
         self.assertEqual(code, 0)
         self.assertTrue(report["passed"])
         step = next(c for c in report["checks"] if c["command"] == ["make", "check-offline"])
-        self.assertEqual(step["unittest"]["passed"], 2 * OFFLINE_SUMMARIES)
+        self.assertEqual(step["unittest"]["passed"], TOTAL - 1)
         self.assertEqual(step["findings"], [
             {"issue": 40, "update": 1, "code": "irreversible-assurance"},
             {"issue": 40, "update": 2, "code": "restart-before-verification"},
@@ -163,6 +246,9 @@ done
         self.assertTrue(report["dirty"])
         self.assertEqual(len(report["revision"]), 40)
         self.assertEqual(len(report["checks"]), 9)
+        step = report["checks"][5]
+        self.assertEqual(step["campaign"]["seeds"], [0, 31])
+        self.assertEqual([b["suite"] for b in step["boundaries"] if b["skipped"]], ["test_flow"])
         self.assertEqual(report["checks"][5]["unittest"],
-                         dict(ran=3 * OFFLINE_SUMMARIES, passed=2 * OFFLINE_SUMMARIES,
-                              failure_events=0, skipped=OFFLINE_SUMMARIES))
+                         dict(ran=TOTAL, passed=TOTAL - 1,
+                              failure_events=0, skipped=1))

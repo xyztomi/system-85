@@ -7,6 +7,7 @@ import random
 import sys
 import unittest
 
+from offline_config import COVERAGE, DEFAULT, LIMIT, STRESS
 from virtual_camera import Action, Card, replay, require_isolation
 
 ACTIONS: dict[str, Action] = {
@@ -14,11 +15,6 @@ ACTIONS: dict[str, Action] = {
     "D": "disconnect", "R": "reconnect", "X": "close\x00", "M": "remove",
     "W": Card(), "F": Card(full=True), "B": Card(corrupt=True), "L": Card(read_only=True),
 }
-COVERAGE = {"off", "shooting", "menu", "stock", "offline", "refused", "saved",
-            "full", "read-only", "corrupt", "missing"}
-DEFAULT = 32
-STRESS = 4096
-LIMIT = 48
 
 
 def generate(seed: int) -> str:
@@ -114,7 +110,7 @@ class SeededFaults(unittest.TestCase):
         source = hashlib.sha256()
         for name in ("offline_faults.py", "virtual_camera.py"):
             source.update(Path(__file__).with_name(name).read_bytes())
-        print(f"Campaign source={source.hexdigest()} Python {sys.version.split()[0]} "
+        print(f"\nCampaign source={source.hexdigest()} Python {sys.version.split()[0]} "
               f"Darwin {host.release} {host.machine}", flush=True)
         for seed, trace in scenarios(args):
             count += 1

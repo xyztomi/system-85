@@ -3,6 +3,13 @@ LIFECYCLE = "offline_lifecycle"
 FAULTS = "offline_faults"
 INTERRUPTIONS = "offline_interruptions"
 
+COVERAGE = {"off", "shooting", "menu", "stock", "offline", "refused", "saved",
+            "full", "read-only", "corrupt", "missing"}
+DEFAULT = 32
+STRESS = 4096
+LIMIT = 48
+
+
 # Only these complete, public messages may cross into quiet host evidence.
 DISCONNECT_FINDINGS = {
     "irreversible-assurance": "unknown outcome conflicts with 'Nothing irreversible was done'.",
