@@ -15,7 +15,8 @@ head passed. It checks the tested commit’s parents against
 the PR base and head. Automatic replay requires the tree of local HEAD or a merged PR whose
 GitHub merge commit is an ancestor of HEAD with exactly the tested parents
 and tree. It runs `make setup-spring` and `make verify` in a temporary standalone
-checkout, excluding uncommitted changes. The PR and run attempt must remain
+checkout, excluding uncommitted changes. Clear repository-specific Git environment
+overrides such as `GIT_DIR` and `GIT_WORK_TREE` before replay. The PR and run attempt must remain
 current through comparison.
 It checks the nine stage results, test counts, skipped IDs, findings, offline
 boundaries, fault source and seeds. Tool versions and timings may differ.

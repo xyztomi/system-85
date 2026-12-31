@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 from verify import CHECKS, DEFAULT, REPORT
 
@@ -49,7 +50,7 @@ def compare(local, hosted):
 
 
 def api(endpoint):
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{endpoint}"], timeout=60))
+    return json.loads(command("gh", "api", f"repos/{REPO}/{endpoint}", capture=True, timeout=60))
 
 
 def candidate(pr, sha):
@@ -72,26 +73,30 @@ def install_handlers():
         signal.signal(sig, cancel)
 
 
-def command(*args, cwd=None, env=None, capture=False):
+def command(*args, cwd=None, env=None, capture=False, timeout=None):
     """Defer cancellation across process creation and temporary directory cleanup."""
     if cancelled:
         raise SystemExit(128 + cancelled)
     with subprocess.Popen(args, cwd=cwd, env=env, start_new_session=True, text=True,
                           stdout=subprocess.PIPE if capture else None) as child:
-        while not cancelled:
+        deadline = time.monotonic() + timeout if timeout else None
+        output = None
+        while not cancelled and (deadline is None or time.monotonic() < deadline):
             try:
                 output, _ = child.communicate(timeout=0.2)
                 break
             except subprocess.TimeoutExpired:
                 continue
-        if cancelled:
+        if cancelled or child.returncode is None:
             with suppress(ProcessLookupError):
                 os.killpg(child.pid, signal.SIGTERM)
             with suppress(subprocess.TimeoutExpired):
                 child.wait(timeout=5)
             with suppress(ProcessLookupError):
                 os.killpg(child.pid, signal.SIGKILL)
-            raise SystemExit(128 + cancelled)
+            if cancelled:
+                raise SystemExit(128 + cancelled)
+            raise ValueError(f"Timed out running {args[0]} {args[1]}")
         require(child.returncode == 0, f"Failed {args[0]} {args[1]} during replay")
         return (output or "").strip()
 
@@ -108,10 +113,12 @@ def require_trusted(pr, tree):
 
 
 def replay(sha, tree, checkout, pr):
+    overrides = command("git", "rev-parse", "--local-env-vars", capture=True).splitlines()
+    require(not os.environ.keys() & set(overrides), "Clear local Git environment overrides before replay")
     require_trusted(pr, tree)
     # A standalone checkout leaves no worktree registration in the caller's repository.
     command("git", "init", str(checkout))
-    command("git", "fetch", "--depth=1", f"https://github.com/{REPO}.git", sha, cwd=checkout)
+    command("git", "fetch", "--depth=1", f"https://github.com/{REPO}.git", sha, cwd=checkout, timeout=120)
     require(command("git", "rev-parse", sha + "^{tree}", cwd=checkout, capture=True) == tree,
             "Fetched candidate tree mismatch")
     command("git", "checkout", "--detach", sha, cwd=checkout)
@@ -138,8 +145,8 @@ def check_pr(number, local):
     run_id, attempt = latest_run(head)
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        subprocess.run(["gh", "run", "download", run_id, "-R", REPO, "-n", "host-verification",
-                        "-D", str(root / "hosted")], check=True, timeout=120)
+        command("gh", "run", "download", run_id, "-R", REPO, "-n", "host-verification",
+                "-D", str(root / "hosted"), timeout=120)
         hosted = json.loads((root / "hosted/verification.json").read_text())
         sha = revision(hosted)
         tree = candidate(pr, sha)

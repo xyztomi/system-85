@@ -124,6 +124,25 @@ class CandidateTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "trusted"):
                         comparison.require_trusted(pr, "tree")
 
+    def test_caller_git_overrides_cannot_redirect_checkout(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            caller = root / "caller"
+            subprocess.run(["git", "init", "-q", str(caller)], check=True, env={"PATH": os.environ["PATH"]})
+            head = caller / ".git/HEAD"
+            before = head.read_bytes()
+            marker = caller / "marker"
+            marker.write_text("untouched")
+            with patch.dict(os.environ, GIT_DIR=str(caller / ".git"), GIT_WORK_TREE=str(caller)):
+                with self.assertRaisesRegex(ValueError, "Git environment"):
+                    comparison.replay("a" * 40, "other", root / "candidate", {})
+            self.assertEqual(head.read_bytes(), before)
+            self.assertEqual(marker.read_text(), "untouched")
+            self.assertFalse((root / "candidate").exists())
+
     def test_replay_interrupt_stops_worker_and_removes_checkout(self):
         import signal
         import time
@@ -135,9 +154,12 @@ from pathlib import Path
 import compare_verification as c
 c.install_handlers()
 with tempfile.TemporaryDirectory(dir=sys.argv[1]) as folder:
-    c.replay("a"*40, "tree", Path(folder)/"candidate", {})
+    if os.environ["STALL"] == "api":
+        c.api("test")
+    else:
+        c.replay("a"*40, "tree", Path(folder)/"candidate", {})
 """
-        for stall in ("checkout", "verify"):
+        for stall in ("api", "checkout", "verify"):
             with self.subTest(stall=stall), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory).resolve()
                 git = root / "git"
@@ -145,7 +167,7 @@ with tempfile.TemporaryDirectory(dir=sys.argv[1]) as folder:
 case "$1" in
     rev-parse) echo tree ;;
     init) mkdir -p "$2" ;;
-    checkout|verify) if [ "$1" = "$STALL" ]; then
+    api|checkout|verify) if [ "$1" = "$STALL" ]; then
         echo "$$" > "$MARKER"
         exec sleep 20
     fi ;;
@@ -153,6 +175,7 @@ esac
 """)
                 git.chmod(0o700)
                 (root / "make").symlink_to(git)
+                (root / "gh").symlink_to(git)
                 marker = root / "ready"
                 env = dict(os.environ, STALL=stall, MARKER=str(marker), PATH=f"{root}:/usr/bin:/bin")
                 with subprocess.Popen([sys.executable, "-c", script, directory], env=env,
@@ -297,8 +320,8 @@ done
             return {"workflow_runs": [dict(id=100, head_sha="head", status="completed",
                                            conclusion="success", run_attempt=attempt)]}
 
-        def download(args, **kwargs):
-            self.assertEqual(args[:4], ["gh", "run", "download", "100"])
+        def download(*args, **kwargs):
+            self.assertEqual(args[:4], ("gh", "run", "download", "100"))
             folder = Path(args[-1])
             folder.mkdir()
             (folder / "verification.json").write_text(json.dumps(report))
@@ -307,7 +330,7 @@ done
             local = Path(temp) / "local.json"
             local.write_text(json.dumps(report))
             with patch.object(comparison, "api", side_effect=[pr, runs(1), commit, pr, runs(2)]), \
-                    patch("subprocess.run", download), self.assertRaisesRegex(ValueError, "checks changed"):
+                    patch.object(comparison, "command", download), self.assertRaisesRegex(ValueError, "checks changed"):
                 comparison.check_pr(60, local)
 
     def test_ci_summary_requires_clean_matching_complete_results(self):
