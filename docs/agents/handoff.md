@@ -14,7 +14,7 @@ Run [isolated installer checks](../verification.md#isolated-installer-checks) on
 
 ## Development baseline
 
-For [#43](https://github.com/xyztomi/system-85/issues/43), follow [safety CI](safety-ci.md) to verify the safety job and branch rules independently before closing.
+For [safety CI](safety-ci.md), use `make compare-verification PR=60` with the desired PR number. Both forms of `make finish` also require the live safety rule. See [desktop cache setup](../../CONTRIBUTING.md#verification) for disposable worktrees.
 
 Use the [UI development map](../../developer/docs/DESIGN.md#ui-development-map) for shortcut constraints and screen ownership. See [verification](../../CONTRIBUTING.md#verification) for simulator comparisons, headless desktop checks and live Pages checks.
 

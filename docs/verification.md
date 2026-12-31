@@ -117,7 +117,7 @@ Check `git ls-remote --exit-code --heads origin "refs/heads/$branch"` before rem
 
 Run `make finish` with the PR number and reviewed SHA. For example, at the merge of PR #45 the command was `make finish PR=45 REVIEWED=eba98bd45a7dea32f8ce4636bca60553e9476aea`.
 
-The read-only check requires that merge at the tip of main with the reviewed head as its second parent. It checks the task branch locally and on origin, verifies closing references returned by GitHub, waits up to 15 minutes for the matching main push workflow and lists open children of #31 with no open blockers. It cannot verify squash or rebase merges. Plain `make finish` retains its immediate main check.
+The read-only check requires that merge at the tip of main with the reviewed head as its second parent. It checks the task branch locally and on origin, verifies closing references returned by GitHub, waits up to 15 minutes for the matching main push workflow and lists open children of #31 with no open blockers. It cannot verify squash or rebase merges. Plain `make finish` retains its immediate main check. Both forms then require the [effective safety rule](agents/safety-ci.md#activate-and-verify) with no listed bypass. Missing access or unreadable rules fail delivery verification.
 
 ### ARM compilation experiment for #35
 

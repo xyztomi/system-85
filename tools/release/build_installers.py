@@ -291,6 +291,10 @@ def dotnet_sdk() -> tuple[str, dict[str, str]]:
     env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1")
     binary = "dotnet.exe" if os.name == "nt" else "dotnet"
     candidates = [Path(env["DOTNET_ROOT"]) / binary] if env.get("DOTNET_ROOT") else []
+    shared = env.get("SYSTEM85_DOTNET_CACHE")
+    cache = Path(shared).expanduser().resolve() if shared else CACHE
+    if shared:
+        candidates.append(cache / "dotnet" / binary)
     installed = shutil.which("dotnet")
     if installed:
         candidates.append(Path(installed))
@@ -300,9 +304,9 @@ def dotnet_sdk() -> tuple[str, dict[str, str]]:
             continue
         exe = candidate.resolve()
         env["DOTNET_ROOT"] = str(exe.parent)
-        if candidate.parent == CACHE / "dotnet":
+        if shared or candidate.parent == CACHE / "dotnet":
             env.setdefault("DOTNET_CLI_HOME", str(CACHE / "cli"))
-            env.setdefault("NUGET_PACKAGES", str(CACHE / "nuget"))
+            env.setdefault("NUGET_PACKAGES", str(cache / "nuget"))
         return str(exe), env
     raise SystemExit("Install the .NET 8 SDK or set DOTNET_ROOT to its installation directory.")
 

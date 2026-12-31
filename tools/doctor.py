@@ -8,6 +8,8 @@ import sys
 import time
 from pathlib import Path
 
+import check_safety_rules
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "installer"))
 sys.path.insert(0, str(ROOT / "developer/gen"))
@@ -160,13 +162,14 @@ def main():
         print("Open pull requests:", run("gh", "pr", "list", "-R", REPO) or "none")
         if args.pr:
             verify_delivery(args.pr, args.reviewed, remote)
-            check_host_run(remote, wait=True)
+        else:
+            print("Open issues:", run("gh", "issue", "list", "-R", REPO) or "none")
+        check_host_run(remote, wait=bool(args.pr))
+        check_safety_rules.require_enforced()
+        if args.pr:
             require(run("git", "ls-remote", "--exit-code", "origin", "refs/heads/main").split()[0] == remote,
                     "GitHub main moved during verification")
             report_unblocked()
-        else:
-            print("Open issues:", run("gh", "issue", "list", "-R", REPO) or "none")
-            check_host_run(remote)
 
 
 if __name__ == "__main__":

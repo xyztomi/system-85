@@ -39,6 +39,21 @@ class DotnetSelection(unittest.TestCase):
         os.environ["NUGET_PACKAGES"] = "custom"
         self.assertEqual(build.dotnet_sdk()[1]["NUGET_PACKAGES"], "custom")
 
+    def test_shared_cache_keeps_cli_state_local(self):
+        shared = self.root / "shared"
+        shared.mkdir()
+        sdk = self.install("shared/dotnet")
+        os.environ["SYSTEM85_DOTNET_CACHE"] = str(shared)
+        exe, env = build.dotnet_sdk()
+        self.assertEqual(exe, str(sdk))
+        self.assertEqual(env["NUGET_PACKAGES"], str(shared / "nuget"))
+        self.assertEqual(env["DOTNET_CLI_HOME"], str(self.root / "cli"))
+        os.environ["NUGET_PACKAGES"] = "custom"
+        os.environ["DOTNET_ROOT"] = str(self.install("explicit").parent)
+        other, env = build.dotnet_sdk()
+        self.assertEqual(Path(other).parent.name, "explicit")
+        self.assertEqual(env["NUGET_PACKAGES"], "custom")
+
     def test_missing_sdk(self):
         with self.assertRaisesRegex(SystemExit, "DOTNET_ROOT"):
             build.dotnet_sdk()

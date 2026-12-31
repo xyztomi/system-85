@@ -96,6 +96,107 @@ class Registration(unittest.TestCase):
             self.assertEqual(cases, AUDITED_CASES[module])
 
 
+class CandidateTests(unittest.TestCase):
+    def test_stale_base_or_head_refused(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        pr = {"base": {"ref": "main", "sha": "base"}, "head": {"sha": "head"}}
+        for parents in (["old", "head"], ["base", "old"], ["head"], ["base", "head"]):
+            commit = {"parents": [{"sha": sha} for sha in parents], "tree": {"sha": "tree"}}
+            with patch.object(comparison, "api", return_value=commit):
+                if parents == ["base", "head"]:
+                    self.assertEqual(comparison.candidate(pr, "merge"), "tree")
+                else:
+                    with self.assertRaisesRegex(ValueError, "base and head"):
+                        comparison.candidate(pr, "merge")
+
+    def test_historical_tree_needs_the_trusted_merge_and_both_parents(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        pr = dict(merged=True, merge_commit_sha="a" * 40, base={"sha": "base"}, head={"sha": "head"})
+        for history in ("other base head", "tree wrong head", "tree base head"):
+            with patch.object(comparison, "command", side_effect=["current", "", history]):
+                if history == "tree base head":
+                    comparison.require_trusted(pr, "tree")
+                else:
+                    with self.assertRaisesRegex(ValueError, "trusted"):
+                        comparison.require_trusted(pr, "tree")
+
+    def test_caller_git_overrides_cannot_redirect_checkout(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            caller = root / "caller"
+            subprocess.run(["git", "init", "-q", str(caller)], check=True, env={"PATH": os.environ["PATH"]})
+            head = caller / ".git/HEAD"
+            before = head.read_bytes()
+            marker = caller / "marker"
+            marker.write_text("untouched")
+            with patch.dict(os.environ, GIT_DIR=str(caller / ".git"), GIT_WORK_TREE=str(caller)):
+                with self.assertRaisesRegex(ValueError, "Git environment"):
+                    comparison.replay("a" * 40, "other", root / "candidate", {})
+            self.assertEqual(head.read_bytes(), before)
+            self.assertEqual(marker.read_text(), "untouched")
+            self.assertFalse((root / "candidate").exists())
+
+    def test_replay_interrupt_stops_worker_and_removes_checkout(self):
+        import signal
+        import time
+        import compare_verification as comparison
+
+        script = """
+import os, signal, sys, tempfile
+from pathlib import Path
+import compare_verification as c
+c.install_handlers()
+with tempfile.TemporaryDirectory(dir=sys.argv[1]) as folder:
+    if os.environ["STALL"] == "api":
+        c.api("test")
+    else:
+        c.replay("a"*40, "tree", Path(folder)/"candidate", {})
+"""
+        for stall in ("api", "checkout", "verify"):
+            with self.subTest(stall=stall), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                git = root / "git"
+                git.write_text("""#!/bin/sh
+case "$1" in
+    rev-parse) echo tree ;;
+    init) mkdir -p "$2" ;;
+    api|checkout|verify) if [ "$1" = "$STALL" ]; then
+        echo "$$" > "$MARKER"
+        exec sleep 20
+    fi ;;
+esac
+""")
+                git.chmod(0o700)
+                (root / "make").symlink_to(git)
+                (root / "gh").symlink_to(git)
+                marker = root / "ready"
+                env = dict(os.environ, STALL=stall, MARKER=str(marker), PATH=f"{root}:/usr/bin:/bin")
+                with subprocess.Popen([sys.executable, "-c", script, directory], env=env,
+                                      cwd=Path(comparison.__file__).parent) as process:
+                    try:
+                        for _ in range(200):
+                            if process.poll() is not None or (marker.exists() and marker.read_text().strip()):
+                                break
+                            time.sleep(0.02)
+                        self.assertTrue(marker.exists())
+                        pid = int(marker.read_text())
+                        process.terminate()
+                        self.assertEqual(process.wait(timeout=7), 128 + signal.SIGTERM)
+                        with self.assertRaises(ProcessLookupError):
+                            os.kill(pid, 0)
+                        self.assertEqual(list(root.glob("tmp*")), [])
+                    finally:
+                        if process.poll() is None:
+                            process.kill()
+
+
 class HostEvidence(unittest.TestCase):
     def invoke(self, mode, verbose=False):
         with tempfile.TemporaryDirectory() as temp:
@@ -177,6 +278,60 @@ done
                 self.assertIn(f"check-offline PASS ({TOTAL} tests, 1 skipped)",
                               result.stdout)
             return result.returncode, json.loads(report.read_text())
+
+    def test_comparison_checks_same_revision_and_all_evidence(self):
+        from copy import deepcopy
+        from compare_verification import compare
+
+        _, local = self.invoke("ok")
+        local["dirty"] = False
+        hosted = deepcopy(local)
+        hosted["compiler"] = "another compiler"
+        hosted["checks"][0]["seconds"] = 100
+        campaign = next(stage["campaign"] for stage in hosted["checks"] if "campaign" in stage)
+        campaign["python"] = "another runtime"
+        compare(local, hosted)
+        for record, field, value in (
+            (hosted, "revision", "b" * 40), (hosted, "dirty", True), (hosted, "passed", False),
+            (hosted, "checks", hosted["checks"][:-1]), (campaign, "seeds", [1, 32]),
+            (campaign, "source", "private-marker"), (campaign, "failures", 1),
+            (hosted["checks"][1], "optional_skips", ["private-marker"]),
+            (hosted["checks"][0], "evidence", "private-marker"),
+            (hosted["checks"][0], "exit_code", 1),
+        ):
+            with self.subTest(field=field):
+                previous = record[field]
+                record[field] = value
+                with self.assertRaises(ValueError) as error:
+                    compare(local, hosted)
+                self.assertNotIn("private-marker", str(error.exception))
+                record[field] = previous
+
+    def test_saved_report_rejects_a_new_run_attempt(self):
+        from unittest.mock import patch
+        import compare_verification as comparison
+
+        _, report = self.invoke("ok")
+        report["dirty"] = False
+        pr = {"base": {"ref": "main", "sha": "base"}, "head": {"sha": "head"}}
+        commit = {"parents": [pr["base"], pr["head"]], "tree": {"sha": "tree"}}
+
+        def runs(attempt):
+            return {"workflow_runs": [dict(id=100, head_sha="head", status="completed",
+                                           conclusion="success", run_attempt=attempt)]}
+
+        def download(*args, **kwargs):
+            self.assertEqual(args[:4], ("gh", "run", "download", "100"))
+            folder = Path(args[-1])
+            folder.mkdir()
+            (folder / "verification.json").write_text(json.dumps(report))
+
+        with tempfile.TemporaryDirectory() as temp:
+            local = Path(temp) / "local.json"
+            local.write_text(json.dumps(report))
+            with patch.object(comparison, "api", side_effect=[pr, runs(1), commit, pr, runs(2)]), \
+                    patch.object(comparison, "command", download), self.assertRaisesRegex(ValueError, "checks changed"):
+                comparison.check_pr(60, local)
 
     def test_ci_summary_requires_clean_matching_complete_results(self):
         import ci_summary
