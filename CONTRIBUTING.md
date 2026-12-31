@@ -87,3 +87,11 @@ Use `make visual-review` for uncommitted edits or `make visual-review BASE=origi
 ### Optional integration checks
 
 Use `make test-release` to require the packaged NOVA ZIP. Run `make check-offline` for guided flow and demo protocol tests. Unrestricted discovery falls outside the isolated workflow. Report skips and keep private fixtures out of Git.
+
+## Source previews
+
+The inherited v1.0.0 belongs to NOVA. The first SYSTEM 85 [source preview](https://github.com/xyztomi/system-85/releases/tag/v1.1.0-preview.1) points to 5692c0d, verified by [Host checks](https://github.com/xyztomi/system-85/actions/runs/53056965904). The GitHub CLI lookup by workflow, main push and full commit returned success for that revision. A branch-wide green run could belong to an older commit, so require the exact SHA. The [release command](https://cli.github.com/manual/gh_release_create) accepts existing tags, so reserve a new tag first and refuse collisions.
+
+After Host checks pass on main, open **Actions → Publish source preview → Run workflow**. Select main and enter a fresh tag such as `v1.1.0-preview.2`. The workflow publishes a source-only prerelease with generated changes. Ordinary merges do not publish. Preview numbers are chosen manually.
+
+If publication fails after tag creation, verify the tag against the run SHA and inspect Releases for a draft before finishing the prerelease manually. Keep the safety notice and leave published tags in place.

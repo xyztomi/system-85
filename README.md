@@ -50,6 +50,8 @@ More screens: [docs/features.md](docs/features.md) and [docs/images/screens](doc
 
 ## Download
 
+Find [SYSTEM 85 source previews](https://github.com/xyztomi/system-85/releases) for off-camera development. Do not install these on a camera.
+
 The inherited v1.0.0 tag and [original downloads](https://github.com/frxncyyy/nova/releases/tag/v1.0.0) belong to upstream NOVA.
 The upstream author reported hardware tests on a GX80 (EG) with firmware 1.2 and 1.3. Those reports do not cover SYSTEM 85.
 

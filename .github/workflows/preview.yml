@@ -1,0 +1,49 @@
+name: Publish source preview
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New preview tag (for example v1.1.0-preview.2)
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'xyztomi/system-85'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check main and reserve a new tag
+        shell: bash
+        run: |
+          version='(0|[1-9][0-9]*)'
+          if ! [[ "$TAG" =~ ^v$version\.$version\.$version-preview\.[1-9][0-9]*$ ]]; then
+            echo "::error::Expected vX.Y.Z-preview.N with a positive preview number"
+            exit 1
+          fi
+          result=$(gh run list --workflow host.yml --branch main --event push \
+            --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')
+          if [[ "$result" != success ]]; then
+            echo "::error::Host checks must pass on $GITHUB_SHA before publication"
+            exit 1
+          fi
+          head=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::main has moved. Start a new run."
+            exit 1
+          fi
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+      - name: Publish source and generated changes
+        shell: bash
+        run: |
+          gh release create "$TAG" --verify-tag --prerelease --generate-notes \
+            --title "SYSTEM 85 $TAG" \
+            --notes "**Source only for off-camera development. Do not install on a camera.** [Safety and limitations](https://github.com/$GH_REPO/blob/$TAG/docs/safety.md)"

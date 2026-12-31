@@ -3,7 +3,7 @@
 [Home](../README.md) · [First-time installation](installation-first-time.md) · [Card setup and updates](using-nova.md) · **Features** · [Webcam](webcam.md) · [Languages](languages.md) · [Troubleshooting](troubleshooting.md)
 
 The upstream NOVA author reported testing on a Lumix GX80 (region EG) with firmware 1.2 and 1.3.
-Screenshots come from the PC simulator. **SYSTEM 85 is unreleased.** Its menu changes below have
+Screenshots come from the PC simulator. **SYSTEM 85 has no camera release.** Its menu changes below have
 passed simulator tests and still need camera verification, including button mapping and card saves.
 
 ---
