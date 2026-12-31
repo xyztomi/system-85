@@ -1,9 +1,11 @@
 """Compare a trusted local verification with the latest Host checks for a PR."""
 import argparse
+from contextlib import suppress
 import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -58,24 +60,67 @@ def candidate(pr, sha):
     return commit["tree"]["sha"]
 
 
-def replay(sha, tree, checkout):
-    def git(*args):
-        return subprocess.check_output(["git", *args], text=True).strip()
+cancelled = 0
 
-    require(tree == git("rev-parse", "HEAD^{tree}"),
-            "Candidate differs from local HEAD. Supply LOCAL from a trusted verification of this candidate.")
-    git("fetch", "--no-write-fetch-head", f"https://github.com/{REPO}.git", sha)
-    require(git("rev-parse", sha + "^{tree}") == tree, "Fetched candidate tree mismatch")
-    git("worktree", "add", "--detach", str(checkout), sha)
-    try:
-        env = os.environ.copy()
-        for key in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES"):
-            env.pop(key, None)
-        for target in ("setup-spring", "verify"):
-            subprocess.run(["make", target], cwd=checkout, env=env, check=True)
-        return json.loads((checkout / REPORT).read_text())
-    finally:
-        git("worktree", "remove", str(checkout))
+
+def install_handlers():
+    def cancel(signum, frame):
+        global cancelled
+        cancelled = cancelled or signum
+
+    for sig in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, cancel)
+
+
+def command(*args, cwd=None, env=None, capture=False):
+    """Defer cancellation across process creation and temporary directory cleanup."""
+    if cancelled:
+        raise SystemExit(128 + cancelled)
+    with subprocess.Popen(args, cwd=cwd, env=env, start_new_session=True, text=True,
+                          stdout=subprocess.PIPE if capture else None) as child:
+        while not cancelled:
+            try:
+                output, _ = child.communicate(timeout=0.2)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        if cancelled:
+            with suppress(ProcessLookupError):
+                os.killpg(child.pid, signal.SIGTERM)
+            with suppress(subprocess.TimeoutExpired):
+                child.wait(timeout=5)
+            with suppress(ProcessLookupError):
+                os.killpg(child.pid, signal.SIGKILL)
+            raise SystemExit(128 + cancelled)
+        require(child.returncode == 0, f"Failed {args[0]} {args[1]} during replay")
+        return (output or "").strip()
+
+
+def require_trusted(pr, tree):
+    if command("git", "rev-parse", "HEAD^{tree}", capture=True) == tree:
+        return
+    message = "Candidate differs from trusted history. Supply LOCAL from a trusted verification."
+    require(pr["merged"] is True and re.fullmatch("[0-9a-f]{40}", pr["merge_commit_sha"]), message)
+    merge = pr["merge_commit_sha"]
+    command("git", "merge-base", "--is-ancestor", merge, "HEAD")
+    history = command("git", "show", "-s", "--format=%T %P", merge, capture=True)
+    require(history.split() == [tree, pr["base"]["sha"], pr["head"]["sha"]], message)
+
+
+def replay(sha, tree, checkout, pr):
+    require_trusted(pr, tree)
+    # A standalone checkout leaves no worktree registration in the caller's repository.
+    command("git", "init", str(checkout))
+    command("git", "fetch", "--depth=1", f"https://github.com/{REPO}.git", sha, cwd=checkout)
+    require(command("git", "rev-parse", sha + "^{tree}", cwd=checkout, capture=True) == tree,
+            "Fetched candidate tree mismatch")
+    command("git", "checkout", "--detach", sha, cwd=checkout)
+    env = os.environ.copy()
+    for key in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES"):
+        env.pop(key, None)
+    for target in ("setup-spring", "verify"):
+        command("make", target, cwd=checkout, env=env)
+    return json.loads((checkout / REPORT).read_text())
 
 
 def latest_run(head):
@@ -99,18 +144,22 @@ def check_pr(number, local):
         sha = revision(hosted)
         tree = candidate(pr, sha)
         print(f"PR #{number}, run {run_id}, tested merge {sha}", flush=True)
-        report = json.loads(local.read_text()) if local else replay(sha, tree, root / "candidate")
+        report = json.loads(local.read_text()) if local else replay(sha, tree, root / "candidate", pr)
         compare(report, hosted)
         current = api(f"pulls/{number}")
-        require(all(current[key]["sha"] == pr[key]["sha"] for key in ("base", "head")),
+        require(current["base"]["ref"] == "main" and
+                all(current[key]["sha"] == pr[key]["sha"] for key in ("base", "head")),
                 "PR changed during comparison")
         require(latest_run(head) == (run_id, attempt), "Host checks changed during comparison")
+        if cancelled:
+            raise SystemExit(128 + cancelled)
         skips = sum(len(stage["optional_skips"]) for stage in report["checks"])
         print(f"Matched {len(CHECKS)} stages and seeds 0–{DEFAULT - 1}. "
               f"{skips} optional skips. Skipped claims remain unverified.")
 
 
 if __name__ == "__main__":
+    install_handlers()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", type=int)
     parser.add_argument("--local", type=Path)

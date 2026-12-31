@@ -111,14 +111,67 @@ class CandidateTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "base and head"):
                         comparison.candidate(pr, "merge")
 
-    def test_different_tree_stops_before_checkout(self):
+    def test_historical_tree_needs_the_trusted_merge_and_both_parents(self):
         from unittest.mock import patch
         import compare_verification as comparison
 
-        with patch("subprocess.check_output", return_value="trusted") as git, self.assertRaisesRegex(
-                ValueError, "local HEAD"):
-            comparison.replay("a" * 40, "other", Path("unused"))
-        git.assert_called_once_with(["git", "rev-parse", "HEAD^{tree}"], text=True)
+        pr = dict(merged=True, merge_commit_sha="a" * 40, base={"sha": "base"}, head={"sha": "head"})
+        for history in ("other base head", "tree wrong head", "tree base head"):
+            with patch.object(comparison, "command", side_effect=["current", "", history]):
+                if history == "tree base head":
+                    comparison.require_trusted(pr, "tree")
+                else:
+                    with self.assertRaisesRegex(ValueError, "trusted"):
+                        comparison.require_trusted(pr, "tree")
+
+    def test_replay_interrupt_stops_worker_and_removes_checkout(self):
+        import signal
+        import time
+        import compare_verification as comparison
+
+        script = """
+import os, signal, sys, tempfile
+from pathlib import Path
+import compare_verification as c
+c.install_handlers()
+with tempfile.TemporaryDirectory(dir=sys.argv[1]) as folder:
+    c.replay("a"*40, "tree", Path(folder)/"candidate", {})
+"""
+        for stall in ("checkout", "verify"):
+            with self.subTest(stall=stall), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                git = root / "git"
+                git.write_text("""#!/bin/sh
+case "$1" in
+    rev-parse) echo tree ;;
+    init) mkdir -p "$2" ;;
+    checkout|verify) if [ "$1" = "$STALL" ]; then
+        echo "$$" > "$MARKER"
+        exec sleep 20
+    fi ;;
+esac
+""")
+                git.chmod(0o700)
+                (root / "make").symlink_to(git)
+                marker = root / "ready"
+                env = dict(os.environ, STALL=stall, MARKER=str(marker), PATH=f"{root}:/usr/bin:/bin")
+                with subprocess.Popen([sys.executable, "-c", script, directory], env=env,
+                                      cwd=Path(comparison.__file__).parent) as process:
+                    try:
+                        for _ in range(200):
+                            if process.poll() is not None or (marker.exists() and marker.read_text().strip()):
+                                break
+                            time.sleep(0.02)
+                        self.assertTrue(marker.exists())
+                        pid = int(marker.read_text())
+                        process.terminate()
+                        self.assertEqual(process.wait(timeout=7), 128 + signal.SIGTERM)
+                        with self.assertRaises(ProcessLookupError):
+                            os.kill(pid, 0)
+                        self.assertEqual(list(root.glob("tmp*")), [])
+                    finally:
+                        if process.poll() is None:
+                            process.kill()
 
 
 class HostEvidence(unittest.TestCase):

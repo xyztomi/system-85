@@ -10,14 +10,17 @@ Static analysis for [#43](https://github.com/xyztomi/system-85/issues/43) at eeb
 
 Run `make compare-verification PR=60` with the desired PR number and an
 authenticated GitHub CLI. The [comparison](../../tools/compare_verification.py)
-downloads the latest successful host-verification artifact only if the latest
-PR run for that head passed. It checks the tested commit’s parents against
-the PR base and head. For a matching local HEAD tree it runs `make setup-spring`
-and `make verify` in a temporary detached worktree, excluding uncommitted changes.
+downloads the host-verification artifact only if the latest PR run for that
+head passed. It checks the tested commit’s parents against
+the PR base and head. Automatic replay requires the tree of local HEAD or a merged PR whose
+GitHub merge commit is an ancestor of HEAD with exactly the tested parents
+and tree. It runs `make setup-spring` and `make verify` in a temporary standalone
+checkout, excluding uncommitted changes. The PR and run attempt must remain
+current through comparison.
 It checks the nine stage results, test counts, skipped IDs, findings, offline
 boundaries, fault source and seeds. Tool versions and timings may differ.
 
-For a different tree or a previously verified revision, use
+For other trees or a previously verified revision, use
 `make compare-verification PR=60 LOCAL=/path/to/verification.json` with a
 trusted clean report for that exact test merge. This skips checkout and execution.
 Missing or expired artifacts cannot establish a match. Desktop, handbook,
@@ -108,3 +111,11 @@ a saved report matched. A saved 9fffba1 report failed the revision check.
 The 29 optional skips and known disconnect findings remain. The offline
 workflow tests now reject both wiring mutations and cover both finish modes
 with missing rules.
+
+Review at 406c7b8 reproduced a refusal for #60 once the new command itself
+changed HEAD. Try a local ancestor with the exact GitHub merge SHA, parents
+and tree as a second trust source. Reject a different history or tree. A
+signal during worktree registration could also leave administrative state
+behind. Use a standalone temporary repository and stop a waiting substitute
+during checkout and verification. Require child exit, temporary cleanup and
+no comparison success.
