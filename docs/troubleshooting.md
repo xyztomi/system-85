@@ -115,7 +115,7 @@ After the second update the installer checks that the camera runs a test file fr
 the firmware is installed, but the card did not have the file in a state the camera could read (this was seen once,
 when a card was taken out of the computer without being ejected). The installer now repairs it by itself: it writes
 the file again, checks the card after unmounting and mounting it, ejects it and asks for one more restart. If you see
-this and it does not repair, send the log.
+this and it does not repair, keep the full log private. Share only the relevant excerpt after removing personal details.
 
 ## I closed the installer in the middle
 
