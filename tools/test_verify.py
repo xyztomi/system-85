@@ -9,14 +9,14 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify import AUDITED_CASES, OFFLINE_MODULES, OPTIONAL_INSTALLER
+from verify import AUDITED_CASES, FAILURES, LAUNCHER_TESTS, OFFLINE_MODULES, OPTIONAL_INSTALLER, campaign_record
 
-TOTAL = 3 + sum(map(len, AUDITED_CASES.values()))
+TOTAL = LAUNCHER_TESTS + sum(map(len, AUDITED_CASES.values()))
 
 
 def offline_output(mode="ok"):
     """Synthetic successful boundaries for reporter and cancellation fixtures."""
-    lines = ["Ran 3 tests in 0.1s", "OK"]
+    lines = ["Ran 1 test in 0.1s" if mode == "partial_launcher" else f"Ran {LAUNCHER_TESTS} tests in 0.1s", "OK"]
     for name in OFFLINE_MODULES:
         if name == "offline_lifecycle" and mode == "missing_lifecycle":
             continue
@@ -44,6 +44,26 @@ def offline_output(mode="ok"):
 
 
 class Registration(unittest.TestCase):
+    def test_public_fault_vocabulary_matches_the_runner(self):
+        # Inspect literals without importing or running the sandbox-only model.
+        source = Path(__file__).resolve().parents[1] / "installer/tests/offline_faults.py"
+        tree = ast.parse(source.read_text())
+        actions = next(node.value for node in tree.body if isinstance(node, ast.AnnAssign)
+                       and isinstance(node.target, ast.Name) and node.target.id == "ACTIONS")
+        if not isinstance(actions, ast.Dict):
+            self.fail("Missing public action dictionary")
+        trace = "".join(ast.literal_eval(key) for key in actions.keys if key is not None)
+        check = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "violation")
+        failures = {node.value.value for node in ast.walk(check)
+                    if isinstance(node, ast.Return) and isinstance(node.value, ast.Constant)
+                    and isinstance(node.value.value, str)}
+        self.assertEqual(failures, FAILURES)
+        self.assertIsNotNone(campaign_record([
+            f"Campaign source={'a' * 64} Python 3.13.0 Darwin 24.0.0 arm64",
+            f"Fault 0 {trace} failure=lost-save minimal=SEC",
+            "Faults scenarios=1 failures=1 uncovered=missing,saved",
+        ]))
+
     def test_offline_inventory_and_disposable_sources(self):
         import test_offline
 
@@ -57,6 +77,7 @@ class Registration(unittest.TestCase):
             if any(isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
                    for node in ast.walk(tree)):
                 self.assertIn(path.stem, modules)
+        self.assertEqual(len(unittest.defaultTestLoader.getTestCaseNames(test_offline.OfflineLauncher)), LAUNCHER_TESTS)
         fixture = test_offline.OfflineLauncher()
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
@@ -129,7 +150,14 @@ if [ "$1" = check-offline ]; then
 fi
 while [ "$n" -gt 0 ]; do
     echo 'Ran 3 tests in 0.1s'
-    echo 'OK (skipped=1)'
+    if [ "$MODE" = host_skip ] && [ "$1" = check ] && [ "$n" = 3 ]; then
+        echo 'OK (skipped=1)'
+    elif [ "$1" = check ] && [ "$n" = 2 ]; then
+        echo 'OK (skipped=1)'
+        echo 'Host fixture skipped test_cli.TestCLI.test_selftest_command'
+    else
+        echo OK
+    fi
     n=$((n-1))
 done
 """)
@@ -157,6 +185,13 @@ done
         self.assertEqual(campaign["replay"], "python3 -I tools/offline.py --faults 0 SEC")
         self.assertEqual(campaign["failure"], "lost-save")
         self.assertEqual(campaign["uncovered"], ["missing", "saved"])
+
+    def test_partial_launcher_and_host_skip_fail(self):
+        for mode in ("partial_launcher", "host_skip"):
+            with self.subTest(mode=mode):
+                code, report = self.invoke(mode)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(report["passed"])
 
     def test_invalid_campaign_or_required_skip_fails(self):
         for mode in ("duplicate", "unsafe", "missing_campaign", "required_skip"):

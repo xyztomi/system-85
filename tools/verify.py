@@ -17,7 +17,7 @@ from spring_config import REQUIRED_TESTS, UNICORN, WORKFLOW_TESTS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "installer/tests"))
 from offline_config import (AUDITED_CASES, COVERAGE, DEFAULT, DISCONNECT_FINDINGS, FAULTS, LIMIT, OFFLINE_MODULES,
-                            OFFLINE_SUMMARIES, OPTIONAL_INSTALLER, disconnect_finding)
+                            LAUNCHER_TESTS, OFFLINE_SUMMARIES, OPTIONAL_HOST, OPTIONAL_INSTALLER, disconnect_finding)
 
 KNOWN_FINDINGS = {
     disconnect_finding(update, code): dict(issue=40, update=update, code=code)
@@ -135,8 +135,14 @@ def run_check(target, expected, evidence, scope):
         for line in child.stdout:
             if env.get("VERBOSE") == "1":
                 print(line, end="", flush=True)
+            message = line.rstrip("\r\n")
+            if target == "check" and message.startswith("Host fixture skipped "):
+                case = message.removeprefix("Host fixture skipped ")
+                if summaries == 3 and case in OPTIONAL_HOST and case not in optional:
+                    optional.append(case)
+                else:
+                    valid = False
             if target == "check-offline":
-                message = line.rstrip("\r\n")
                 if message.startswith(("Campaign ", "Fault ", "Faults ")):
                     valid &= modules[-1] == FAULTS and len(modules) == summaries + 1
                     records.append(message)
@@ -166,11 +172,14 @@ def run_check(target, expected, evidence, scope):
             skipped = details.pop("skipped", 0)
             failed = sum(details.values())
             valid &= outcome[1] == "OK" and total > skipped and not failed
+            if target != "check-offline" and skipped:
+                # Serial check runs packaging, host tools, installer fixtures, then interactions.
+                valid &= target == "check" and summaries == 2
             if target == "check-offline":
                 name = modules[-1]
                 valid &= len(modules) == summaries + 1
                 audited = AUDITED_CASES.get(name, set())
-                required_count = len(audited - OPTIONAL_INSTALLER)
+                required_count = LAUNCHER_TESTS if name == "launcher" else len(audited - OPTIONAL_INSTALLER)
                 complete = (outcome[1] == "OK" and not failed and total > skipped
                             and total >= len(audited) and total - skipped >= required_count
                             and skipped <= len(audited & OPTIONAL_INSTALLER))
@@ -183,6 +192,8 @@ def run_check(target, expected, evidence, scope):
             summaries += 1
             total = None
     passed = child.returncode == 0 and valid and summaries == expected and total is None
+    if target == "check":
+        passed &= skipped_total == len(optional)
     campaign = None
     if target == "check-offline":
         campaign = campaign_record(records)
@@ -215,7 +226,7 @@ def run_check(target, expected, evidence, scope):
                 seconds=round(time.monotonic() - start, 3),
                 findings=findings, scope=scope, evidence=evidence if passed else "unverified", passed=passed,
                 unittest=counts if summaries else None, summaries=summaries,
-                **(dict(campaign=campaign, boundaries=boundaries, optional_skips=optional)
+                optional_skips=optional, **(dict(campaign=campaign, boundaries=boundaries)
                    if target == "check-offline" else {}))
 
 
